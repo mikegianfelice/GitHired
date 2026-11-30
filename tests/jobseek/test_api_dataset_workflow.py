@@ -61,6 +61,25 @@ class ApiDatasetWorkflowTests(unittest.TestCase):
         self.assertNotRegex(self.text, r"echo\s+\"\$CLOUDFLARE_(API_TOKEN|ACCOUNT_ID)\"")
         self.assertNotIn("print(os.environ[\"CLOUDFLARE_API_TOKEN\"])", self.text)
 
+    def test_restores_and_saves_jobseek_state_cache(self) -> None:
+        self.assertIn("actions/cache/restore@", self.text)
+        self.assertIn("actions/cache/save@", self.text)
+        self.assertIn("jobseek-state-api-dataset-", self.text)
+        self.assertIn("validate_jobseek_state.py validate", self.text)
+        self.assertIn("validate_jobseek_state.py prepare", self.text)
+        restore_idx = self.text.index("Restore jobseek state cache")
+        discover_idx = self.text.index("Discover (budgeted)")
+        prepare_idx = self.text.index("Prepare jobseek state for cache")
+        save_idx = self.text.index("Save jobseek state cache")
+        self.assertLess(restore_idx, discover_idx)
+        self.assertLess(discover_idx, prepare_idx)
+        self.assertLess(prepare_idx, save_idx)
+        # Namespace must not collide with the public-shortlist cache keys.
+        self.assertNotIn("jobseek-state-public-shortlist-", self.text)
+
+    def test_schedule_unchanged(self) -> None:
+        self.assertIn('cron: "40 12 * * *"', self.text)
+
 
 if __name__ == "__main__":
     unittest.main()
