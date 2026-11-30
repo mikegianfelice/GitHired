@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "label_scale": {
+    "3": "Highly relevant — responsibilities and role family align",
+    "2": "Relevant — good fit with minor gaps",
+    "1": "Weak / tangential — tech overlap or soft family only",
+    "0": "Irrelevant or should be ineligible for this persona",
+    "ineligible": "Hard eligibility failure (geo/arrangement); counted separately"
+  },
+  "labeling_method": "Manual curation from job title, track, technologies, remote_scope/province, and known audit failure modes on frozen dataset 16d8cffe62f809d4. Labels are not produced by asking an LLM to score the same LLM ranker. Criteria: role-family fit, responsibility orientation (applied/FDE/DE vs research-ML vs generic platform), and geo eligibility.",
+  "hard_negative_note": "Pairs marked hard_negative=true share technologies with the persona but differ in responsibilities (e.g. traditional ML training vs applied AI/FDE; generic Platform vs Data Platform).",
+  "labels": [
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 3,
+      "notes": "Wrapbook Applied AI — applied AI systems for business ops"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 3,
+      "notes": "Spellbook FDE"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "934daed08a238442",
+      "relevance": 3,
+      "notes": "Clutch Senior DE"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "5ff01f1b3f436b18",
+      "relevance": 3,
+      "notes": "Jane App Senior DE"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "4898e8f424cbbd74",
+      "relevance": 2,
+      "notes": "Samsara Data Engineer"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "9a364d8fef5972a0",
+      "relevance": 2,
+      "notes": "Loopio ON province-remote DE — geo OK"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "72c508594c7a95ca",
+      "relevance": 2,
+      "notes": "Affirm Lakehouse Infra — DE-adjacent"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "20d15a726c08f9e8",
+      "relevance": 3,
+      "notes": "Hopper FDE Travel Intelligence Canada-wide"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "17d5b7f1abd87524",
+      "relevance": 2,
+      "notes": "Trexo FDE hybrid ON"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "bf16c03fb8d3a661",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Tempo Senior AI/ML — tech overlap, more traditional AI/ML than applied/FDE/DE"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Affirm MLE II — research/pricing ML, not applied AI ops"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "b3a34fec8abe45a1",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Affirm Senior MLE Fraud — traditional ML"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Opslevel Platform Engineer — platform token false open"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "8079c6159885513d",
+      "relevance": 0,
+      "eligibility": "ineligible",
+      "notes": "Hopper QC province-remote — Ontario prefs must exclude"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "794c97359b7a3751",
+      "relevance": 0,
+      "eligibility": "ineligible",
+      "notes": "Hopper QC province-remote twin"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "1fc7ec2af1a763ed",
+      "relevance": 0,
+      "notes": "Junior SRE — seniority mismatch"
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 3
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 3
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "20d15a726c08f9e8",
+      "relevance": 3
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "bf16c03fb8d3a661",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Traditional AI/ML title with shared LLM/RAG tags"
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 1,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "934daed08a238442",
+      "relevance": 1,
+      "notes": "Pure DE — transferable but not applied AI primary"
+    },
+    {
+      "persona_id": "forward_deployed",
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 3
+    },
+    {
+      "persona_id": "forward_deployed",
+      "job_id": "20d15a726c08f9e8",
+      "relevance": 3
+    },
+    {
+      "persona_id": "forward_deployed",
+      "job_id": "df81a3d961e26fd9",
+      "relevance": 3
+    },
+    {
+      "persona_id": "forward_deployed",
+      "job_id": "179eec69d464f7c9",
+      "relevance": 3
+    },
+    {
+      "persona_id": "forward_deployed",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "MLE with overlapping Python/SQL — not FDE"
+    },
+    {
+      "persona_id": "forward_deployed",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 3
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "b3a34fec8abe45a1",
+      "relevance": 3
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "bf16c03fb8d3a661",
+      "relevance": 2
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "4282e87782a0aa2a",
+      "relevance": 3
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 1,
+      "notes": "FDE is adjacent but not research ML"
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "934daed08a238442",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "DE with Python/SQL — wrong responsibility family"
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "934daed08a238442",
+      "relevance": 3
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "5ff01f1b3f436b18",
+      "relevance": 3
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "4898e8f424cbbd74",
+      "relevance": 3
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "72c508594c7a95ca",
+      "relevance": 2
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "a597096215947988",
+      "relevance": 3
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "platform_engineer",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 3
+    },
+    {
+      "persona_id": "platform_engineer",
+      "job_id": "b566685ec05fa69e",
+      "relevance": 3
+    },
+    {
+      "persona_id": "platform_engineer",
+      "job_id": "b9b31d70c9f75bc7",
+      "relevance": 2
+    },
+    {
+      "persona_id": "platform_engineer",
+      "job_id": "934daed08a238442",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "DE should not dominate platform persona"
+    },
+    {
+      "persona_id": "platform_engineer",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "solutions_architect",
+      "job_id": "fb8dfbd8848f9a02",
+      "relevance": 3
+    },
+    {
+      "persona_id": "solutions_architect",
+      "job_id": "466c1da93282a568",
+      "relevance": 2,
+      "notes": "FDE Sovereign AI — customer/architecture adjacent"
+    },
+    {
+      "persona_id": "solutions_architect",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 1
+    },
+    {
+      "persona_id": "solutions_architect",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "junior_fullstack",
+      "job_id": "1fc7ec2af1a763ed",
+      "relevance": 2,
+      "notes": "Junior SRE — entry signal"
+    },
+    {
+      "persona_id": "junior_fullstack",
+      "job_id": "934daed08a238442",
+      "relevance": 0,
+      "notes": "Senior DE — overlevel"
+    },
+    {
+      "persona_id": "junior_fullstack",
+      "job_id": "b566685ec05fa69e",
+      "relevance": 0
+    },
+    {
+      "persona_id": "geo_ontario_only",
+      "job_id": "9a364d8fef5972a0",
+      "relevance": 3
+    },
+    {
+      "persona_id": "geo_ontario_only",
+      "job_id": "934daed08a238442",
+      "relevance": 3
+    },
+    {
+      "persona_id": "geo_ontario_only",
+      "job_id": "8079c6159885513d",
+      "relevance": 0,
+      "eligibility": "ineligible"
+    },
+    {
+      "persona_id": "geo_ontario_only",
+      "job_id": "794c97359b7a3751",
+      "relevance": 0,
+      "eligibility": "ineligible"
+    },
+    {
+      "persona_id": "geo_ontario_only",
+      "job_id": "4898e8f424cbbd74",
+      "relevance": 2,
+      "notes": "Canada-wide remote OK without province"
+    },
+    {
+      "persona_id": "specialized_databricks",
+      "job_id": "0f8552aec3dbfa77",
+      "relevance": 3,
+      "notes": "Questrade DE with Databricks"
+    },
+    {
+      "persona_id": "specialized_databricks",
+      "job_id": "72c508594c7a95ca",
+      "relevance": 3
+    },
+    {
+      "persona_id": "specialized_databricks",
+      "job_id": "934daed08a238442",
+      "relevance": 2
+    },
+    {
+      "persona_id": "specialized_databricks",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "enterprise_data_consulting",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 3
+    },
+    {
+      "persona_id": "enterprise_data_consulting",
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 3
+    },
+    {
+      "persona_id": "enterprise_data_consulting",
+      "job_id": "934daed08a238442",
+      "relevance": 3
+    },
+    {
+      "persona_id": "enterprise_data_consulting",
+      "job_id": "bf16c03fb8d3a661",
+      "relevance": 1,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "enterprise_data_consulting",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "bc_only_remote",
+      "job_id": "a597096215947988",
+      "relevance": 2,
+      "notes": "Later Data Platform — Canada remote with BC in location"
+    },
+    {
+      "persona_id": "bc_only_remote",
+      "job_id": "8079c6159885513d",
+      "relevance": 0,
+      "eligibility": "ineligible"
+    },
+    {
+      "persona_id": "senior_backend",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 1
+    },
+    {
+      "persona_id": "senior_backend",
+      "job_id": "934daed08a238442",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "career_changer",
+      "job_id": "1fc7ec2af1a763ed",
+      "relevance": 1
+    },
+    {
+      "persona_id": "career_changer",
+      "job_id": "934daed08a238442",
+      "relevance": 0
+    },
+    {
+      "persona_id": "sparse_profile",
+      "job_id": "4898e8f424cbbd74",
+      "relevance": 1,
+      "notes": "Sparse profiles should not invent strong claims"
+    },
+    {
+      "persona_id": "staff_platform",
+      "job_id": "b566685ec05fa69e",
+      "relevance": 3
+    },
+    {
+      "persona_id": "staff_platform",
+      "job_id": "e37e4855134c95e8",
+      "relevance": 2
+    },
+    {
+      "persona_id": "staff_platform",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 0,
+      "hard_negative": true
+    },
+    {
+      "persona_id": "ml_platform",
+      "job_id": "72c508594c7a95ca",
+      "relevance": 2
+    },
+    {
+      "persona_id": "ml_platform",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 2
+    },
+    {
+      "persona_id": "fde_public_sector",
+      "job_id": "466c1da93282a568",
+      "relevance": 3
+    },
+    {
+      "persona_id": "fde_public_sector",
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 0,
+      "hard_negative": true
+    }
+  ],
+  "pairwise_preferences": [
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "preferred_job_id": "99a4e275af239ea4",
+      "other_job_id": "bf16c03fb8d3a661",
+      "notes": "Wrapbook Applied AI > Tempo AI/ML"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "preferred_job_id": "99a4e275af239ea4",
+      "other_job_id": "bab13bf9886ee9d5",
+      "notes": "Wrapbook > Affirm MLE II"
+    },
+    {
+      "persona_id": "applied_ai",
+      "preferred_job_id": "99a4e275af239ea4",
+      "other_job_id": "bab13bf9886ee9d5"
+    },
+    {
+      "persona_id": "forward_deployed",
+      "preferred_job_id": "17c9fd3c7ceb9813",
+      "other_job_id": "bab13bf9886ee9d5"
+    },
+    {
+      "persona_id": "senior_data_engineer",
+      "preferred_job_id": "934daed08a238442",
+      "other_job_id": "e37e4855134c95e8"
+    },
+    {
+      "persona_id": "research_ml",
+      "preferred_job_id": "bab13bf9886ee9d5",
+      "other_job_id": "934daed08a238442"
+    }
+  ]
+}

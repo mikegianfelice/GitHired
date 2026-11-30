@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-11-30T01:18:21.651Z",
+  "labeling_method": "Manual curation from job title, track, technologies, remote_scope/province, and known audit failure modes on frozen dataset 16d8cffe62f809d4. Labels are not produced by asking an LLM to score the same LLM ranker. Criteria: role-family fit, responsibility orientation (applied/FDE/DE vs research-ML vs generic platform), and geo eligibility.",
+  "dataset_id": "16d8cffe62f809d4",
+  "n_personas": 22,
+  "n_jobs": 84,
+  "modes": {
+    "legacy": {
+      "macro": {
+        "ndcg10": 0.7375614945375605,
+        "p5": 0.47916666666666674,
+        "p10": 0.35667989417989415,
+        "recall50": 0.9791666666666666,
+        "pairwise": 1,
+        "eligibility_violation_rate": 0,
+        "duplicate_rate": 0,
+        "unsupported_claim_rate": 0,
+        "hire_probability_claim_rate": 0
+      },
+      "latency_ms": {
+        "n": 22,
+        "p50": 1.1264620000000036,
+        "p95": 3.186902000000032,
+        "mean": 1.983075909090905
+      }
+    },
+    "contextual": {
+      "macro": {
+        "ndcg10": 0.7580316628129488,
+        "p5": 0.44583333333333336,
+        "p10": 0.35667989417989415,
+        "recall50": 0.9791666666666666,
+        "pairwise": 1,
+        "eligibility_violation_rate": 0,
+        "duplicate_rate": 0,
+        "unsupported_claim_rate": 0,
+        "hire_probability_claim_rate": 0
+      },
+      "latency_ms": {
+        "n": 22,
+        "p50": 5.295989999999961,
+        "p95": 8.850651999999968,
+        "mean": 6.3465649090908975
+      }
+    }
+  },
+  "note": "Computed locally via node test/eval/run_eval.mjs --mode=both. Latency is local CPU wall time of matchProfileWithMode over the frozen 84-job snapshot (not Worker network latency)."
+}

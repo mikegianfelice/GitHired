@@ -7,6 +7,7 @@ api/.wrangler/
 api/.wrangler-logs/
 api/.dry-run-out/
 api/test/.cache/
+api/test/eval/out/
 .wrangler/
 
 # Python

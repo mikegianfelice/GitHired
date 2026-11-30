@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "note": "Twenty-plus varied personas for ranking eval. Profiles are synthetic structured preferences (no real PII).",
+  "personas": [
+    {
+      "id": "junior_fullstack",
+      "name": "Junior full-stack developer",
+      "category": "junior",
+      "profile": {
+        "skills": ["JavaScript", "React", "Node.js", "SQL"],
+        "years_experience": 1,
+        "preferred_roles": ["Junior Software Engineer", "Frontend Engineer"],
+        "preferred_locations": ["ON", "Ontario", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "junior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "senior_backend",
+      "name": "Senior backend engineer",
+      "category": "senior_backend",
+      "profile": {
+        "skills": ["Go", "Python", "PostgreSQL", "Kubernetes", "gRPC"],
+        "years_experience": 8,
+        "preferred_roles": ["Senior Backend Engineer", "Staff Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "senior_data_engineer",
+      "name": "Senior data engineer",
+      "category": "data_engineer",
+      "profile": {
+        "skills": ["Python", "SQL", "Spark", "Databricks", "Airflow", "AWS"],
+        "years_experience": 6,
+        "preferred_roles": ["Senior Data Engineer", "Data Platform Engineer"],
+        "preferred_locations": ["ON", "Ontario", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "applied_ai",
+      "name": "Applied AI / RAG engineer",
+      "category": "applied_ai",
+      "profile": {
+        "skills": ["Python", "RAG", "LLM", "LangChain", "AWS", "MCP"],
+        "years_experience": 5,
+        "preferred_roles": ["Applied AI Engineer", "AI Engineer", "Forward Deployed Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "research_ml",
+      "name": "Research-oriented ML engineer",
+      "category": "research_ml",
+      "profile": {
+        "skills": ["Python", "PyTorch", "TensorFlow", "Machine Learning", "Deep Learning"],
+        "years_experience": 5,
+        "preferred_roles": ["Machine Learning Engineer", "Research Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "forward_deployed",
+      "name": "Forward deployed engineer",
+      "category": "fde",
+      "profile": {
+        "skills": ["Python", "AWS", "RAG", "customer facing", "stakeholder management"],
+        "years_experience": 5,
+        "preferred_roles": ["Forward Deployed Engineer"],
+        "preferred_locations": ["ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "solutions_architect",
+      "name": "Solutions architect",
+      "category": "solutions_architect",
+      "profile": {
+        "skills": ["AWS", "Python", "architecture", "stakeholder management"],
+        "years_experience": 10,
+        "preferred_roles": ["Solutions Architect", "AI Solutions Architect"],
+        "preferred_locations": ["ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "platform_engineer",
+      "name": "Platform / infrastructure engineer",
+      "category": "platform",
+      "profile": {
+        "skills": ["Kubernetes", "Terraform", "AWS", "Go", "CI/CD"],
+        "years_experience": 7,
+        "preferred_roles": ["Platform Engineer", "Cloud Engineer", "SRE"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "career_changer",
+      "name": "Career changer into data",
+      "category": "career_changer",
+      "profile": {
+        "skills": ["Python", "SQL", "Excel"],
+        "years_experience": 3,
+        "preferred_roles": ["Data Analyst", "Junior Data Engineer"],
+        "preferred_locations": ["ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "junior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "specialized_databricks",
+      "name": "Highly specialized Databricks / lakehouse",
+      "category": "specialized",
+      "profile": {
+        "skills": ["Databricks", "Delta Lake", "Unity Catalog", "PySpark", "SQL", "Python"],
+        "years_experience": 6,
+        "preferred_roles": ["Senior Data Engineer", "Lakehouse Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "sparse_profile",
+      "name": "Sparse profile (few fields)",
+      "category": "sparse",
+      "profile": {
+        "skills": ["Python"],
+        "years_experience": 4,
+        "preferred_roles": ["Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote"],
+        "limit": 25
+      }
+    },
+    {
+      "id": "geo_ontario_only",
+      "name": "Geographically restricted Ontario",
+      "category": "geo_restricted",
+      "profile": {
+        "skills": ["Python", "SQL", "AWS"],
+        "years_experience": 5,
+        "preferred_roles": ["Senior Data Engineer", "Forward Deployed Engineer"],
+        "preferred_locations": ["ON", "Ontario"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "audit_ontario_de_ai",
+      "name": "Audit persona (Ontario DE/AI/FDE)",
+      "category": "audit",
+      "profile": {
+        "skills": ["Python", "SQL", "Databricks", "AWS", "Terraform", "RAG", "MCP", "agent orchestration", "stakeholder management"],
+        "years_experience": 5,
+        "preferred_roles": ["Senior Data Engineer", "Applied AI Engineer", "Forward Deployed Engineer", "Data Platform Engineer"],
+        "preferred_locations": ["Ontario", "ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "junior_sre",
+      "name": "Junior SRE / DevOps",
+      "category": "junior",
+      "profile": {
+        "skills": ["Linux", "Docker", "Kubernetes", "Python"],
+        "years_experience": 1,
+        "preferred_roles": ["Junior SRE", "Junior DevOps Engineer"],
+        "preferred_locations": ["ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "junior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "senior_frontend",
+      "name": "Senior frontend engineer",
+      "category": "senior_backend",
+      "profile": {
+        "skills": ["TypeScript", "React", "Next.js", "CSS"],
+        "years_experience": 7,
+        "preferred_roles": ["Senior Frontend Engineer", "Senior Full Stack Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "analytics_engineer",
+      "name": "Analytics engineer",
+      "category": "data_engineer",
+      "profile": {
+        "skills": ["SQL", "dbt", "Python", "Looker", "Snowflake"],
+        "years_experience": 4,
+        "preferred_roles": ["Analytics Engineer", "Senior Analytics Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "mid",
+        "limit": 25
+      }
+    },
+    {
+      "id": "ml_platform",
+      "name": "ML platform / MLOps",
+      "category": "research_ml",
+      "profile": {
+        "skills": ["Python", "Kubernetes", "MLOps", "AWS", "Spark"],
+        "years_experience": 6,
+        "preferred_roles": ["ML Platform Engineer", "MLOps Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "fde_public_sector",
+      "name": "FDE public sector leaning",
+      "category": "fde",
+      "profile": {
+        "skills": ["Python", "AWS", "security", "stakeholder management"],
+        "years_experience": 8,
+        "preferred_roles": ["Forward Deployed Engineer", "Solutions Architect"],
+        "preferred_locations": ["ON", "Ottawa", "Canada"],
+        "work_arrangements": ["hybrid", "remote"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "staff_platform",
+      "name": "Staff platform engineer",
+      "category": "platform",
+      "profile": {
+        "skills": ["Go", "Kubernetes", "Terraform", "AWS", "observability"],
+        "years_experience": 11,
+        "preferred_roles": ["Staff Platform Engineer", "Principal Platform Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote"],
+        "seniority": "staff",
+        "limit": 25
+      }
+    },
+    {
+      "id": "bc_only_remote",
+      "name": "BC-only remote preference",
+      "category": "geo_restricted",
+      "profile": {
+        "skills": ["Python", "TypeScript", "AWS"],
+        "years_experience": 5,
+        "preferred_roles": ["Senior Software Engineer", "Backend Engineer"],
+        "preferred_locations": ["BC", "British Columbia"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "enterprise_data_consulting",
+      "name": "Enterprise data consulting background",
+      "category": "specialized",
+      "profile": {
+        "skills": ["Python", "SQL", "Databricks", "Terraform", "stakeholder management", "RAG"],
+        "years_experience": 5,
+        "preferred_roles": ["Senior Data Engineer", "Applied AI Engineer", "Forward Deployed Engineer"],
+        "preferred_locations": ["ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "experience_summary": "Five years enterprise data engineering and technical consulting: Databricks lakehouse, Python/SQL pipelines, AWS/Terraform, RAG and MCP-based agent tooling, stakeholder management.",
+        "capability_domains": ["data_engineering", "applied_ai", "customer_facing"],
+        "limit": 25
+      }
+    },
+    {
+      "id": "emptyish_explorer",
+      "name": "Near-empty explorer profile",
+      "category": "sparse",
+      "profile": {
+        "preferred_roles": ["Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote"],
+        "limit": 25
+      }
+    }
+  ]
+}
