@@ -25,4 +25,6 @@ Eligibility matches the public shortlist: hard-filter **ELIGIBLE**, plus optiona
 - `remote_scope` (REST query + MCP): exact match on `canada` | `province` | `americas` | `global` | `local` | `unspecified`. Results always include `remote_scope`.
 - `exclude_global_remote=true` (REST query + MCP): drops `remote_scope=global` jobs. Use this when callers want Canada-specific listings only.
 - Ranking: `search_jobs` and `match_profile` always sort Canada / province scopes above `remote_scope=global` (worldwide-remote).
+- `match_profile` / `POST /api/v1/match` default to `ranking_mode=legacy`. Opt in with `ranking_mode=contextual|fast|deep` for the feature-flagged contextual ranker (deterministic, no LLM). See [contextual-matching.md](contextual-matching.md) and [ranking-eval.md](ranking-eval.md).
+- `get_job` accepts `include_intelligence=true` for deterministic structured job intelligence (request-time; does not enlarge the Worker snapshot).
 - `get_market_stats` returns `by_remote_scope` so global jobs are counted under `global`, not as Canadian provinces. Optional `remote_scope` / `exclude_global_remote` filters apply before aggregation.

@@ -49,6 +49,13 @@ stale bundled dataset. (`GITHUB_TOKEN` commits do not trigger `api-worker.yml`.)
 Optional R2 binding `DATA` with object `snapshots/current.json` enables data-only
 swaps without redeploying Worker code.
 
+## Matching modes
+
+- Default `match_profile` / `POST /api/v1/match` uses `ranking_mode=legacy` (production).
+- Opt-in: `ranking_mode=contextual|fast|deep` (deterministic contextual ranker; no LLM).
+- Offline eval: `node test/eval/run_eval.mjs --mode=both` (see `docs/ranking-eval.md`).
+- Website Find My Matches stays on the legacy-equivalent client scorer (`site/match-engine.js`).
+
 ## Salary policy
 
 Filters use **employer-advertised annual base** only. Estimates are never produced or filtered as if real.

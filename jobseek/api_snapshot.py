@@ -297,6 +297,10 @@ def build_api_snapshot(
     by_id = _index_raw_jobs(raw_jobs)
     api_jobs = [build_api_job(j, by_id.get(j.id)) for j in selected]
     api_jobs = dedupe_api_jobs(api_jobs)
+    # Evidence-only CAD/USD twin reconciliation (e.g. Hopper bilingual siblings).
+    from jobseek.compensation.sibling_currency import reconcile_sibling_currency
+
+    api_jobs = reconcile_sibling_currency(api_jobs)
     # CI rebuilds use a fresh DB — merge earliest first_seen from the prior
     # committed/R2 snapshot so stable ids keep continuous discovery history.
     preserve_discovery_timestamps(

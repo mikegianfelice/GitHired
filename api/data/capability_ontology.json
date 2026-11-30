@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "note": "Weighted directional capability transfers. Related ≠ identical. Scores in [0,1].",
+  "transfers": [
+    { "from": "pyspark", "to": "spark", "weight": 0.95, "direction": "strong" },
+    { "from": "spark", "to": "pyspark", "weight": 0.7, "direction": "partial" },
+    { "from": "databricks workflows", "to": "airflow", "weight": 0.55, "direction": "partial" },
+    { "from": "airflow", "to": "databricks workflows", "weight": 0.45, "direction": "partial" },
+    { "from": "oracle sql", "to": "postgresql", "weight": 0.65, "direction": "partial" },
+    { "from": "postgresql", "to": "sql", "weight": 0.9, "direction": "strong" },
+    { "from": "mysql", "to": "sql", "weight": 0.9, "direction": "strong" },
+    { "from": "agent orchestration", "to": "langgraph", "weight": 0.6, "direction": "partial" },
+    { "from": "mcp", "to": "agent orchestration", "weight": 0.5, "direction": "partial" },
+    { "from": "unity catalog", "to": "data governance", "weight": 0.75, "direction": "strong" },
+    { "from": "batch etl", "to": "streaming", "weight": 0.4, "direction": "partial" },
+    { "from": "rag", "to": "machine learning", "weight": 0.25, "direction": "weak", "note": "RAG does not imply model-training proficiency" },
+    { "from": "langchain", "to": "rag", "weight": 0.55, "direction": "partial" },
+    { "from": "terraform", "to": "infrastructure as code", "weight": 0.9, "direction": "strong" },
+    { "from": "kubernetes", "to": "platform engineering", "weight": 0.7, "direction": "partial" },
+    { "from": "databricks", "to": "spark", "weight": 0.7, "direction": "partial" },
+    { "from": "databricks", "to": "delta lake", "weight": 0.65, "direction": "partial" },
+    { "from": "stakeholder management", "to": "customer facing", "weight": 0.7, "direction": "partial" },
+    { "from": "forward deployed", "to": "customer facing", "weight": 0.85, "direction": "strong" }
+  ],
+  "non_transfers": [
+    { "from": "rag", "to": "model training", "weight": 0.0, "note": "Explicit non-implication" },
+    { "from": "platform", "to": "data engineering", "weight": 0.0, "note": "Generic platform ≠ data platform" }
+  ]
+}

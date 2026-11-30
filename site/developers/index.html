@@ -212,10 +212,13 @@
       <h2 id="match-heading">Profile matching (<code>POST /api/v1/match</code>)</h2>
       <ul>
         <li>Titles match by <strong>role family</strong> (token overlap with seniority words stripped), not exact equality — e.g. <code>Senior Data Engineer</code> also considers Data Platform / Lead Data Engineer variants.</li>
+        <li><code>ranking_mode</code>: omit or <code>legacy</code> (production default). Opt in with <code>contextual</code>, <code>fast</code>, or <code>deep</code> for the feature-flagged deterministic contextual ranker (evidence breakdown; still no LLM). Website Find My Matches stays on the legacy-equivalent client path.</li>
+        <li>Optional richer context fields (<code>experience_summary</code>, <code>capability_domains</code>, <code>exclusions</code>, etc.) are request-scoped only — omitted means unknown, not a lack. Profiles are not stored.</li>
         <li><code>remote_preference: true</code> alone is a <strong>remote-only</strong> hard filter (legacy).</li>
         <li><code>work_arrangements: ["remote","hybrid"]</code> is the preferred hard allow-list and overrides <code>remote_preference</code>.</li>
         <li><code>salary_mode</code>: default <code>flexible</code> (advertised max may meet your CAD floor). Pass <code>strict</code> so the advertised minimum must meet the floor. Website Find My Matches defaults to strict.</li>
         <li>Match scores are deterministic relevance — not hire probability. Unmentioned skills are unconfirmed, not confirmed gaps.</li>
+        <li><code>GET /api/v1/jobs/{id}?include_intelligence=true</code> attaches deterministic job intelligence (role family, required-vs-mentioned tech cues). Compact default without the flag.</li>
       </ul>
     </section>
 

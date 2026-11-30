@@ -1,0 +1,20 @@
+# Version-controlled capability ontology (Phase 4).
+# Weighted, directional transfers — related technologies are not identical.
+schema_version: 1
+transfers:
+  - { from: pyspark, to: spark, weight: 0.95, direction: strong }
+  - { from: spark, to: pyspark, weight: 0.7, direction: partial }
+  - { from: databricks workflows, to: airflow, weight: 0.55, direction: partial }
+  - { from: oracle sql, to: postgresql, weight: 0.65, direction: partial }
+  - { from: postgresql, to: sql, weight: 0.9, direction: strong }
+  - { from: agent orchestration, to: langgraph, weight: 0.6, direction: partial }
+  - { from: mcp, to: agent orchestration, weight: 0.5, direction: partial }
+  - { from: unity catalog, to: data governance, weight: 0.75, direction: strong }
+  - { from: batch etl, to: streaming, weight: 0.4, direction: partial }
+  - { from: rag, to: machine learning, weight: 0.25, direction: weak, note: "RAG does not imply model-training proficiency" }
+  - { from: databricks, to: spark, weight: 0.7, direction: partial }
+  - { from: stakeholder management, to: customer facing, weight: 0.7, direction: partial }
+  - { from: forward deployed, to: customer facing, weight: 0.85, direction: strong }
+non_transfers:
+  - { from: rag, to: model training, weight: 0.0 }
+  - { from: platform, to: data engineering, weight: 0.0 }

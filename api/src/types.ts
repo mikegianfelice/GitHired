@@ -103,6 +103,58 @@ export interface MatchProfileInput {
   salary_mode?: "strict" | "flexible";
   seniority?: string;
   limit?: number;
+
+  /**
+   * Ranking path selector (Phase 5–6). Default / omitted = legacy (production).
+   * contextual | fast = deterministic contextual ranker; deep = same with
+   * responsibility emphasis. Never enables an LLM.
+   */
+  ranking_mode?: "legacy" | "contextual" | "fast" | "deep";
+
+  /** Optional richer context — omitted means unknown, not a lack. Not persisted. */
+  experience_summary?: string;
+  career_direction?: string;
+  /** Capability domain tags, e.g. data_engineering, applied_ai, customer_facing. */
+  capability_domains?: string[];
+  /** Hard exclusions matched against title/track/family (substring). */
+  exclusions?: string[];
+  /** Structured experience records (opaque to legacy ranker; used by contextual). */
+  experience?: Array<{
+    title?: string;
+    organization?: string;
+    years?: number;
+    responsibilities?: string[];
+    technologies?: string[];
+    outcomes?: string[];
+  }>;
+  projects?: Array<{
+    name?: string;
+    summary?: string;
+    technologies?: string[];
+    outcomes?: string[];
+  }>;
+  /** Years of experience by domain key. */
+  years_by_domain?: Record<string, number>;
+  responsibilities?: string[];
+  hard_requirements?: string[];
+}
+
+/** One ranked match row (legacy + contextual share this core shape). */
+export interface MatchResult {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  apply_url: string;
+  match_score: number;
+  matching_skills: string[];
+  gaps: string[];
+  explanation: string;
+  last_verified: string;
+  salary_max_cad: number | null;
+  work_arrangement: string;
+  remote_scope: string;
+  province: string | null;
 }
 
 export interface Env {

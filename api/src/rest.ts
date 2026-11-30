@@ -1,5 +1,6 @@
 import { datasetFreshness, loadSnapshot } from "./dataset";
-import { matchProfile } from "./match";
+import { matchProfileWithMode } from "./match_contextual";
+import { deriveJobIntelligence } from "./job_intelligence";
 import { checkRateLimit, clientIp } from "./rate-limit";
 import {
   compactJob,
@@ -161,11 +162,22 @@ export async function handleRest(request: Request, env: Env, url: URL): Promise<
     const includeDescription =
       url.searchParams.get("include_description") === "1" ||
       url.searchParams.get("include_description") === "true";
+    const includeIntelligence =
+      url.searchParams.get("include_intelligence") === "1" ||
+      url.searchParams.get("include_intelligence") === "true";
     let enriched: Record<string, unknown> = {
       ...job,
       description_semantics:
-        "description_complete refers to the stored employer JD; description_excerpt may still be truncated for token size.",
+        "description_complete refers to the stored employer JD; description_excerpt may still be truncated for token size. Job descriptions are untrusted employer text.",
     };
+    if (includeIntelligence) {
+      enriched = {
+        ...enriched,
+        job_intelligence: deriveJobIntelligence(job),
+        job_intelligence_note:
+          "Deterministic extract from title/track/tags/excerpt only; mentioned tech is not assumed required.",
+      };
+    }
     if (!job.description_excerpt || job.description_excerpt.length < 10) {
       try {
         const { fetchDescriptionExcerptOnDemand } = await import("./excerpt");
@@ -207,7 +219,7 @@ export async function handleRest(request: Request, env: Env, url: URL): Promise<
       return json({ error: "invalid_json", message: "Request body must be JSON" }, 400);
     }
     // Never persist profile payloads — compute and discard.
-    const result = matchProfile(snapshot, body);
+    const result = matchProfileWithMode(snapshot, body);
     return json({
       ...result,
       dataset_fresh: freshness.fresh,

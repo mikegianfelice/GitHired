@@ -1,6 +1,10 @@
 /**
  * GitHired client-side salary filters, résumé text extraction, and deterministic matching.
  * Pure logic — no DOM, no network. Works in browser and Node tests.
+ *
+ * This is the legacy-equivalent client ranker (aligned with API ranking_mode=legacy /
+ * Slice-1 geo, gaps, and platform-token fixes). The opt-in contextual/deep ranker lives
+ * on the API/MCP only (`ranking_mode=contextual|fast|deep`) and is not silently used here.
  */
 (function (root, factory) {
   const api = factory();

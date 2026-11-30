@@ -114,7 +114,21 @@
         "summary": "Get job by id",
         "operationId": "getJob",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          {
+            "name": "include_description",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "boolean" },
+            "description": "When true, attempt on-demand longer employer ATS description."
+          },
+          {
+            "name": "include_intelligence",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "boolean" },
+            "description": "When true, attach deterministic job_intelligence (request-time; mentioned tech ≠ required)."
+          }
         ],
         "responses": {
           "200": { "description": "Job detail including description excerpt" },
@@ -142,6 +156,18 @@
                 "type": "object",
                 "properties": {
                   "skills": { "type": "array", "items": { "type": "string" } },
+                  "ranking_mode": {
+                    "type": "string",
+                    "enum": ["legacy", "contextual", "fast", "deep"],
+                    "description": "Omit or legacy = production default. contextual|fast|deep = feature-flagged deterministic contextual ranker (no LLM)."
+                  },
+                  "experience_summary": { "type": "string" },
+                  "career_direction": { "type": "string" },
+                  "capability_domains": { "type": "array", "items": { "type": "string" } },
+                  "exclusions": { "type": "array", "items": { "type": "string" } },
+                  "years_by_domain": { "type": "object", "additionalProperties": { "type": "number" } },
+                  "responsibilities": { "type": "array", "items": { "type": "string" } },
+                  "hard_requirements": { "type": "array", "items": { "type": "string" } },
                   "years_experience": { "type": "number" },
                   "preferred_roles": { "type": "array", "items": { "type": "string" }, "description": "Matched by role-family tokens, not exact title equality" },
                   "preferred_locations": { "type": "array", "items": { "type": "string" } },

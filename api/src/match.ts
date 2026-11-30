@@ -1,5 +1,7 @@
-import type { ApiJob, ApiSnapshot, MatchProfileInput, SearchFilters } from "./types";
+import type { ApiJob, ApiSnapshot, MatchProfileInput, MatchResult, SearchFilters } from "./types";
 import { jobMatchesFilters } from "./search";
+
+export type { MatchResult };
 
 /**
  * Deterministic profile matching — port of site/match-engine.js intent.
@@ -678,23 +680,6 @@ function titleJuniorSignal(title: string): boolean {
 
 function titleSeniorSignal(title: string): boolean {
   return /\b(?:senior|sr\.?|staff|principal|director|vp\b|head of)\b/i.test(title || "");
-}
-
-export interface MatchResult {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  apply_url: string;
-  match_score: number;
-  matching_skills: string[];
-  gaps: string[];
-  explanation: string;
-  last_verified: string;
-  salary_max_cad: number | null;
-  work_arrangement: string;
-  remote_scope: string;
-  province: string | null;
 }
 
 export function matchProfile(

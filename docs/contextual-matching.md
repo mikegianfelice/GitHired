@@ -1,0 +1,42 @@
+# Contextual matching (Phases 2–6)
+
+## Compatibility
+
+- **Default:** `match_profile` / `POST /api/v1/match` without `ranking_mode` uses the legacy deterministic ranker (Slice-1 geo/gaps/platform fixes included).
+- **Opt-in:** `ranking_mode=contextual|fast|deep` enables the feature-flagged contextual ranker. Still deterministic; **no LLM**, no résumé persistence.
+- Website Find My Matches continues to use `site/match-engine.js` (legacy-equivalent client path). Contextual ranking is API/MCP-only until a deliberate frontend port.
+
+## Phase 2 fields (optional)
+
+`experience_summary`, `career_direction`, `capability_domains`, `exclusions`, `experience`, `projects`, `years_by_domain`, `responsibilities`, `hard_requirements`.
+
+Omitted ⇒ unknown, not a lack. Request-scoped only.
+
+## Phase 3 job intelligence
+
+- Request-time: `deriveJobIntelligence` in the Worker from title/track/tags/excerpt (`include_intelligence=true` on `get_job`).
+- Offline Python: `jobseek.intelligence.extract` with content-hash provenance.
+- **Not** bundled into the Worker snapshot (already near size policy). Full ingest-time sidecar on R2 would need Michael’s approval.
+
+## Phase 4 ontology
+
+`api/data/capability_ontology.json` and `jobseek/data/defaults/capability_ontology.yaml` — weighted directional transfers, not identity.
+
+## Phase 5–6 ranking
+
+Initial weight hypothesis: responsibility 30%, demonstrated experience 25%, technical 15%, seniority 10%, career 10%, compensation 5%, arrangement 5%.
+
+`fast`/`contextual` = deterministic contextual; `deep` = same with extra responsibility emphasis. Explainable `score_breakdown`, `ranking_confidence` (not hire probability), apply URL retained.
+
+## Hopper CAD/USD
+
+Investigation on frozen dataset `16d8cffe62f809d4`:
+
+- **AI Trust** (`Forward Deployed Engineer, AI Trust and Reliability`) has Canada-remote USD and a Montréal bilingual CAD twin with the same English stem and 250k–320k band → eligible for sibling CAD relabel.
+- **Travel Intelligence** (`Forward Deployed AI Engineer, Travel Intelligence`) is a different English stem; its CAD postings must **not** evidence-relabel AI Trust.
+
+`jobseek.compensation.sibling_currency.reconcile_sibling_currency` implements that rule (stem + band + CAD sibling). Wired into `build_api_snapshot` (applies on next dataset export). Does not invent CAD without evidence. Covered by `tests/jobseek/test_sibling_currency.py`.
+
+## Security
+
+Job descriptions are untrusted. No model-assisted path and no LLM API keys in this increment. Profiles are not stored.
