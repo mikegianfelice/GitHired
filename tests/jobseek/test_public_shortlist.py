@@ -20,8 +20,10 @@ from jobseek.public_shortlist.export import (
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 # Relative clock so export-script smoke tests (no injected now) stay inside the
-# 21-day max_age window regardless of when CI runs.
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+# 21-day max_age window regardless of when CI runs. Pin to midday UTC so
+# first_seen = now-4h cannot cross the UTC date boundary (which made
+# discovered_today false for ~4h after midnight and failed CI).
+NOW = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
 _FIRST_SEEN = (NOW - timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
 _LAST_SEEN = (NOW - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
