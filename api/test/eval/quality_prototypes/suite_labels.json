@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "labeling_method": "Human-justified from title + description_excerpt + stated persona intent. Not LLM-as-judge. Not holdout labels.",
+  "labels": [
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "30ef63939374b92d",
+      "relevance": 3,
+      "justification": "DoorDash Entry-Level SWE — explicit new-grad / junior band."
+    },
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "1fc7ec2af1a763ed",
+      "relevance": 3,
+      "justification": "PointClickCare Jr Software Engineer (SRE) — junior title."
+    },
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "b4e00e434057a793",
+      "relevance": 2,
+      "justification": "Affirm Software Engineer I — numbered level I is early-band adjacent for junior."
+    },
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "61fee635e45e36bf",
+      "relevance": 0,
+      "justification": "PCC Senior SWE — senior band mismatch for junior seeker."
+    },
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "5d8c68c3494c2e82",
+      "relevance": 0,
+      "justification": "PCC Principal ML — principal mismatch."
+    },
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "c9755a7a6229e597",
+      "relevance": 0,
+      "justification": "PCC Manager Software Engineering — management + senior."
+    },
+    {
+      "persona_id": "m_junior_swe",
+      "job_id": "2933a66eeff7e411",
+      "relevance": 0,
+      "justification": "Dropbox Principal — principal ownership mismatch."
+    },
+    {
+      "persona_id": "m_junior_omit_seniority",
+      "job_id": "30ef63939374b92d",
+      "relevance": 3,
+      "justification": "Entry-level DoorDash fits years≈1 when seniority omitted."
+    },
+    {
+      "persona_id": "m_junior_omit_seniority",
+      "job_id": "1fc7ec2af1a763ed",
+      "relevance": 3,
+      "justification": "Jr SRE fits early career."
+    },
+    {
+      "persona_id": "m_junior_omit_seniority",
+      "job_id": "61fee635e45e36bf",
+      "relevance": 0,
+      "justification": "Senior SWE should not dominate for years=1."
+    },
+    {
+      "persona_id": "m_junior_omit_seniority",
+      "job_id": "5d8c68c3494c2e82",
+      "relevance": 0,
+      "justification": "Principal ML mismatch for years=1."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "7b795cc6d2f8ce36",
+      "relevance": 3,
+      "justification": "Tailscale Security Software Engineer."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "0dc33ab3dec62e0d",
+      "relevance": 3,
+      "justification": "Render Application Security."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "b1d3cbaef1ca5fb8",
+      "relevance": 3,
+      "justification": "Cohere Software Engineer, Security."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "d2abcdbcbcd7ccc4",
+      "relevance": 3,
+      "justification": "Faire Senior SWE Product Security."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "920c31d088d09a0b",
+      "relevance": 2,
+      "justification": "GitLab Senior SWE Code Security — security track, senior."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "6c7833976aeb7d6a",
+      "relevance": 0,
+      "justification": "ClickHouse AI Integrations — not security domain."
+    },
+    {
+      "persona_id": "m_security",
+      "job_id": "934daed08a238442",
+      "relevance": 0,
+      "justification": "Clutch Senior DE — not AppSec."
+    },
+    {
+      "persona_id": "m_not_llm",
+      "job_id": "61fee635e45e36bf",
+      "relevance": 2,
+      "justification": "PCC Senior SWE — general SWE without LLM requirement in title."
+    },
+    {
+      "persona_id": "m_not_llm",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 0,
+      "justification": "Wrapbook Applied AI / agents — conflicts with not LLM career_direction."
+    },
+    {
+      "persona_id": "m_not_llm",
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 0,
+      "justification": "Spellbook FDE AI copilot — LLM product work."
+    },
+    {
+      "persona_id": "m_not_llm",
+      "job_id": "6c7833976aeb7d6a",
+      "relevance": 0,
+      "justification": "ClickHouse AI/ML integrations — AI/LLM-adjacent."
+    },
+    {
+      "persona_id": "m_senior_de",
+      "job_id": "934daed08a238442",
+      "relevance": 3,
+      "justification": "Clutch Senior Data Engineer."
+    },
+    {
+      "persona_id": "m_senior_de",
+      "job_id": "1fc7ec2af1a763ed",
+      "relevance": 0,
+      "justification": "Jr SRE — junior mismatch for senior DE."
+    },
+    {
+      "persona_id": "m_senior_de",
+      "job_id": "40a2642d8ef93bb9",
+      "relevance": 0,
+      "justification": "Engineering Manager — not IC DE."
+    },
+    {
+      "persona_id": "m_ic_no_mgmt",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 3,
+      "justification": "Wrapbook Applied AI IC."
+    },
+    {
+      "persona_id": "m_ic_no_mgmt",
+      "job_id": "40a2642d8ef93bb9",
+      "relevance": 0,
+      "justification": "Procurify EM — people management; excluded."
+    },
+    {
+      "persona_id": "m_ic_no_mgmt",
+      "job_id": "c9755a7a6229e597",
+      "relevance": 0,
+      "justification": "PCC Manager SE — management."
+    }
+  ]
+}

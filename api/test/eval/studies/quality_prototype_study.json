@@ -1,0 +1,5845 @@
+{
+  "generated_at": "2026-11-30T15:02:14.259Z",
+  "note": "Eval-only quality prototypes. Production ranking unchanged. Holdout measured once as frozen check — not used to choose hyperparameters.",
+  "hyperparams": {
+    "limit": 25,
+    "union_pool": 40,
+    "junior_vs_senior_cap": 0.2,
+    "senior_vs_junior_cap": 0.15,
+    "domain_miss_penalty": 0.12,
+    "domain_hit_boost": 0.08,
+    "neg_career_penalty": 0.18,
+    "tech_unspecified_cap": 0.78,
+    "demo_soft_midpoint": 0.62,
+    "unverified_resp_cap": 0.55
+  },
+  "production_src_unchanged_vs_bb14cb6": true,
+  "arrangement_ablation_note": {
+    "unknown_or_unspecified_jobs_in_live": 142,
+    "live_n": 547,
+    "production_behavior": "work_arrangements filter still drops unknown/unspecified; not changed."
+  },
+  "quality_suite": {
+    "n_jobs": 35,
+    "n_personas": 6,
+    "results": {
+      "legacy": {
+        "macro": {
+          "p_at_5": 0.2222222222222222,
+          "p_at_10": 0.1888888888888889,
+          "ndcg_at_5": 0.5808257326330545,
+          "ndcg_at_10": 0.6272284062273936,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.688482449852666,
+            "ndcg_at_10": 0.688482449852666,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 0.6131471927654584,
+            "ndcg_at_10": 0.6131471927654584,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0.2,
+            "p_at_10": 0.4,
+            "ndcg_at_5": 0.18332475318020194,
+            "ndcg_at_10": 0.46174079474623736,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.3333333333333333,
+            "p_at_10": 0.3333333333333333,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 81,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 71,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 71,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 4,
+              "id": "7b795cc6d2f8ce36",
+              "company": "Tailscale",
+              "title": "Security Software Engineer",
+              "score": 67,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 5,
+              "id": "0dc33ab3dec62e0d",
+              "company": "Render",
+              "title": "Software Engineer, Application Security (all levels)",
+              "score": 67,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 6,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 20,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 7,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 20,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 8,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 20,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 86,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 71,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 71,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 4,
+              "id": "7b795cc6d2f8ce36",
+              "company": "Tailscale",
+              "title": "Security Software Engineer",
+              "score": 67,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 5,
+              "id": "0dc33ab3dec62e0d",
+              "company": "Render",
+              "title": "Software Engineer, Application Security (all levels)",
+              "score": 67,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 6,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 20,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 7,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 20,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 8,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 20,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 87,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 4,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 83,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 5,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 79,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 6,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 79,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 7,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 79,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 8,
+              "id": "0dc33ab3dec62e0d",
+              "company": "Render",
+              "title": "Software Engineer, Application Security (all levels)",
+              "score": 77,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 90,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 88,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 88,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 4,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 88,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 88,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 6,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 7,
+              "id": "0dc33ab3dec62e0d",
+              "company": "Render",
+              "title": "Software Engineer, Application Security (all levels)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 90,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 73,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 71,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 90,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 87,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 4,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 83,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 5,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 83,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 6,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 81,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 7,
+              "id": "0dc33ab3dec62e0d",
+              "company": "Render",
+              "title": "Software Engineer, Application Security (all levels)",
+              "score": 77,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 8,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 75,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ]
+        }
+      },
+      "contextual": {
+        "macro": {
+          "p_at_5": 0.1416666666666667,
+          "p_at_10": 0.125,
+          "ndcg_at_5": 0.396657015228677,
+          "ndcg_at_10": 0.4237821819317607,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.3799420913720622,
+            "ndcg_at_10": 0.3799420913720622,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.16275100021850236,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.25,
+            "p_at_10": 0.25,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 53,
+              "sen": 0.35,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 51,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 61,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 61,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 58,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 58,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 67,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 62,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 62,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 77,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 70,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 63,
+              "sen": 0.35,
+              "tech": 0,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "f679369523c68009",
+              "company": "GitLab",
+              "title": "Staff Backend Engineer, Database Automation (Go)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 77,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 25,
+              "sen": 0.12,
+              "tech": 0,
+              "resp": 0.45,
+              "career": 0.55
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 84,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 68,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.88,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 66,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 62,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ]
+        }
+      },
+      "eval_proto_seniority_calibrated": {
+        "macro": {
+          "p_at_5": 0.1416666666666667,
+          "p_at_10": 0.14166666666666666,
+          "ndcg_at_5": 0.42903138780618694,
+          "ndcg_at_10": 0.491102377780295,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.5741883268371216,
+            "ndcg_at_10": 0.5741883268371216,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.20438239758848614,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.16804354225616222,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.25,
+            "p_at_10": 0.25,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 56,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 52,
+              "sen": 0.2,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 51,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 51,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "7b795cc6d2f8ce36",
+              "company": "Tailscale",
+              "title": "Security Software Engineer",
+              "score": 48,
+              "sen": 0.55,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 48,
+              "sen": 0.2,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 48,
+              "sen": 0.2,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 58,
+              "sen": 0.2,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 57,
+              "sen": 0.15,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 57,
+              "sen": 1,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 54,
+              "sen": 0.2,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 54,
+              "sen": 0.15,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 49,
+              "sen": 0.2,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 67,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 62,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 77,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 70,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 63,
+              "sen": 0.35,
+              "tech": 0,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "f679369523c68009",
+              "company": "GitLab",
+              "title": "Staff Backend Engineer, Database Automation (Go)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 77,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 55,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.45,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 51,
+              "sen": 0.55,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.55
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 84,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 68,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.88,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 66,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ]
+        }
+      },
+      "eval_proto_seniority_union": {
+        "macro": {
+          "p_at_5": 0.1416666666666667,
+          "p_at_10": 0.14166666666666666,
+          "ndcg_at_5": 0.42903138780618694,
+          "ndcg_at_10": 0.491102377780295,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.5741883268371216,
+            "ndcg_at_10": 0.5741883268371216,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.20438239758848614,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.16804354225616222,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.25,
+            "p_at_10": 0.25,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 56,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 52,
+              "sen": 0.2,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 51,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 51,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "7b795cc6d2f8ce36",
+              "company": "Tailscale",
+              "title": "Security Software Engineer",
+              "score": 48,
+              "sen": 0.55,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 48,
+              "sen": 0.2,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 48,
+              "sen": 0.2,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 58,
+              "sen": 0.2,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 57,
+              "sen": 0.15,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 57,
+              "sen": 1,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 54,
+              "sen": 0.2,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 54,
+              "sen": 0.15,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 49,
+              "sen": 0.2,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 67,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 62,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 77,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 70,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 63,
+              "sen": 0.35,
+              "tech": 0,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "f679369523c68009",
+              "company": "GitLab",
+              "title": "Staff Backend Engineer, Database Automation (Go)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 77,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 55,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.45,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 51,
+              "sen": 0.55,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.55
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 84,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 68,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.88,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 66,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ]
+        }
+      },
+      "eval_proto_domain_career": {
+        "macro": {
+          "p_at_5": 0.20833333333333334,
+          "p_at_10": 0.125,
+          "ndcg_at_5": 0.45675401461872434,
+          "ndcg_at_10": 0.45675401461872434,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.458057870519973,
+            "ndcg_at_10": 0.458057870519973,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.28246621719237314,
+            "ndcg_at_10": 0.28246621719237314,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.25,
+            "p_at_10": 0.25,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 53,
+              "sen": 0.35,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 51,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 61,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 61,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 58,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 58,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 68,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.59,
+              "career": 0.58
+            },
+            {
+              "rank": 2,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.59,
+              "career": 0.58
+            },
+            {
+              "rank": 3,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 63,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 4,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 5,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 60,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 6,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 60,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 7,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 60,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 8,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 60,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 73,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.94,
+              "career": 0.1
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 70,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "f679369523c68009",
+              "company": "GitLab",
+              "title": "Staff Backend Engineer, Database Automation (Go)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 63,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 62,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.63
+            },
+            {
+              "rank": 2,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 74,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.6299999999999999,
+              "career": 0.43000000000000005
+            },
+            {
+              "rank": 3,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 49,
+              "sen": 0.6,
+              "tech": 0,
+              "resp": 0.41,
+              "career": 0.43000000000000005
+            },
+            {
+              "rank": 4,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 43,
+              "sen": 0.12,
+              "tech": 0,
+              "resp": 0.39,
+              "career": 0.43000000000000005
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 85,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.58
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 69,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.88,
+              "career": 0.58
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 67,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.94,
+              "career": 0.58
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 67,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 6,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 63,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 7,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 62,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.39999999999999997
+            },
+            {
+              "rank": 8,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.39999999999999997
+            }
+          ]
+        }
+      },
+      "eval_proto_desaturate": {
+        "macro": {
+          "p_at_5": 0.1416666666666667,
+          "p_at_10": 0.125,
+          "ndcg_at_5": 0.3481646040152384,
+          "ndcg_at_10": 0.3758888198036829,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.458057870519973,
+            "ndcg_at_10": 0.458057870519973,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.16634529473066653,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.25,
+            "p_at_10": 0.25,
+            "ndcg_at_5": 0.6309297535714575,
+            "ndcg_at_10": 0.6309297535714575,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 53,
+              "sen": 0.35,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 52,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 51,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 49,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 61,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 61,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 58,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 58,
+              "sen": 0.55,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 64,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 64,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 60,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 60,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 60,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 74,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 64,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "f679369523c68009",
+              "company": "GitLab",
+              "title": "Staff Backend Engineer, Database Automation (Go)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 60,
+              "sen": 0.35,
+              "tech": 0,
+              "resp": 0.94,
+              "career": 0.5
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 71,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 67,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.55,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 49,
+              "sen": 0.6,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 44,
+              "sen": 0.12,
+              "tech": 0,
+              "resp": 0.45,
+              "career": 0.55
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 78,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 66,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.88,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 64,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.94,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 64,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 60,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 60,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 60,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ]
+        }
+      },
+      "eval_proto_quality_stack": {
+        "macro": {
+          "p_at_5": 0.20833333333333334,
+          "p_at_10": 0.15833333333333335,
+          "ndcg_at_5": 0.410361148639893,
+          "ndcg_at_10": 0.4620891275505756,
+          "n_personas_scored": 6
+        },
+        "per_persona": [
+          {
+            "persona_id": "m_junior_swe",
+            "p_at_5": 0.4,
+            "p_at_10": 0.2,
+            "ndcg_at_5": 0.5741883268371216,
+            "ndcg_at_10": 0.5741883268371216,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_junior_omit_seniority",
+            "p_at_5": 0,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.20438239758848614,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_security",
+            "p_at_5": 0.4,
+            "p_at_10": 0.3,
+            "ndcg_at_5": 0.2570488114307786,
+            "ndcg_at_10": 0.3630342873063881,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "m_not_llm",
+            "p_at_5": 0,
+            "p_at_10": 0,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0,
+            "n_labels": 4
+          },
+          {
+            "persona_id": "m_senior_de",
+            "p_at_5": 0.25,
+            "p_at_10": 0.25,
+            "ndcg_at_5": 0.6309297535714575,
+            "ndcg_at_10": 0.6309297535714575,
+            "n_labels": 3
+          },
+          {
+            "persona_id": "m_ic_no_mgmt",
+            "p_at_5": 0.2,
+            "p_at_10": 0.1,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 3
+          }
+        ],
+        "tops": {
+          "m_junior_swe": [
+            {
+              "rank": 1,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 56,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 52,
+              "sen": 0.2,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 51,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 51,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "7b795cc6d2f8ce36",
+              "company": "Tailscale",
+              "title": "Security Software Engineer",
+              "score": 48,
+              "sen": 0.55,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 48,
+              "sen": 0.2,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 48,
+              "sen": 0.2,
+              "tech": 0.25,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_junior_omit_seniority": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 58,
+              "sen": 0.2,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 2,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 57,
+              "sen": 0.15,
+              "tech": 0.67,
+              "resp": 0.59,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "b4e00e434057a793",
+              "company": "Affirm",
+              "title": "Software Engineer I, Backend (Continuous Delivery)",
+              "score": 57,
+              "sen": 1,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 54,
+              "sen": 0.2,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 54,
+              "sen": 0.15,
+              "tech": 0.67,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 53,
+              "sen": 0.55,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "1fc7ec2af1a763ed",
+              "company": "PointClickCare",
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "score": 52,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 49,
+              "sen": 0.2,
+              "tech": 0.33,
+              "resp": 0.47,
+              "career": 0.5
+            }
+          ],
+          "m_security": [
+            {
+              "rank": 1,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 65,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.59,
+              "career": 0.58
+            },
+            {
+              "rank": 2,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 61,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.59,
+              "career": 0.58
+            },
+            {
+              "rank": 3,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 61,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 4,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 60,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 5,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 58,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 6,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 58,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 7,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 58,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.41,
+              "career": 0.38
+            },
+            {
+              "rank": 8,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 57,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.41,
+              "career": 0.38
+            }
+          ],
+          "m_not_llm": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 70,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.94,
+              "career": 0.1
+            },
+            {
+              "rank": 2,
+              "id": "6a4fa2b79cf7f749",
+              "company": "Affirm",
+              "title": "Senior Staff Software Engineer, Backend (Compute Platform)",
+              "score": 64,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 3,
+              "id": "f679369523c68009",
+              "company": "GitLab",
+              "title": "Staff Backend Engineer, Database Automation (Go)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 4,
+              "id": "7fc96b03214fae77",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Identity Decisioning)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 5,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "ecb66c113ec68dc5",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Resilience)",
+              "score": 61,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "2fca41e9706156b4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II - Platform & Enablement",
+              "score": 60,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 8,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 57,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.14
+            }
+          ],
+          "m_senior_de": [
+            {
+              "rank": 1,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 68,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.6299999999999999,
+              "career": 0.43000000000000005
+            },
+            {
+              "rank": 2,
+              "id": "934daed08a238442",
+              "company": "Clutch Technologies Inc.",
+              "title": "Senior Data Engineer",
+              "score": 68,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.55,
+              "career": 0.63
+            },
+            {
+              "rank": 3,
+              "id": "86b6b3ebda8628f7",
+              "company": "Grafana Labs",
+              "title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+              "score": 50,
+              "sen": 1,
+              "tech": 0,
+              "resp": 0.39,
+              "career": 0.43000000000000005
+            },
+            {
+              "rank": 4,
+              "id": "e47f4330f80f3731",
+              "company": "Hopper",
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "score": 46,
+              "sen": 0.55,
+              "tech": 0,
+              "resp": 0.41,
+              "career": 0.43000000000000005
+            }
+          ],
+          "m_ic_no_mgmt": [
+            {
+              "rank": 1,
+              "id": "99a4e275af239ea4",
+              "company": "Wrapbook",
+              "title": "Senior Software Engineer II, Applied AI",
+              "score": 79,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.94,
+              "career": 0.58
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 66,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.88,
+              "career": 0.58
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 65,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.94,
+              "career": 0.58
+            },
+            {
+              "rank": 4,
+              "id": "6c7833976aeb7d6a",
+              "company": "ClickHouse",
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "score": 65,
+              "sen": 1,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 5,
+              "id": "920c31d088d09a0b",
+              "company": "GitLab",
+              "title": "Senior Software Engineer, Security Factory: Code Security",
+              "score": 61,
+              "sen": 1,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 6,
+              "id": "b1d3cbaef1ca5fb8",
+              "company": "Cohere",
+              "title": "Software Engineer, Security",
+              "score": 60,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 7,
+              "id": "dd62138343a1edab",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Cost Engineering)",
+              "score": 60,
+              "sen": 0.7,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.39999999999999997
+            },
+            {
+              "rank": 8,
+              "id": "14461718a1b5a1ca",
+              "company": "Affirm",
+              "title": "Staff Software Engineer, Backend (Observability)",
+              "score": 56,
+              "sen": 0.7,
+              "tech": 0.5,
+              "resp": 0.47,
+              "career": 0.39999999999999997
+            }
+          ]
+        }
+      }
+    }
+  },
+  "existing_dev_set": {
+    "n_jobs": 22,
+    "n_personas": 4,
+    "results": {
+      "legacy": {
+        "macro": {
+          "p_at_5": 0.7666666666666666,
+          "p_at_10": 0.7666666666666666,
+          "ndcg_at_5": 0.7618130615262476,
+          "ndcg_at_10": 0.7481540519286214,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.8404208004991284,
+            "ndcg_at_10": 0.7857847621086232,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0.4,
+            "p_at_10": 0.4,
+            "ndcg_at_5": 0.583594857110204,
+            "ndcg_at_10": 0.583594857110204,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 99,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 90,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 45,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 85,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 4,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 45,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 5,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 37,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 90,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 83,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            },
+            {
+              "rank": 3,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 44,
+              "sen": null,
+              "tech": null,
+              "resp": null,
+              "career": null
+            }
+          ]
+        }
+      },
+      "contextual": {
+        "macro": {
+          "p_at_5": 0.6541666666666667,
+          "p_at_10": 0.675595238095238,
+          "ndcg_at_5": 0.6601782906386732,
+          "ndcg_at_10": 0.6655416611169159,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 0.75,
+            "p_at_10": 0.75,
+            "ndcg_at_5": 0.8268890793907053,
+            "ndcg_at_10": 0.7731327427323923,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0.2,
+            "p_at_10": 0.2857142857142857,
+            "ndcg_at_5": 0.1905874946683291,
+            "ndcg_at_10": 0.265797313239613,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 1,
+            "ndcg_at_10": 1,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "3b80f78e8dfa061c",
+              "company": "Waabi",
+              "title": "Senior / Staff Machine Learning Engineer, Vehicle Dynamics",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 62,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.77,
+              "career": 0.55
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 71,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 71,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 71,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 2,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 68,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 3,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 68,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 4,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 67,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 5,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 62,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 6,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 58,
+              "sen": 0.7,
+              "tech": 1,
+              "resp": 0.24,
+              "career": 0.25
+            },
+            {
+              "rank": 7,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 43,
+              "sen": 0.12,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.8
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 73,
+              "sen": 0.6,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 33,
+              "sen": 0.12,
+              "tech": 0.5,
+              "resp": 0.69,
+              "career": 0.55
+            }
+          ]
+        }
+      },
+      "eval_proto_seniority_calibrated": {
+        "macro": {
+          "p_at_5": 0.6041666666666666,
+          "p_at_10": 0.675595238095238,
+          "ndcg_at_5": 0.5960505296323688,
+          "ndcg_at_10": 0.6440788941638023,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 0.75,
+            "p_at_10": 0.75,
+            "ndcg_at_5": 0.8268890793907053,
+            "ndcg_at_10": 0.7731327427323923,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0,
+            "p_at_10": 0.2857142857142857,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.2458697947840467,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 0.9340764506431116,
+            "ndcg_at_10": 0.9340764506431116,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "3b80f78e8dfa061c",
+              "company": "Waabi",
+              "title": "Senior / Staff Machine Learning Engineer, Vehicle Dynamics",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 62,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.77,
+              "career": 0.55
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 71,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 71,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 79,
+              "sen": 0.15,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.8
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 71,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 3,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 68,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 4,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 68,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 5,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 67,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 6,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 58,
+              "sen": 0.7,
+              "tech": 1,
+              "resp": 0.24,
+              "career": 0.25
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 73,
+              "sen": 0.55,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 61,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.69,
+              "career": 0.55
+            }
+          ]
+        }
+      },
+      "eval_proto_seniority_union": {
+        "macro": {
+          "p_at_5": 0.6041666666666666,
+          "p_at_10": 0.675595238095238,
+          "ndcg_at_5": 0.5960505296323688,
+          "ndcg_at_10": 0.6440788941638023,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 0.75,
+            "p_at_10": 0.75,
+            "ndcg_at_5": 0.8268890793907053,
+            "ndcg_at_10": 0.7731327427323923,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0,
+            "p_at_10": 0.2857142857142857,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.2458697947840467,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 0.9340764506431116,
+            "ndcg_at_10": 0.9340764506431116,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "3b80f78e8dfa061c",
+              "company": "Waabi",
+              "title": "Senior / Staff Machine Learning Engineer, Vehicle Dynamics",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 62,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.77,
+              "career": 0.55
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 71,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 71,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 79,
+              "sen": 0.15,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.8
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 71,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 3,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 68,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 4,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 68,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 5,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 67,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 6,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 58,
+              "sen": 0.7,
+              "tech": 1,
+              "resp": 0.24,
+              "career": 0.25
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 73,
+              "sen": 0.55,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 61,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.69,
+              "career": 0.55
+            }
+          ]
+        }
+      },
+      "eval_proto_domain_career": {
+        "macro": {
+          "p_at_5": 0.6041666666666666,
+          "p_at_10": 0.675595238095238,
+          "ndcg_at_5": 0.5960505296323688,
+          "ndcg_at_10": 0.6440788941638023,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 0.75,
+            "p_at_10": 0.75,
+            "ndcg_at_5": 0.8268890793907053,
+            "ndcg_at_10": 0.7731327427323923,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0,
+            "p_at_10": 0.2857142857142857,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.2458697947840467,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 0.9340764506431116,
+            "ndcg_at_10": 0.9340764506431116,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 80,
+              "sen": 1,
+              "tech": 1,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "3b80f78e8dfa061c",
+              "company": "Waabi",
+              "title": "Senior / Staff Machine Learning Engineer, Vehicle Dynamics",
+              "score": 66,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 62,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.77,
+              "career": 0.55
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 71,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 71,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 79,
+              "sen": 0.12,
+              "tech": 1,
+              "resp": 0.94,
+              "career": 0.88
+            },
+            {
+              "rank": 2,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 71,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.88
+            },
+            {
+              "rank": 3,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 68,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.88
+            },
+            {
+              "rank": 4,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 65,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.81,
+              "career": 0.53
+            },
+            {
+              "rank": 5,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 65,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.81,
+              "career": 0.53
+            },
+            {
+              "rank": 6,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 63,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 7,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 1,
+              "resp": 0.24,
+              "career": 0.33
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 73,
+              "sen": 0.6,
+              "tech": 1,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 61,
+              "sen": 0.12,
+              "tech": 0.5,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.69,
+              "career": 0.55
+            }
+          ]
+        }
+      },
+      "eval_proto_desaturate": {
+        "macro": {
+          "p_at_5": 0.6041666666666666,
+          "p_at_10": 0.675595238095238,
+          "ndcg_at_5": 0.5960505296323688,
+          "ndcg_at_10": 0.6440788941638023,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 0.75,
+            "p_at_10": 0.75,
+            "ndcg_at_5": 0.8268890793907053,
+            "ndcg_at_10": 0.7731327427323923,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0,
+            "p_at_10": 0.2857142857142857,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.2458697947840467,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 0.9340764506431116,
+            "ndcg_at_10": 0.9340764506431116,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 74,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 67,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.55,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "3b80f78e8dfa061c",
+              "company": "Waabi",
+              "title": "Senior / Staff Machine Learning Engineer, Vehicle Dynamics",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.77,
+              "career": 0.55
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 69,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 69,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 68,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 2,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 66,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 3,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 66,
+              "sen": 0.6,
+              "tech": 0.25,
+              "resp": 0.87,
+              "career": 0.65
+            },
+            {
+              "rank": 4,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 65,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.8
+            },
+            {
+              "rank": 5,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 61,
+              "sen": 0.12,
+              "tech": 0.78,
+              "resp": 0.55,
+              "career": 0.8
+            },
+            {
+              "rank": 6,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 60,
+              "sen": 0.6,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.5
+            },
+            {
+              "rank": 7,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 52,
+              "sen": 0.7,
+              "tech": 0.78,
+              "resp": 0.24,
+              "career": 0.25
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 67,
+              "sen": 0.6,
+              "tech": 0.78,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 58,
+              "sen": 0.12,
+              "tech": 0.5,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 57,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.69,
+              "career": 0.55
+            }
+          ]
+        }
+      },
+      "eval_proto_quality_stack": {
+        "macro": {
+          "p_at_5": 0.6041666666666666,
+          "p_at_10": 0.675595238095238,
+          "ndcg_at_5": 0.5960505296323688,
+          "ndcg_at_10": 0.6440788941638023,
+          "n_personas_scored": 4
+        },
+        "per_persona": [
+          {
+            "persona_id": "dev_senior_de",
+            "p_at_5": 0.75,
+            "p_at_10": 0.75,
+            "ndcg_at_5": 0.8268890793907053,
+            "ndcg_at_10": 0.7731327427323923,
+            "n_labels": 8
+          },
+          {
+            "persona_id": "dev_fde",
+            "p_at_5": 1,
+            "p_at_10": 1,
+            "ndcg_at_5": 0.6232365884956583,
+            "ndcg_at_10": 0.6232365884956583,
+            "n_labels": 7
+          },
+          {
+            "persona_id": "dev_applied_ai_rich",
+            "p_at_5": 0,
+            "p_at_10": 0.2857142857142857,
+            "ndcg_at_5": 0,
+            "ndcg_at_10": 0.2458697947840467,
+            "n_labels": 6
+          },
+          {
+            "persona_id": "dev_platform",
+            "p_at_5": 0.6666666666666666,
+            "p_at_10": 0.6666666666666666,
+            "ndcg_at_5": 0.9340764506431116,
+            "ndcg_at_10": 0.9340764506431116,
+            "n_labels": 5
+          }
+        ],
+        "tops": {
+          "dev_senior_de": [
+            {
+              "rank": 1,
+              "id": "65fa9b9542e21a07",
+              "company": "Arc'teryx",
+              "title": "Senior Data Engineer - Temporary",
+              "score": 74,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.77,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "eab3ddb1cd945095",
+              "company": "Quandri",
+              "title": "Senior Data Engineer",
+              "score": 67,
+              "sen": 1,
+              "tech": 0.78,
+              "resp": 0.55,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "3b80f78e8dfa061c",
+              "company": "Waabi",
+              "title": "Senior / Staff Machine Learning Engineer, Vehicle Dynamics",
+              "score": 63,
+              "sen": 1,
+              "tech": 0.25,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 4,
+              "id": "0134c5445965e0f0",
+              "company": "Brex",
+              "title": "Staff Software Engineer, Product Data Platform",
+              "score": 59,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.77,
+              "career": 0.55
+            }
+          ],
+          "dev_fde": [
+            {
+              "rank": 1,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 68,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 68,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 1,
+              "career": 0.55
+            }
+          ],
+          "dev_applied_ai_rich": [
+            {
+              "rank": 1,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 69,
+              "sen": 0.7,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.88
+            },
+            {
+              "rank": 2,
+              "id": "2933a66eeff7e411",
+              "company": "Dropbox",
+              "title": "Principal Software Engineer, Product Engineering",
+              "score": 65,
+              "sen": 0.35,
+              "tech": 0.25,
+              "resp": 0.86,
+              "career": 0.88
+            },
+            {
+              "rank": 3,
+              "id": "5793983b159516ea",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (North America)",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.81,
+              "career": 0.53
+            },
+            {
+              "rank": 4,
+              "id": "6a7ac27d65453d9c",
+              "company": "Cohere",
+              "title": "Forward Deployed Engineer, Infrastructure Specialist (Public Sector)",
+              "score": 62,
+              "sen": 0.55,
+              "tech": 0.25,
+              "resp": 0.81,
+              "career": 0.53
+            },
+            {
+              "rank": 5,
+              "id": "40a2642d8ef93bb9",
+              "company": "Procurify",
+              "title": "Engineering Manager, AI Engineering",
+              "score": 62,
+              "sen": 0.15,
+              "tech": 0.78,
+              "resp": 0.55,
+              "career": 0.88
+            },
+            {
+              "rank": 6,
+              "id": "5de6758c7c773ffa",
+              "company": "GitLab",
+              "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+              "score": 60,
+              "sen": 0.55,
+              "tech": 0.75,
+              "resp": 0.47,
+              "career": 0.58
+            },
+            {
+              "rank": 7,
+              "id": "8f94f606ad9aedd6",
+              "company": "Okta",
+              "title": "Staff Machine Learning Engineer, Generative AI (Auth0)",
+              "score": 53,
+              "sen": 0.7,
+              "tech": 0.78,
+              "resp": 0.24,
+              "career": 0.33
+            }
+          ],
+          "dev_platform": [
+            {
+              "rank": 1,
+              "id": "1b41c87a51d41fac",
+              "company": "GitLab",
+              "title": "Cloud Platform Engineer",
+              "score": 67,
+              "sen": 0.55,
+              "tech": 0.78,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 2,
+              "id": "113e2e2e394bf409",
+              "company": "Blackpoint Cyber",
+              "title": "Director of Platform Engineering",
+              "score": 59,
+              "sen": 0.15,
+              "tech": 0.5,
+              "resp": 0.69,
+              "career": 0.55
+            },
+            {
+              "rank": 3,
+              "id": "91462e5e85539daf",
+              "company": "Acquird",
+              "title": "Staff Platform Engineer",
+              "score": 57,
+              "sen": 0.7,
+              "tech": 0,
+              "resp": 0.69,
+              "career": 0.55
+            }
+          ]
+        }
+      }
+    }
+  },
+  "qualitative_live_547": {
+    "m_junior_swe": {
+      "watch": {
+        "1fc7ec2af1a763ed": {
+          "title": "Canada- Jr Software Engineer (SRE)",
+          "company": "PointClickCare",
+          "legacy_rank": 1,
+          "contextual_rank": 24,
+          "seniority_union_rank": 17,
+          "quality_stack_rank": 17
+        },
+        "30ef63939374b92d": {
+          "title": "Software Engineer, Entry-Level (Graduation Date Winter 2026 - Spring/Summer 2027)",
+          "company": "DoorDash Canada",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "61fee635e45e36bf": {
+          "title": "Senior Software Engineer",
+          "company": "PointClickCare",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "5d8c68c3494c2e82": {
+          "title": "(Canada) Principal ML System Engineer",
+          "company": "PointClickCare",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        }
+      },
+      "contextual_top5": [
+        "Super.com: Intermediate Full Stack Software Engineer",
+        "Versaterm: AI Native Senior Software Engineer",
+        "Super.com: Senior Full Stack Software Engineer",
+        "ClickHouse: Senior Software Engineer - Go SDK - Language Clients",
+        "Samsara: Software Engineer - Data Platform"
+      ],
+      "stack_top5": [
+        "Super.com: Intermediate Full Stack Software Engineer",
+        "Affirm: Software Engineer I, Fullstack (Search)",
+        "Affirm: Software Engineer I, Fullstack (Disputes Platform)",
+        "Affirm: Software Engineer I, Backend (Continuous Delivery)",
+        "Affirm: Software Engineer I, Backend (Streaming Infra)"
+      ],
+      "senior_plus_in_contextual_top25": 15,
+      "senior_plus_in_stack_top25": 11
+    },
+    "m_junior_omit_seniority": {
+      "watch": {
+        "1fc7ec2af1a763ed": {
+          "title": "Canada- Jr Software Engineer (SRE)",
+          "company": "PointClickCare",
+          "legacy_rank": 1,
+          "contextual_rank": null,
+          "seniority_union_rank": 10,
+          "quality_stack_rank": 9
+        },
+        "30ef63939374b92d": {
+          "title": "Software Engineer, Entry-Level (Graduation Date Winter 2026 - Spring/Summer 2027)",
+          "company": "DoorDash Canada",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "61fee635e45e36bf": {
+          "title": "Senior Software Engineer",
+          "company": "PointClickCare",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        }
+      },
+      "contextual_top5": [
+        "Leadership Connect: Software Engineer / Senior Software Engineer",
+        "ClickHouse: Senior Software Engineer - Go SDK - Language Clients",
+        "Samsara: Software Engineer - Data Platform",
+        "Blackpoint Cyber: Software Engineer (AI/ML)",
+        "Okta: Senior Software Engineer - UI Platform"
+      ],
+      "stack_top5": [
+        "Leadership Connect: Software Engineer / Senior Software Engineer",
+        "Super.com: Intermediate Full Stack Software Engineer",
+        "Samsara: Software Engineer - Data Platform",
+        "Blackpoint Cyber: Software Engineer (AI/ML)",
+        "Okta: Senior Software Engineer - UI Platform"
+      ],
+      "senior_plus_in_contextual_top25": 22,
+      "senior_plus_in_stack_top25": 17
+    },
+    "m_security": {
+      "watch": {
+        "7b795cc6d2f8ce36": {
+          "title": "Security Software Engineer",
+          "company": "Tailscale",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "0dc33ab3dec62e0d": {
+          "title": "Software Engineer, Application Security (all levels)",
+          "company": "Render",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "6c7833976aeb7d6a": {
+          "title": "Senior Software Engineer - Integrations - AI/ML",
+          "company": "ClickHouse",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "934daed08a238442": {
+          "title": "Senior Data Engineer",
+          "company": "Clutch Technologies Inc.",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        }
+      },
+      "contextual_top5": [
+        "Super.com: Senior Software Engineer, Security",
+        "Affirm: Staff Software Engineer, Backend (Resilience)",
+        "Affirm: Staff Software Engineer, Fullstack (Account Management)",
+        "Okta: Senior Software Engineer, Actions  (Auth0)",
+        "Grafana Labs: Senior Backend Software Engineer - Loki | NASA | Remote"
+      ],
+      "stack_top5": [
+        "Super.com: Senior Software Engineer, Security",
+        "Affirm: Staff Software Engineer, Backend (Resilience)",
+        "Affirm: Staff Software Engineer, Fullstack (Account Management)",
+        "Affirm: Senior Software Engineer, Backend (Trust Infra)",
+        "Okta: Senior Software Engineer, Security Engineering - Platform (Auth0)"
+      ],
+      "senior_plus_in_contextual_top25": 24,
+      "senior_plus_in_stack_top25": 24
+    },
+    "m_not_llm": {
+      "watch": {
+        "99a4e275af239ea4": {
+          "title": "Senior Software Engineer II, Applied AI",
+          "company": "Wrapbook",
+          "legacy_rank": null,
+          "contextual_rank": 1,
+          "seniority_union_rank": 1,
+          "quality_stack_rank": 1
+        },
+        "17c9fd3c7ceb9813": {
+          "title": "Forward Deployed Engineer",
+          "company": "Spellbook",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        },
+        "61fee635e45e36bf": {
+          "title": "Senior Software Engineer",
+          "company": "PointClickCare",
+          "legacy_rank": null,
+          "contextual_rank": null,
+          "seniority_union_rank": null,
+          "quality_stack_rank": null
+        }
+      },
+      "contextual_top5": [
+        "Wrapbook: Senior Software Engineer II, Applied AI",
+        "Okta: Senior Software Engineer, Developer Experience (CI/CD & Release Engineering)",
+        "Grafana Labs: Senior Backend Software Engineer - Loki | NASA | Remote",
+        "Super.com: Senior Full Stack Software Engineer",
+        "Samsara: Senior Software Engineer I/II - Infrastructure"
+      ],
+      "stack_top5": [
+        "Wrapbook: Senior Software Engineer II, Applied AI",
+        "Okta: Senior Software Engineer, Developer Experience (CI/CD & Release Engineering)",
+        "Grafana Labs: Senior Backend Software Engineer - Loki | NASA | Remote",
+        "Super.com: Senior Full Stack Software Engineer",
+        "ClickHouse: Senior Software Engineer - Cloud Infrastructure - (Canada Remote)"
+      ],
+      "senior_plus_in_contextual_top25": 19,
+      "senior_plus_in_stack_top25": 20
+    }
+  },
+  "holdout_frozen_check": {
+    "baseline_legacy": {
+      "ndcg_at_10": 0.7339111696296984,
+      "p_at_5": 0.47916666666666674
+    },
+    "baseline_contextual": {
+      "ndcg_at_10": 0.7867423888215108,
+      "p_at_5": 0.4333333333333334
+    },
+    "ship_gate_rule": "NDCG@10 wins AND P@5 does not lose vs legacy",
+    "results": {
+      "legacy": {
+        "macro": {
+          "p_at_5": 0.47916666666666674,
+          "p_at_10": 0.37334656084656087,
+          "ndcg_at_5": 0.6640315036576613,
+          "ndcg_at_10": 0.7339111696296984,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": false,
+          "p5_not_lose": true,
+          "delta_ndcg10": 0,
+          "delta_p5": 0
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": -0.05283121919181244,
+          "delta_p5": 0.04583333333333334
+        }
+      },
+      "contextual": {
+        "macro": {
+          "p_at_5": 0.4333333333333334,
+          "p_at_10": 0.36640211640211645,
+          "ndcg_at_5": 0.6998125813901845,
+          "ndcg_at_10": 0.7867423888215108,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": true,
+          "p5_not_lose": false,
+          "delta_ndcg10": 0.05283121919181244,
+          "delta_p5": -0.04583333333333334
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": 0,
+          "delta_p5": 0
+        }
+      },
+      "eval_proto_seniority_calibrated": {
+        "macro": {
+          "p_at_5": 0.4333333333333334,
+          "p_at_10": 0.36640211640211645,
+          "ndcg_at_5": 0.7246165134387493,
+          "ndcg_at_10": 0.8141659214958833,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": true,
+          "p5_not_lose": false,
+          "delta_ndcg10": 0.08025475186618491,
+          "delta_p5": -0.04583333333333334
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": 0.027423532674372475,
+          "delta_p5": 0
+        }
+      },
+      "eval_proto_seniority_union": {
+        "macro": {
+          "p_at_5": 0.4333333333333334,
+          "p_at_10": 0.36640211640211645,
+          "ndcg_at_5": 0.7133398947999711,
+          "ndcg_at_10": 0.8028893028571051,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": true,
+          "p5_not_lose": false,
+          "delta_ndcg10": 0.06897813322740676,
+          "delta_p5": -0.04583333333333334
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": 0.016146914035594317,
+          "delta_p5": 0
+        }
+      },
+      "eval_proto_domain_career": {
+        "macro": {
+          "p_at_5": 0.4333333333333334,
+          "p_at_10": 0.36640211640211645,
+          "ndcg_at_5": 0.7020355913770815,
+          "ndcg_at_10": 0.7907243549037174,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": true,
+          "p5_not_lose": false,
+          "delta_ndcg10": 0.05681318527401902,
+          "delta_p5": -0.04583333333333334
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": 0.003981966082206578,
+          "delta_p5": 0
+        }
+      },
+      "eval_proto_desaturate": {
+        "macro": {
+          "p_at_5": 0.38333333333333347,
+          "p_at_10": 0.3330687830687831,
+          "ndcg_at_5": 0.6425957990325736,
+          "ndcg_at_10": 0.7402833428578749,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": true,
+          "p5_not_lose": false,
+          "delta_ndcg10": 0.006372173228176514,
+          "delta_p5": -0.09583333333333327
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": -0.046459045963635925,
+          "delta_p5": -0.04999999999999993
+        }
+      },
+      "eval_proto_quality_stack": {
+        "macro": {
+          "p_at_5": 0.3500000000000001,
+          "p_at_10": 0.3330687830687831,
+          "ndcg_at_5": 0.6164356380980648,
+          "ndcg_at_10": 0.7398544869555069,
+          "n_personas_scored": 12
+        },
+        "vs_legacy_baseline": {
+          "passes": false,
+          "ndcg_win": true,
+          "p5_not_lose": false,
+          "delta_ndcg10": 0.00594331732580855,
+          "delta_p5": -0.12916666666666665
+        },
+        "vs_contextual_baseline": {
+          "delta_ndcg10": -0.04688790186600389,
+          "delta_p5": -0.08333333333333331
+        }
+      }
+    }
+  },
+  "recommendation": {
+    "keep_production_default_legacy": true,
+    "any_prototype_passes_ship_gate": false,
+    "note": "No prototype passes the ship gate vs legacy on frozen holdout. Keep legacy default. Eval-only prototypes are worth keeping for junior/security probes.",
+    "best_dev_signal": "eval_proto_seniority_union / eval_proto_quality_stack for junior separation; eval_proto_domain_career for security/not-LLM"
+  }
+}

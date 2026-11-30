@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "note": "Eval-only mock personas approximating the 8-profile audit shapes. Synthetic; no real PII. Not holdout personas. Used to probe junior/security/negative-career/IC gaps.",
+  "personas": [
+    {
+      "id": "m_junior_swe",
+      "name": "Mock junior / new-grad SWE",
+      "category": "junior",
+      "profile": {
+        "skills": ["Python", "JavaScript", "SQL", "Git"],
+        "years_experience": 0,
+        "preferred_roles": ["Junior Software Engineer", "Software Engineer", "New Grad Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "junior",
+        "limit": 25,
+        "experience_summary": "New grad bootcamp graduate seeking first junior SWE role."
+      }
+    },
+    {
+      "id": "m_junior_omit_seniority",
+      "name": "Mock junior years=1 seniority omitted",
+      "category": "junior",
+      "profile": {
+        "skills": ["Python", "Java", "SQL"],
+        "years_experience": 1,
+        "preferred_roles": ["Software Engineer", "Junior Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "limit": 25,
+        "experience_summary": "Early-career software engineer (~1 year)."
+      }
+    },
+    {
+      "id": "m_security",
+      "name": "Mock AppSec / security engineer",
+      "category": "security",
+      "profile": {
+        "skills": ["Python", "AWS", "Kubernetes", "AppSec", "OWASP"],
+        "years_experience": 5,
+        "preferred_roles": ["Security Engineer", "Application Security Engineer", "Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "capability_domains": ["security"],
+        "experience_summary": "Application security and secure software engineering.",
+        "limit": 25
+      }
+    },
+    {
+      "id": "m_not_llm",
+      "name": "Mock backend engineer avoiding LLM work",
+      "category": "negative_career",
+      "profile": {
+        "skills": ["Python", "Go", "PostgreSQL", "Kubernetes", "AWS"],
+        "years_experience": 6,
+        "preferred_roles": ["Backend Engineer", "Software Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "career_direction": "Backend platform engineering; not LLM, not applied AI agents.",
+        "experience_summary": "Backend and platform services; not LLM product work.",
+        "limit": 25
+      }
+    },
+    {
+      "id": "m_senior_de",
+      "name": "Mock senior data engineer",
+      "category": "data_engineer",
+      "profile": {
+        "skills": ["Python", "SQL", "Spark", "Databricks", "Airflow", "AWS"],
+        "years_experience": 6,
+        "preferred_roles": ["Senior Data Engineer", "Data Platform Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "capability_domains": ["data_engineering"],
+        "limit": 25
+      }
+    },
+    {
+      "id": "m_ic_no_mgmt",
+      "name": "Mock senior IC not seeking management",
+      "category": "ic",
+      "profile": {
+        "skills": ["Python", "AWS", "RAG", "LLM"],
+        "years_experience": 5,
+        "preferred_roles": ["Senior Software Engineer", "Applied AI Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "career_direction": "Hands-on IC engineering; not people management.",
+        "exclusions": ["engineering manager"],
+        "capability_domains": ["applied_ai"],
+        "limit": 25
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "description": "GitHired public REST API + remote MCP server (Cloudflare Worker)",
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js test/eval/chatgpt_cases/chatgpt_cases.test.js",
+    "test": "node --test test/*.test.js test/eval/chatgpt_cases/chatgpt_cases.test.js test/eval/quality_prototypes/quality_prototypes.test.js",
     "build:check": "tsc --noEmit",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
