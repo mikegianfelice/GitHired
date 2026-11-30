@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "note": "Development personas only. Not part of holdout eval_personas.json.",
+  "personas": [
+    {
+      "id": "dev_senior_de",
+      "name": "Dev senior data engineer",
+      "category": "data_engineer",
+      "profile": {
+        "skills": ["Python", "SQL", "Spark", "Databricks", "Airflow", "AWS"],
+        "years_experience": 6,
+        "preferred_roles": ["Senior Data Engineer", "Data Platform Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "dev_fde",
+      "name": "Dev forward deployed",
+      "category": "fde",
+      "profile": {
+        "skills": ["Python", "AWS", "RAG", "stakeholder management"],
+        "years_experience": 5,
+        "preferred_roles": ["Forward Deployed Engineer"],
+        "preferred_locations": ["Canada", "ON"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    },
+    {
+      "id": "dev_applied_ai_rich",
+      "name": "Dev applied AI rich profile",
+      "category": "applied_ai",
+      "profile": {
+        "skills": ["Python", "RAG", "LLM", "LangChain", "AWS", "MCP"],
+        "years_experience": 5,
+        "preferred_roles": ["Applied AI Engineer", "AI Engineer", "Forward Deployed Engineer"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "experience_summary": "Applied AI / agent systems: RAG, MCP, LangChain, customer-facing delivery.",
+        "capability_domains": ["applied_ai", "customer_facing"],
+        "limit": 25
+      }
+    },
+    {
+      "id": "dev_platform",
+      "name": "Dev platform engineer",
+      "category": "platform",
+      "profile": {
+        "skills": ["Kubernetes", "Terraform", "AWS", "Go", "CI/CD"],
+        "years_experience": 8,
+        "preferred_roles": ["Platform Engineer", "Staff Platform Engineer", "SRE"],
+        "preferred_locations": ["Canada"],
+        "work_arrangements": ["remote"],
+        "seniority": "senior",
+        "limit": 25
+      }
+    }
+  ]
+}

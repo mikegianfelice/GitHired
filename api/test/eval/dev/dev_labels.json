@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "labeling_method": "Human-reviewed against description_excerpt/title/technologies/geo for non-holdout jobs only. Not LLM-as-judge of the ranker. Not used for ship_gate.",
+  "labels": [
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "eab3ddb1cd945095",
+      "relevance": 3,
+      "notes": "Quandri Senior Data Engineer title + data architecture role text"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "65fa9b9542e21a07",
+      "relevance": 3,
+      "notes": "Arc'teryx Senior Data Engineer — design/implement data architectures"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "c4e78b7fd9f915c3",
+      "relevance": 2,
+      "notes": "FinOps Data Engineer — data engineering with cost/FinOps focus; transferable but not pure DE"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "0134c5445965e0f0",
+      "relevance": 2,
+      "notes": "Brex Product Data Platform SWE — data platform adjacent"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "53e99866888e6409",
+      "relevance": 2,
+      "notes": "Terminal Data Platform SWE — telematics data infrastructure"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "593c6302d01859fd",
+      "relevance": 2,
+      "notes": "Okta Data Platform SWE"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "91462e5e85539daf",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Staff Platform Engineer — generic platform, not data"
+    },
+    {
+      "persona_id": "dev_senior_de",
+      "job_id": "3b80f78e8dfa061c",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Vehicle-dynamics ML — classical ML, not DE"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "5793983b159516ea",
+      "relevance": 3,
+      "notes": "Cohere FDE Infrastructure Specialist title"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "6a7ac27d65453d9c",
+      "relevance": 3,
+      "notes": "Cohere FDE Public Sector title"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "8e63a6bb6bf02310",
+      "relevance": 3,
+      "notes": "MongoDB Forward Deployed Engineer, Industry Solutions"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "f01ac1b0b0db1600",
+      "relevance": 3,
+      "notes": "Camunda Senior Forward Deployed Engineer"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "8f91a744da0f50bf",
+      "relevance": 1,
+      "notes": "Senior AI Engineer — applied AI, not FDE customer-facing title"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "40a2642d8ef93bb9",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Engineering Manager, AI — people manager, not IC FDE"
+    },
+    {
+      "persona_id": "dev_fde",
+      "job_id": "7b795cc6d2f8ce36",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Security Software Engineer — not FDE"
+    },
+    {
+      "persona_id": "dev_applied_ai_rich",
+      "job_id": "5de6758c7c773ffa",
+      "relevance": 3,
+      "notes": "GitLab Backend Engineer AI Engineering Agent Foundations — agent/AI IC"
+    },
+    {
+      "persona_id": "dev_applied_ai_rich",
+      "job_id": "8f91a744da0f50bf",
+      "relevance": 3,
+      "notes": "ShyftLabs Senior AI Engineer"
+    },
+    {
+      "persona_id": "dev_applied_ai_rich",
+      "job_id": "f01ac1b0b0db1600",
+      "relevance": 2,
+      "notes": "Camunda Senior FDE on agentic orchestration — adjacent applied AI/FDE"
+    },
+    {
+      "persona_id": "dev_applied_ai_rich",
+      "job_id": "8f94f606ad9aedd6",
+      "relevance": 2,
+      "notes": "Okta Staff MLE Generative AI — genAI but more classic MLE framing"
+    },
+    {
+      "persona_id": "dev_applied_ai_rich",
+      "job_id": "40a2642d8ef93bb9",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "EM AI Engineering — manager, not IC applied AI"
+    },
+    {
+      "persona_id": "dev_applied_ai_rich",
+      "job_id": "3b80f78e8dfa061c",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Vehicle dynamics classical ML — not applied AI product/agents"
+    },
+    {
+      "persona_id": "dev_platform",
+      "job_id": "91462e5e85539daf",
+      "relevance": 3,
+      "notes": "Acquird Staff Platform Engineer"
+    },
+    {
+      "persona_id": "dev_platform",
+      "job_id": "1b41c87a51d41fac",
+      "relevance": 3,
+      "notes": "GitLab Cloud Platform Engineer"
+    },
+    {
+      "persona_id": "dev_platform",
+      "job_id": "113e2e2e394bf409",
+      "relevance": 1,
+      "notes": "Director of Platform Engineering — leadership, weak IC fit"
+    },
+    {
+      "persona_id": "dev_platform",
+      "job_id": "eab3ddb1cd945095",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "Senior Data Engineer — not generic platform"
+    },
+    {
+      "persona_id": "dev_platform",
+      "job_id": "8e63a6bb6bf02310",
+      "relevance": 0,
+      "hard_negative": true,
+      "notes": "FDE Industry Solutions — not platform eng"
+    }
+  ]
+}
