@@ -582,5 +582,118 @@ class MinPriorityClaimTests(unittest.TestCase):
             db.close()
 
 
+class EnrichBacklogCarryOverTests(unittest.TestCase):
+    def test_canada_eligible_outranks_us_only_same_title(self):
+        ca = compute_enrich_priority(
+            {
+                "title": "Senior Data Engineer",
+                "location_raw": "Remote - Canada",
+                "description_complete": False,
+            },
+            SEARCH,
+            PROFILE,
+        )
+        us = compute_enrich_priority(
+            {
+                "title": "Senior Data Engineer",
+                "location_raw": "Remote - United States only",
+                "description_complete": False,
+            },
+            SEARCH,
+            PROFILE,
+        )
+        self.assertGreater(ca, us)
+        self.assertGreaterEqual(ca, 500)
+
+    def test_incomplete_description_outranks_complete_refresh(self):
+        incomplete = compute_enrich_priority(
+            {
+                "title": "Data Engineer",
+                "location_raw": "Toronto, ON",
+                "description_complete": False,
+            },
+            SEARCH,
+            PROFILE,
+        )
+        complete = compute_enrich_priority(
+            {
+                "title": "Data Engineer",
+                "location_raw": "Toronto, ON",
+                "description_complete": True,
+            },
+            SEARCH,
+            PROFILE,
+        )
+        self.assertGreater(incomplete, complete)
+
+    def test_budget_release_returns_to_pending_for_next_batch(self):
+        with TemporaryDirectory() as tmp:
+            db = Database(Path(tmp) / "t.db")
+            for i in range(6):
+                db.upsert_job(
+                    _stub(
+                        "TD",
+                        f"Data Engineer - Pipelines {i}",
+                        jid=f"E{i}",
+                        location="Remote - Canada",
+                    )
+                )
+            prioritize_enrichment(db, search=SEARCH, profile=PROFILE, force=True)
+            claimed = db.claim_enrichment_jobs(
+                limit=6, worker_id="w-budget", lease_s=120, min_priority=500
+            )
+            self.assertEqual(len(claimed), 6)
+            # Simulate mid-batch budget: release half back to pending.
+            for row in claimed[:3]:
+                ok = db.release_enrichment_claim(
+                    int(row["id"]),
+                    worker_id="w-budget",
+                    lease_token=str(row.get("enrich_lease_token") or ""),
+                    reason="enrichment time budget reached; carry over",
+                )
+                self.assertTrue(ok)
+            for row in claimed[3:]:
+                db.complete_enrichment(
+                    int(row["id"]),
+                    ok=True,
+                    worker_id="w-budget",
+                    lease_token=str(row.get("enrich_lease_token") or ""),
+                )
+            counts = db.count_enrichment_by_status()
+            self.assertEqual(int(counts.get("pending") or 0), 3)
+            self.assertEqual(int(counts.get("complete") or 0), 3)
+            # Second "run" claims the carried-over backlog.
+            claimed2 = db.claim_enrichment_jobs(
+                limit=10, worker_id="w2", lease_s=60, min_priority=500
+            )
+            self.assertEqual(len(claimed2), 3)
+            db.close()
+
+    def test_run_enrich_reports_queue_vs_batch(self):
+        from jobseek.enrich import run_enrich
+
+        with TemporaryDirectory() as tmp:
+            db = Database(Path(tmp) / "t.db")
+            for i in range(4):
+                db.upsert_job(
+                    _stub(
+                        "NoSuchBoardCo",
+                        f"Senior Data Engineer - Platform {i}",
+                        jid=f"A{i}",
+                        location="Toronto, ON",
+                    )
+                )
+            # Titles match default search.yaml data_engineering track. Unknown
+            # company → no HTTP; queue_vs_batch must still report.
+            summary = run_enrich(db, mode="standard", limit=2, time_budget_s=30)
+            qvb = summary.get("queue_vs_batch") or {}
+            self.assertEqual(qvb.get("batch_limit"), 2)
+            self.assertEqual(qvb.get("claimed"), 2)
+            self.assertGreaterEqual(int(qvb.get("queue_pending") or 0), 0)
+            self.assertIn("queue_after_pending", qvb)
+            self.assertEqual(summary.get("batch_limit"), 2)
+            db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

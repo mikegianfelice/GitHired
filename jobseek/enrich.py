@@ -264,13 +264,15 @@ def run_enrich(
             return float(default)
 
     desc_ttl = _f("workday_description_ttl_s", 7 * 24 * 3600)
+    # Safe defaults stay inside Actions enrich_budget_s (~240–300s). Override via
+    # sources.enrich_batch_size or --limit; workflows set 120 explicitly.
+    _default_batch = {
+        "quick": 80,
+        "standard": 120,
+        "deep": 400,
+    }.get(mode_norm, 120)
     batch_limit = int(
-        limit
-        if limit is not None
-        else sources.get(
-            "enrich_batch_size",
-            80 if mode_norm == "quick" else (400 if mode_norm == "deep" else 200),
-        )
+        limit if limit is not None else sources.get("enrich_batch_size", _default_batch)
     )
     batch_limit = max(1, min(batch_limit, 2000))
     worker_n = int(
@@ -312,6 +314,7 @@ def run_enrich(
     run_id = db.start_run("enrich")
     worker_id = f"enrich-{uuid.uuid4().hex[:10]}"
     t0 = time.monotonic()
+    queue_before = db.count_enrichment_by_status()
     summary: dict[str, Any] = {
         "mode": mode_norm,
         "ok": True,
@@ -319,6 +322,7 @@ def run_enrich(
         "enriched": 0,
         "failed": 0,
         "skipped": 0,
+        "released_to_pending": 0,
         "stale_marked": stale_n,
         "prioritized": prioritized,
         "http_requests": 0,
@@ -327,7 +331,16 @@ def run_enrich(
         "warnings": [],
         "by_company": {},
         "companies_in_batch": [],
-        "queue_before": db.count_enrichment_by_status(),
+        "queue_before": queue_before,
+        "batch_limit": batch_limit,
+        "queue_vs_batch": {
+            "queue_pending": int(queue_before.get("pending") or 0),
+            "queue_failed": int(queue_before.get("failed") or 0),
+            "queue_stale": int(queue_before.get("stale") or 0),
+            "queue_track_relevant": int(prioritized.get("track_relevant") or 0),
+            "batch_limit": batch_limit,
+            "claimed": 0,
+        },
         "timing": {},
         "max_per_company": max_per_company,
         "min_priority": min_priority,
@@ -349,6 +362,7 @@ def run_enrich(
         min_priority=min_priority,
     )
     summary["claimed"] = len(claimed)
+    summary["queue_vs_batch"]["claimed"] = len(claimed)
     summary["companies_in_batch"] = sorted(
         {str(r.get("company") or "") for r in claimed if r.get("company")}
     )
@@ -392,6 +406,7 @@ def run_enrich(
         local: dict[str, Any] = {
             "enriched": 0,
             "failed": 0,
+            "released": 0,
             "http": 0,
             "cache": 0,
             "warnings": [],
@@ -403,6 +418,14 @@ def run_enrich(
                 error=error,
                 worker_id=worker_id,
                 lease_token=str(row.get("enrich_lease_token") or "") or None,
+            )
+
+        def _release(row: dict[str, Any], reason: str) -> bool:
+            return db.release_enrichment_claim(
+                int(row["id"]),
+                worker_id=worker_id,
+                lease_token=str(row.get("enrich_lease_token") or "") or None,
+                reason=reason,
             )
 
         company = by_name.get(company_name.casefold())
@@ -434,15 +457,10 @@ def run_enrich(
         )
         for row in rows:
             if budget is not None and (time.monotonic() - t0) >= budget:
-                if db.complete_enrichment(
-                    int(row["id"]),
-                    ok=False,
-                    error="enrichment time budget reached",
-                    worker_id=worker_id,
-                    lease_token=str(row.get("enrich_lease_token") or "") or None,
-                    retry_backoff_s=15.0,
-                ):
-                    local["failed"] += 1
+                # Carry over: release to pending so the next run (persisted DB)
+                # picks them up immediately — do not park in failed backoff.
+                if _release(row, "enrichment time budget reached; carry over"):
+                    local["released"] += 1
                 continue
             token = str(row.get("enrich_lease_token") or "")
             if token:
@@ -524,13 +542,14 @@ def run_enrich(
                     continue
                 summary["enriched"] += local["enriched"]
                 summary["failed"] += local["failed"]
+                summary["released_to_pending"] += int(local.get("released") or 0)
                 summary["http_requests"] += local["http"]
                 summary["cache_reused"] += local["cache"]
                 summary["warnings"].extend(local.get("warnings") or [])
                 summary["skipped"] += int(local.get("skipped") or 0)
                 summary["by_company"][name] = {
                     k: local[k]
-                    for k in ("enriched", "failed", "http", "cache")
+                    for k in ("enriched", "failed", "released", "http", "cache")
                     if k in local
                 }
                 if progress:
@@ -547,10 +566,27 @@ def run_enrich(
 
     summary["timing"]["total_s"] = round(time.monotonic() - t0, 2)
     summary["queue_after"] = db.count_enrichment_by_status()
+    summary["queue_vs_batch"]["queue_after_pending"] = int(
+        (summary["queue_after"] or {}).get("pending") or 0
+    )
+    summary["queue_vs_batch"]["released_to_pending"] = int(
+        summary.get("released_to_pending") or 0
+    )
     hit = summary["cache_reused"]
     req = summary["http_requests"]
     summary["cache_hit_rate"] = (
         round(hit / (hit + req), 3) if (hit + req) else None
+    )
+    log.info(
+        "enrich queue_vs_batch queue_pending=%s track_relevant=%s batch_limit=%s "
+        "claimed=%s enriched=%s released=%s queue_after_pending=%s",
+        summary["queue_vs_batch"].get("queue_pending"),
+        summary["queue_vs_batch"].get("queue_track_relevant"),
+        summary["queue_vs_batch"].get("batch_limit"),
+        summary["queue_vs_batch"].get("claimed"),
+        summary["enriched"],
+        summary.get("released_to_pending"),
+        summary["queue_vs_batch"].get("queue_after_pending"),
     )
     if summary["errors"]:
         summary["ok"] = False

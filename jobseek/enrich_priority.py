@@ -159,12 +159,32 @@ def _freshness_boost(job: dict[str, Any]) -> int:
     return -15
 
 
+def _canada_eligibility_boost(job: dict[str, Any], search_cfg: dict[str, Any]) -> int:
+    """Prefer Canada-eligible listings; demote clear non-Canada without inventing geo."""
+    try:
+        from jobseek.filters.location import classify_canada_eligibility
+
+        elig, _verdict, _reasons, _evidence = classify_canada_eligibility(job, search_cfg)
+    except Exception:  # noqa: BLE001
+        return 0
+    if elig == "ELIGIBLE":
+        return 55
+    if elig == "INELIGIBLE":
+        return -45
+    # UNCERTAIN / missing description: slight nudge so they stay ahead of noise.
+    return 10
+
+
 def compute_enrich_priority(
     job: dict[str, Any],
     search_cfg: dict[str, Any],
     profile: dict[str, Any] | None = None,
 ) -> int:
-    """Return integer priority (higher = enrich sooner). Deterministic."""
+    """Return integer priority (higher = enrich sooner). Deterministic.
+
+    Within a run (and across persisted DB runs), prefer track-matched jobs that
+    are missing descriptions and look Canada-eligible from listing metadata.
+    """
     title = str(job.get("title") or "")
     track = match_track(title, search_cfg)
     if _BANKING_NOISE.search(title) and not track.matched:
@@ -181,6 +201,7 @@ def compute_enrich_priority(
     elif track.match_strength == "adjacent":
         score += 30
     score += _location_boost(job.get("location_raw"), search_cfg)
+    score += _canada_eligibility_boost(job, search_cfg)
     score += _seniority_boost(title, search_cfg)
     score += _salary_boost(job, search_cfg)
     score += _freshness_boost(job)
@@ -188,7 +209,12 @@ def compute_enrich_priority(
     loc = str(job.get("location_raw") or "")
     incomplete = not bool(job.get("description_complete"))
     multi_stub = bool(re.match(r"^\d+\s+locations?$", loc.strip(), re.I))
-    if incomplete or multi_stub:
+    if incomplete:
+        # Missing description is the enrich backlog — prioritize ahead of refresh.
+        score += 80
+        if multi_stub:
+            score += 20
+    elif multi_stub:
         score += 60
     elif bool(job.get("description_complete")):
         # Already-complete descriptions: only re-enrich when stale (caller marks).

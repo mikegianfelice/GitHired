@@ -873,6 +873,47 @@ class Database:
                 )
             return True
 
+    def release_enrichment_claim(
+        self,
+        job_id: int,
+        *,
+        worker_id: str,
+        lease_token: str | None = None,
+        reason: str | None = None,
+    ) -> bool:
+        """Return a claimed job to ``pending`` for the next enrich batch.
+
+        Used when a per-run time budget is hit so unfinished work carries over
+        via the persisted DB instead of sitting in ``failed`` backoff.
+        """
+        with self.transaction():
+            matched, row = self._lease_matches(
+                job_id, worker_id=worker_id, lease_token=lease_token
+            )
+            if row is None or not matched:
+                return False
+            if row["enrichment_status"] != "processing":
+                return False
+            next_status = "stale" if int(row["description_complete"] or 0) else "pending"
+            self._conn.execute(
+                """
+                UPDATE jobs SET
+                    enrichment_status = ?,
+                    enrich_lease_owner = NULL,
+                    enrich_lease_until = NULL,
+                    enrich_lease_token = NULL,
+                    enrich_last_error = ?,
+                    enrich_next_retry_at = NULL
+                WHERE id = ?
+                """,
+                (
+                    next_status,
+                    (reason or "released for next enrich batch")[:500],
+                    int(job_id),
+                ),
+            )
+            return True
+
     def complete_enrichment(
         self,
         job_id: int,
