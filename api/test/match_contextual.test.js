@@ -432,18 +432,18 @@ test("formatJdRespCitation: complete sentences stay jd_resp; mid-word and ellips
 });
 
 test("citation formatting does not change scores/order on 547-job snapshot (vs 31d0bfa)", async () => {
-  // Empirical before/after: rank full live snapshot with parent commit's matcher vs current.
-  // Write beside api/src so relative imports (./job_intelligence, ./match, …) resolve.
+  // Empirical before/after without git history (shallow CI checkout is fetch-depth: 1).
+  // Fixture is the exact match_contextual.ts from 31d0bfa; copy beside api/src so
+  // relative imports resolve, then bundle — no `git show`.
+  const fixturePath = join(root, "test/fixtures/match_contextual_31d0bfa.ts");
   const oldSrcPath = join(root, "src/.match_contextual_31d0bfa.ts");
   const oldBundle = join(root, "test/.cache/match_contextual_31d0bfa.bundle.mjs");
-  const repoRoot = join(root, "..");
-  const show = spawnSync("git", ["-C", repoRoot, "show", "31d0bfa:api/src/match_contextual.ts"], {
-    encoding: "utf8",
-    maxBuffer: 5 * 1024 * 1024,
-  });
-  assert.equal(show.status, 0, show.stderr || "git show 31d0bfa failed");
-  const oldSrc = show.stdout || "";
-  assert.ok(oldSrc.includes("formatJdRespCitation"), "failed to load 31d0bfa match_contextual.ts");
+  const oldSrc = readFileSync(fixturePath, "utf8");
+  assert.ok(oldSrc.includes("formatJdRespCitation"), "missing vendored 31d0bfa fixture");
+  assert.ok(
+    /if \(trimmed\.length <= maxLen\) \{\s*return `jd_resp:\$\{trimmed\}`;/s.test(oldSrc),
+    "fixture must retain 31d0bfa short-path jd_resp behavior",
+  );
   mkdirSync(dirname(oldBundle), { recursive: true });
   writeFileSync(oldSrcPath, oldSrc);
   let oldMatch;
