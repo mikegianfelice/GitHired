@@ -57,6 +57,8 @@ Privacy copy on the site: *Your résumé stays in your browser. We don't upload 
 4. Writes `site/jobs.json` (schema v2, includes `salary_max_cad`) and deploys the `site/` folder to GitHub Pages.
 5. If the new snapshot is **empty**, deploy is **skipped** so the last good Pages site remains.
 
+The separate **Site Pages (static)** workflow deploys HTML/docs/JS from committed `site/` but must not replace a newer live `jobs.json` published by this shortlist workflow (it keeps live when `generated_at` is newer or equal, and falls back to committed only if live is missing, invalid, or older).
+
 Salaries appear only when employers advertise CAD/USD annual figures — never estimated. Province-restricted remote is labeled `remote_scope: province`, not Canada-wide.
 
 ## Enable GitHub Pages (one-time, repository Settings)
