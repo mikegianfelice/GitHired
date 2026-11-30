@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Weighted directional capability transfers. Related ≠ identical. Scores in [0,1].",
+  "note": "Weighted directional capability transfers. Related ≠ identical. Scores in [0,1]. Transfer evidence is only surfaced when the job requires/prefers the target and weight ≥ 0.5. Weak edges (e.g. rag→machine learning:0.25) must not appear as positive evidence.",
   "transfers": [
     { "from": "pyspark", "to": "spark", "weight": 0.95, "direction": "strong" },
     { "from": "spark", "to": "pyspark", "weight": 0.7, "direction": "partial" },

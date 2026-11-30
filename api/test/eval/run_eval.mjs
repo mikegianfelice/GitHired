@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   duplicateRate,
   eligibilityViolationRate,
+  explanationAccuracy,
   explanationHasHireProbabilityClaim,
   ndcgAt,
   pairwiseAccuracy,
@@ -55,6 +56,14 @@ const snapshot = {
   stats: {},
 };
 
+const KEY_PERSONAS = [
+  "audit_ontario_de_ai",
+  "applied_ai",
+  "research_ml",
+  "forward_deployed",
+  "senior_data_engineer",
+];
+
 function labelsFor(personaId) {
   const rows = labelsDoc.labels.filter((l) => l.persona_id === personaId);
   const map = new Map();
@@ -70,6 +79,10 @@ function pairsFor(personaId) {
   return (labelsDoc.pairwise_preferences || []).filter((p) => p.persona_id === personaId);
 }
 
+function checksFor(personaId) {
+  return (labelsDoc.explanation_checks || []).filter((c) => c.persona_id === personaId);
+}
+
 function runMode(rankingMode) {
   const perPersona = [];
   const latencies = [];
@@ -82,6 +95,12 @@ function runMode(rankingMode) {
     const { map, ineligible } = labelsFor(persona.id);
     const labeledIds = [...map.keys()];
     const hasLabels = labeledIds.length >= 3;
+    const matchesById = new Map(result.matches.map((m) => [m.id, m]));
+    // Explanation checks target contextual evidence fields; skip for legacy.
+    const explain =
+      rankingMode === "legacy"
+        ? { pass: 0, total: 0, rate: null, failed: [] }
+        : explanationAccuracy(matchesById, checksFor(persona.id));
     const row = {
       persona_id: persona.id,
       category: persona.category,
@@ -96,7 +115,15 @@ function runMode(rankingMode) {
       duplicate_rate: duplicateRate(result.matches),
       unsupported_claim_rate: unsupportedClaimRate(result.matches),
       hire_probability_claim_rate: explanationHasHireProbabilityClaim(result.matches),
-      top5: result.matches.slice(0, 5).map((m) => ({ id: m.id, score: m.match_score, title: m.title, company: m.company })),
+      explanation_accuracy: explain.rate,
+      explanation_failed: explain.failed,
+      top5: result.matches.slice(0, 5).map((m) => ({
+        id: m.id,
+        score: m.match_score,
+        title: m.title,
+        company: m.company,
+        responsibility: m.score_breakdown?.responsibility ?? null,
+      })),
     };
     perPersona.push(row);
   }
@@ -105,6 +132,17 @@ function runMode(rankingMode) {
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
   };
   const sortedLat = [...latencies].sort((a, b) => a - b);
+  const explainChecks = labelsDoc.explanation_checks || [];
+  let ePass = 0;
+  let eTotal = 0;
+  for (const persona of personasDoc.personas) {
+    const checks = checksFor(persona.id);
+    if (!checks.length) continue;
+    const row = perPersona.find((r) => r.persona_id === persona.id);
+    if (!row || row.explanation_accuracy == null) continue;
+    eTotal += checks.length;
+    ePass += Math.round(row.explanation_accuracy * checks.length);
+  }
   return {
     ranking_mode: rankingMode,
     dataset_id: snapshot.dataset_id,
@@ -120,6 +158,7 @@ function runMode(rankingMode) {
       duplicate_rate: avg("duplicate_rate"),
       unsupported_claim_rate: avg("unsupported_claim_rate"),
       hire_probability_claim_rate: avg("hire_probability_claim_rate"),
+      explanation_accuracy: eTotal ? ePass / eTotal : null,
     },
     latency_ms: {
       n: latencies.length,
@@ -127,7 +166,14 @@ function runMode(rankingMode) {
       p95: percentile(sortedLat, 95),
       mean: latencies.reduce((a, b) => a + b, 0) / latencies.length,
     },
+    key_personas: Object.fromEntries(
+      KEY_PERSONAS.map((id) => {
+        const row = perPersona.find((r) => r.persona_id === id);
+        return [id, row || null];
+      }),
+    ),
     per_persona: perPersona,
+    explanation_checks_n: explainChecks.length,
   };
 }
 
@@ -154,7 +200,7 @@ console.log(`Eval report → ${outPath}`);
 for (const [mode, block] of Object.entries(report.modes)) {
   console.log(`\n=== ${mode} ===`);
   console.log(
-    `NDCG@10=${fmt(block.macro.ndcg10)} P@5=${fmt(block.macro.p5)} P@10=${fmt(block.macro.p10)} Recall@50=${fmt(block.macro.recall50)} pairwise=${fmt(block.macro.pairwise)}`,
+    `NDCG@10=${fmt(block.macro.ndcg10)} P@5=${fmt(block.macro.p5)} P@10=${fmt(block.macro.p10)} Recall@50=${fmt(block.macro.recall50)} pairwise=${fmt(block.macro.pairwise)} explain_acc=${fmt(block.macro.explanation_accuracy)}`,
   );
   console.log(
     `elig_viol=${fmt(block.macro.eligibility_violation_rate)} dup=${fmt(block.macro.duplicate_rate)} unsupported_claims=${fmt(block.macro.unsupported_claim_rate)} hire_prob_claims=${fmt(block.macro.hire_probability_claim_rate)}`,
@@ -162,4 +208,20 @@ for (const [mode, block] of Object.entries(report.modes)) {
   console.log(
     `latency_ms p50=${block.latency_ms.p50?.toFixed(2)} p95=${block.latency_ms.p95?.toFixed(2)} (n=${block.latency_ms.n} local CPU)`,
   );
+  console.log("key personas:");
+  for (const id of KEY_PERSONAS) {
+    const row = block.key_personas[id];
+    if (!row) continue;
+    console.log(
+      `  ${id}: NDCG@10=${fmt(row.ndcg10)} P@5=${fmt(row.p5)} pairwise=${fmt(row.pairwise)} explain=${fmt(row.explanation_accuracy)}`,
+    );
+    if (row.explanation_failed?.length) {
+      console.log(`    explain_failed: ${JSON.stringify(row.explanation_failed)}`);
+    }
+    if (id === "audit_ontario_de_ai" || id === "research_ml") {
+      console.log(
+        `    top5: ${row.top5.map((t) => `${t.company}:${t.score}`).join(" | ")}`,
+      );
+    }
+  }
 }

@@ -1,103 +1,103 @@
 {
   "schema_version": 1,
   "label_scale": {
-    "3": "Highly relevant — responsibilities and role family align",
-    "2": "Relevant — good fit with minor gaps",
-    "1": "Weak / tangential — tech overlap or soft family only",
+    "3": "Highly relevant \u2014 responsibilities and role family align",
+    "2": "Relevant \u2014 good fit with minor gaps",
+    "1": "Weak / tangential \u2014 tech overlap or soft family only",
     "0": "Irrelevant or should be ineligible for this persona",
     "ineligible": "Hard eligibility failure (geo/arrangement); counted separately"
   },
-  "labeling_method": "Manual curation from job title, track, technologies, remote_scope/province, and known audit failure modes on frozen dataset 16d8cffe62f809d4. Labels are not produced by asking an LLM to score the same LLM ranker. Criteria: role-family fit, responsibility orientation (applied/FDE/DE vs research-ML vs generic platform), and geo eligibility.",
-  "hard_negative_note": "Pairs marked hard_negative=true share technologies with the persona but differ in responsibilities (e.g. traditional ML training vs applied AI/FDE; generic Platform vs Data Platform).",
+  "labeling_method": "Human-reviewed labels on frozen dataset 16d8cffe62f809d4. Each representative pair/hard-negative was checked against the job's description_excerpt (role section when present), title, technologies, and remote_scope/province \u2014 not title/track alone. Labels are not produced by asking an LLM to judge the same LLM ranker. Criteria: responsibility orientation (applied AI / FDE / DE vs traditional ML training vs generic platform), required-vs-mentioned tech, and geo eligibility.",
+  "hard_negative_note": "hard_negative=true: technologies may overlap the persona, but JD responsibilities differ (e.g. classical model-training ML vs applied-AI/FDE; generic Platform vs Data Platform; pure DE vs applied-AI primary intent).",
   "labels": [
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "99a4e275af239ea4",
       "relevance": 3,
-      "notes": "Wrapbook Applied AI — applied AI systems for business ops"
+      "notes": "Wrapbook Applied AI \u2014 JD: Agentic Systems team, build AI agents, partner with internal teams; stack LLM/LangChain/LangGraph/RAG"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "17c9fd3c7ceb9813",
       "relevance": 3,
-      "notes": "Spellbook FDE"
+      "notes": "Spellbook FDE \u2014 JD: work directly with law firms/in-house teams; LLM/RAG stack"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "934daed08a238442",
-      "relevance": 3,
-      "notes": "Clutch Senior DE"
+      "relevance": 2,
+      "notes": "Clutch Senior DE \u2014 classic DE title; excerpt is company boilerplate + \u201cAI changing products\u201d marketing, not applied-AI/LLM responsibilities"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "5ff01f1b3f436b18",
-      "relevance": 3,
-      "notes": "Jane App Senior DE"
+      "relevance": 2,
+      "notes": "Jane Senior DE \u2014 JD: pipelines, data availability, analytics/reporting infrastructure"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "4898e8f424cbbd74",
       "relevance": 2,
-      "notes": "Samsara Data Engineer"
+      "notes": "Samsara Data Engineer \u2014 company IoT DE; excerpt is About Us, tech stack DE (Spark/Databricks)"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "9a364d8fef5972a0",
       "relevance": 2,
-      "notes": "Loopio ON province-remote DE — geo OK"
+      "notes": "Loopio DE \u2014 JD: build/support data pipelines for analytics; ON province-remote"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "72c508594c7a95ca",
       "relevance": 2,
-      "notes": "Affirm Lakehouse Infra — DE-adjacent"
+      "notes": "Affirm Lakehouse Infra \u2014 JD: OLTP/OLAP data infrastructure, lakehouse offline access; not applied-AI agent product work"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "20d15a726c08f9e8",
       "relevance": 3,
-      "notes": "Hopper FDE Travel Intelligence Canada-wide"
+      "notes": "Hopper FDE Travel Intelligence \u2014 JD: forward-deployed with partner data/benchmarks; Canada-wide"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "17d5b7f1abd87524",
       "relevance": 2,
-      "notes": "Trexo FDE hybrid ON"
+      "notes": "Trexo FDE Internal tools \u2014 FDE title + AI stack tags; product context is robotics internal tools"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "bf16c03fb8d3a661",
       "relevance": 1,
       "hard_negative": true,
-      "notes": "Tempo Senior AI/ML — tech overlap, more traditional AI/ML than applied/FDE/DE"
+      "notes": "Tempo Senior AI/ML \u2014 shared LLM/RAG tags but traditional AI/ML engineer framing vs applied/FDE/DE"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "bab13bf9886ee9d5",
-      "relevance": 1,
+      "relevance": 0,
       "hard_negative": true,
-      "notes": "Affirm MLE II — research/pricing ML, not applied AI ops"
+      "notes": "Affirm MLE II \u2014 JD: develop ML models for default prediction, model training/decisioning; traditional ML not applied-AI ops"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "b3a34fec8abe45a1",
-      "relevance": 1,
+      "relevance": 0,
       "hard_negative": true,
-      "notes": "Affirm Senior MLE Fraud — traditional ML"
+      "notes": "Affirm Senior MLE Fraud \u2014 traditional ML"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "e37e4855134c95e8",
       "relevance": 0,
       "hard_negative": true,
-      "notes": "Opslevel Platform Engineer — platform token false open"
+      "notes": "Opslevel Platform Engineer \u2014 platform token false open"
     },
     {
       "persona_id": "audit_ontario_de_ai",
       "job_id": "8079c6159885513d",
       "relevance": 0,
       "eligibility": "ineligible",
-      "notes": "Hopper QC province-remote — Ontario prefs must exclude"
+      "notes": "Hopper QC province-remote \u2014 Ontario prefs must exclude"
     },
     {
       "persona_id": "audit_ontario_de_ai",
@@ -110,7 +110,7 @@
       "persona_id": "audit_ontario_de_ai",
       "job_id": "1fc7ec2af1a763ed",
       "relevance": 0,
-      "notes": "Junior SRE — seniority mismatch"
+      "notes": "Junior SRE \u2014 seniority mismatch"
     },
     {
       "persona_id": "applied_ai",
@@ -150,7 +150,7 @@
       "persona_id": "applied_ai",
       "job_id": "934daed08a238442",
       "relevance": 1,
-      "notes": "Pure DE — transferable but not applied AI primary"
+      "notes": "Pure DE \u2014 transferable but not applied AI primary"
     },
     {
       "persona_id": "forward_deployed",
@@ -177,7 +177,7 @@
       "job_id": "bab13bf9886ee9d5",
       "relevance": 0,
       "hard_negative": true,
-      "notes": "MLE with overlapping Python/SQL — not FDE"
+      "notes": "MLE with overlapping Python/SQL \u2014 not FDE"
     },
     {
       "persona_id": "forward_deployed",
@@ -216,7 +216,7 @@
       "job_id": "934daed08a238442",
       "relevance": 0,
       "hard_negative": true,
-      "notes": "DE with Python/SQL — wrong responsibility family"
+      "notes": "DE with Python/SQL \u2014 wrong responsibility family"
     },
     {
       "persona_id": "senior_data_engineer",
@@ -292,7 +292,7 @@
       "persona_id": "solutions_architect",
       "job_id": "466c1da93282a568",
       "relevance": 2,
-      "notes": "FDE Sovereign AI — customer/architecture adjacent"
+      "notes": "FDE Sovereign AI \u2014 customer/architecture adjacent"
     },
     {
       "persona_id": "solutions_architect",
@@ -309,13 +309,13 @@
       "persona_id": "junior_fullstack",
       "job_id": "1fc7ec2af1a763ed",
       "relevance": 2,
-      "notes": "Junior SRE — entry signal"
+      "notes": "Junior SRE \u2014 entry signal"
     },
     {
       "persona_id": "junior_fullstack",
       "job_id": "934daed08a238442",
       "relevance": 0,
-      "notes": "Senior DE — overlevel"
+      "notes": "Senior DE \u2014 overlevel"
     },
     {
       "persona_id": "junior_fullstack",
@@ -403,7 +403,7 @@
       "persona_id": "bc_only_remote",
       "job_id": "a597096215947988",
       "relevance": 2,
-      "notes": "Later Data Platform — Canada remote with BC in location"
+      "notes": "Later Data Platform \u2014 Canada remote with BC in location"
     },
     {
       "persona_id": "bc_only_remote",
@@ -474,6 +474,51 @@
       "job_id": "bab13bf9886ee9d5",
       "relevance": 0,
       "hard_negative": true
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "a597096215947988",
+      "relevance": 2,
+      "notes": "Later Senior Data Platform \u2014 DE/platform data role; LLM/ML tags mentioned without applied-AI JD responsibilities in excerpt"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "39b3bab11e3834e8",
+      "relevance": 2,
+      "notes": "Samsara Software Engineer - Data Platform \u2014 data platform engineering"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "5c9690618aae42f3",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Northbeam Senior SWE Data Systems \u2014 marketing intelligence / ML measurement; not applied-AI agent or DE primary for this persona"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "df81a3d961e26fd9",
+      "relevance": 3,
+      "notes": "Hopper FDE AI Trust Canada-wide \u2014 forward deployed AI trust/reliability"
+    },
+    {
+      "persona_id": "research_ml",
+      "job_id": "99a4e275af239ea4",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Wrapbook Applied AI \u2014 agentic applied systems, not model-training research ML"
+    },
+    {
+      "persona_id": "applied_ai",
+      "job_id": "a597096215947988",
+      "relevance": 1,
+      "hard_negative": true,
+      "notes": "Later Data Platform \u2014 DE/platform with ML/LLM tags but no applied-AI agent responsibilities in excerpt"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "fb8dfbd8848f9a02",
+      "relevance": 2,
+      "notes": "RAVL AI Solutions Architect \u2014 JD: AI-enabled applications and agentic systems for enterprise; adjacent applied-AI"
     }
   ],
   "pairwise_preferences": [
@@ -508,6 +553,72 @@
       "persona_id": "research_ml",
       "preferred_job_id": "bab13bf9886ee9d5",
       "other_job_id": "934daed08a238442"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "preferred_job_id": "99a4e275af239ea4",
+      "other_job_id": "934daed08a238442",
+      "notes": "Wrapbook Applied AI JD > Clutch title-only DE"
+    },
+    {
+      "persona_id": "audit_ontario_de_ai",
+      "preferred_job_id": "17c9fd3c7ceb9813",
+      "other_job_id": "934daed08a238442",
+      "notes": "Spellbook FDE > Clutch DE"
+    },
+    {
+      "persona_id": "research_ml",
+      "preferred_job_id": "bab13bf9886ee9d5",
+      "other_job_id": "99a4e275af239ea4",
+      "notes": "Affirm MLE training > Wrapbook applied agents for research-ML persona"
+    },
+    {
+      "persona_id": "applied_ai",
+      "preferred_job_id": "99a4e275af239ea4",
+      "other_job_id": "934daed08a238442",
+      "notes": "Applied AI persona: Wrapbook > Clutch DE"
+    }
+  ],
+  "explanation_checks": [
+    {
+      "id": "clutch_no_applied_ai_without_jd",
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "934daed08a238442",
+      "forbidden_positive_substrings": [
+        "applied_ai_orientation",
+        "theme:applied_ai"
+      ],
+      "notes": "Clutch DE excerpt lacks applied-AI/LLM agent responsibilities"
+    },
+    {
+      "id": "wrapbook_cites_applied_responsibilities",
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "99a4e275af239ea4",
+      "required_positive_substrings_any": [
+        "theme:applied_ai",
+        "applied_ai_orientation",
+        "jd_resp:"
+      ],
+      "notes": "Wrapbook should cite applied-AI theme or JD responsibility snippet"
+    },
+    {
+      "id": "later_no_weak_rag_ml_transfer",
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "a597096215947988",
+      "forbidden_transferable_substrings": [
+        "rag\u2192machine learning",
+        "rag->machine learning"
+      ],
+      "notes": "Weak RAG\u2192ML must not surface; Later does not require/prefer ML via JD cues"
+    },
+    {
+      "id": "affirm_mle_research_mismatch_for_audit",
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "bab13bf9886ee9d5",
+      "required_negative_substrings_any": [
+        "research_ml_mismatch"
+      ],
+      "notes": "If Affirm MLE appears for audit persona, explanations should mark research mismatch"
     }
   ]
 }

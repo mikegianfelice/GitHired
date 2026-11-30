@@ -26,7 +26,13 @@ Omitted ⇒ unknown, not a lack. Request-scoped only.
 
 Initial weight hypothesis: responsibility 30%, demonstrated experience 25%, technical 15%, seniority 10%, career 10%, compensation 5%, arrangement 5%.
 
-`fast`/`contextual` = deterministic contextual; `deep` = same with extra responsibility emphasis. Explainable `score_breakdown`, `ranking_confidence` (not hire probability), apply URL retained.
+Responsibility scores use JD excerpt themes / extracted responsibility snippets (required vs preferred vs mentioned tech), **not** title-token matches labeled as `responsibility=1.0`. `title_match` is no longer emitted as responsibility evidence.
+
+Ontology transfers only surface as positive/transferable evidence when the job **requires or prefers** the target capability and edge weight ≥ 0.5 (so `rag→machine learning:0.25` never appears as positive evidence).
+
+`fast`/`contextual` = deterministic contextual; `deep` = same with extra responsibility emphasis (still no per-request LLM / full-JD fetch in this increment). Explainable `score_breakdown`, `ranking_confidence` (not hire probability), apply URL retained.
+
+**Default remains legacy** until eval ship-gate passes (see `docs/ranking-eval.md`).
 
 ## Hopper CAD/USD
 

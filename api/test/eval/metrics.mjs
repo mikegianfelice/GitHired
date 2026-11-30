@@ -94,3 +94,65 @@ export function percentile(sortedAsc, p) {
   const i = Math.round((p / 100) * (sortedAsc.length - 1));
   return sortedAsc[i];
 }
+
+/**
+ * Evaluate curated explanation checks against a match row's evidence/explanation.
+ * Returns { pass, total, failed: [...] }.
+ */
+export function explanationAccuracy(matchesById, checks) {
+  if (!checks?.length) return { pass: 0, total: 0, rate: null, failed: [] };
+  let pass = 0;
+  const failed = [];
+  for (const c of checks) {
+    const m = matchesById.get(c.job_id);
+    if (!m) {
+      // Job not returned — only fail if the check required positive evidence on a hit.
+      if (c.required_positive_substrings_any?.length) {
+        failed.push({ id: c.id, reason: "job_not_in_results" });
+      } else {
+        pass += 1;
+      }
+      continue;
+    }
+    const positive = [...(m.evidence?.positive || []), m.explanation || ""].join("\n").toLowerCase();
+    const negative = [...(m.evidence?.negative || [])].join("\n").toLowerCase();
+    const transferable = [...(m.evidence?.transferable || [])].join("\n").toLowerCase();
+    let ok = true;
+    let reason = "";
+    for (const s of c.forbidden_positive_substrings || []) {
+      if (positive.includes(String(s).toLowerCase())) {
+        ok = false;
+        reason = `forbidden_positive:${s}`;
+        break;
+      }
+    }
+    for (const s of c.forbidden_transferable_substrings || []) {
+      if (transferable.includes(String(s).toLowerCase())) {
+        ok = false;
+        reason = `forbidden_transferable:${s}`;
+        break;
+      }
+    }
+    if (ok && c.required_positive_substrings_any?.length) {
+      const hit = c.required_positive_substrings_any.some((s) =>
+        positive.includes(String(s).toLowerCase()),
+      );
+      if (!hit) {
+        ok = false;
+        reason = "missing_required_positive";
+      }
+    }
+    if (ok && c.required_negative_substrings_any?.length) {
+      const hit = c.required_negative_substrings_any.some((s) =>
+        negative.includes(String(s).toLowerCase()),
+      );
+      if (!hit) {
+        ok = false;
+        reason = "missing_required_negative";
+      }
+    }
+    if (ok) pass += 1;
+    else failed.push({ id: c.id, reason, job_id: c.job_id });
+  }
+  return { pass, total: checks.length, rate: checks.length ? pass / checks.length : null, failed };
+}
