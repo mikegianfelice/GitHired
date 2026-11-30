@@ -111,6 +111,38 @@ function preferredRoleIntent(input: MatchProfileInput): Set<ResponsibilityTheme>
   return out;
 }
 
+/**
+ * Format a JD responsibility citation for evidence.
+ * Complete sentences use `jd_resp:`; hard truncations use `jd_resp_excerpt:` + ellipsis.
+ * Display/metadata only — callers must not feed this string into scoring.
+ */
+export function formatJdRespCitation(cite: string, maxLen = 280): string {
+  const trimmed = cite.replace(/\s+/g, " ").trim();
+  if (!trimmed) return "jd_resp:";
+  if (trimmed.length <= maxLen) {
+    return `jd_resp:${trimmed}`;
+  }
+  const sentences = trimmed.match(/[^.!?]+[.!?]+(?:["')\]]+)?|[^.!?]+$/g) || [trimmed];
+  let acc = "";
+  for (const raw of sentences) {
+    const s = raw.trim();
+    if (!s) continue;
+    const next = acc ? `${acc} ${s}` : s;
+    if (next.length <= maxLen) acc = next;
+    else break;
+  }
+  if (acc.length >= 28 && /[.!?]"?$/.test(acc)) {
+    return `jd_resp:${acc}`;
+  }
+  if (acc.length >= 28) {
+    return `jd_resp_excerpt:${acc}…`;
+  }
+  const cut = trimmed.slice(0, maxLen);
+  const at = cut.lastIndexOf(" ");
+  const excerpt = (at > 40 ? cut.slice(0, at) : cut).trim();
+  return `jd_resp_excerpt:${excerpt}…`;
+}
+
 function isPeopleManagerTitle(title: string): boolean {
   const t = norm(title);
   if (/\b(?:engineering\s+manager|engineering\s+director|director of engineering|head of engineering|vp engineering|vice president)\b/.test(t)) {
@@ -235,6 +267,7 @@ function responsibilityAlignment(
 
   // Cite a real responsibility sentence only — never title headers, culture, or hiring pitch.
   // Prefer concrete work sentences (already sorted by intelligence layer).
+  // Prefer complete sentences; mark truncations as jd_resp_excerpt (display-only — no score impact).
   const cite =
     intel.responsibilities.find((r) => {
       if (!r || r.length < 28) return false;
@@ -242,7 +275,7 @@ function responsibilityAlignment(
       return !/\bis on the hunt for\b/i.test(flat) && !/\byou(?:'ll| will) join a team of\b/i.test(flat);
     }) || intel.responsibilities.find((r) => r && r.length >= 28);
   if (cite && (have.has("applied_ai") || have.has("forward_deployed") || have.has("data_engineering"))) {
-    evidence.push(`jd_resp:${cite.slice(0, 120)}`);
+    evidence.push(formatJdRespCitation(cite));
   } else if (!intel.responsibilities.length) {
     evidence.push("responsibilities_unverified");
   }
@@ -661,11 +694,14 @@ export function matchProfileWithMode(snapshot: ApiSnapshot, input: MatchProfileI
   const mode = (input.ranking_mode || "legacy").toLowerCase();
   if (mode === "contextual" || mode === "deep" || mode === "fast") {
     if (mode === "fast") {
+      // Intentional alias: fast uses the same scoring path as contextual.
+      // Only top-level and per-match ranking_mode metadata differ (ranker_version=fast).
       const result = matchProfileContextual(snapshot, { ...input, ranking_mode: "contextual" });
       return {
         ...result,
         ranking_mode: "fast" as const,
         ranker_version: RANKER_VERSIONS.fast,
+        matches: result.matches.map((m) => ({ ...m, ranking_mode: "fast" })),
       };
     }
     const resolved = mode === "deep" ? "deep" : "contextual";

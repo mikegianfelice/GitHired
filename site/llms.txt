@@ -46,6 +46,7 @@ Terms: https://githired.ca/terms
 
 - **Default:** omit `ranking_mode` or set `legacy` — production uses the legacy role-family ranker.
 - **Recommended explicit opt-in for rich profiles:** `ranking_mode=contextual` (also `fast` / `deep`). Use when the client can supply richer context (`experience_summary`, `capability_domains`, structured `experience` / `projects`, etc.). This is not the server default and is not claimed to always beat legacy.
+- **`fast` ≡ `contextual` scoring:** same scores and order; metadata reports `ranking_mode=fast` and a distinct `ranker_version`. Prefer `contextual` unless you want the `fast` label. `deep` reweights responsibilities and may reorder.
 - Responses include top-level `ranking_mode` and a stable `ranker_version` (algorithm id per path, not a git SHA).
 - Scores are relevance, not hire probability. Omitted fields mean unknown, not a lack. Prefer `jd_resp` evidence; flag `responsibilities_unverified`. Do not treat every mentioned technology as required. Never invent salaries or Canadian eligibility. Profiles are not stored.
 

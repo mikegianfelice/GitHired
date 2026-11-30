@@ -35,7 +35,7 @@ Direct confirmed skill overlaps against job technology tags score at full weight
 
 Ontology transfers only surface as positive/transferable evidence when the job **requires or prefers** the target capability and edge weight ≥ 0.5 (so `rag→machine learning:0.25` never appears as positive evidence).
 
-`fast`/`contextual` = deterministic contextual; `deep` = same with extra responsibility emphasis (still no per-request LLM / full-JD fetch in this increment). Explainable `score_breakdown`, `ranking_confidence` (not hire probability), apply URL retained.
+`contextual` = deterministic contextual ranker. **`fast` is an intentional scoring alias of `contextual`** (identical scores and order; response `ranking_mode` / per-match `ranking_mode` are `fast`, with `ranker_version=githired.match.contextual.fast.v1`). Prefer documenting `contextual` unless a client wants the `fast` label. `deep` = same base path with extra responsibility emphasis (can change order; still no per-request LLM / full-JD fetch in this increment). Explainable `score_breakdown`, `ranking_confidence` (not hire probability), apply URL retained. Responsibility evidence prefers complete `jd_resp` sentences; hard truncations are labeled `jd_resp_excerpt` (display-only).
 
 **Default remains legacy** until eval ship-gate passes (see `docs/ranking-eval.md`).
 

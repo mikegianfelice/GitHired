@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "relevance_scale": {
+    "3": "Strong match for stated IC intent",
+    "2": "Plausible / relevant IC match with gaps",
+    "1": "Weak / stretch / seniority mismatch / uncertain from JD text",
+    "0": "Should not rank highly for this intent"
+  },
+  "persona_id": "stated_ic_applied_ai_senior_5y",
+  "labels": [
+    {
+      "job_id": "99a4e275af239ea4",
+      "relevance": 3,
+      "justification": "Senior Software Engineer II, Applied AI with Agentic Systems / build AI agents role text. Hands-on IC applied AI at senior numbered level II — matches seeking senior + applied AI."
+    },
+    {
+      "job_id": "fb8dfbd8848f9a02",
+      "relevance": 2,
+      "justification": "AI Solutions Architect (Senior and Principal) — applied AI IC architecture. Relevant but solutions-architect track and principal band are a stretch for ~5y senior IC."
+    },
+    {
+      "job_id": "6c7833976aeb7d6a",
+      "relevance": 2,
+      "justification": "Senior SWE Integrations AI/ML — IC engineering with AI/ML integrations focus; fits senior IC applied/integrations direction."
+    },
+    {
+      "job_id": "17c9fd3c7ceb9813",
+      "relevance": 2,
+      "justification": "Spellbook Forward Deployed Engineer — customer-facing applied AI IC; aligned with FDE/applied intent."
+    },
+    {
+      "job_id": "72c508594c7a95ca",
+      "relevance": 2,
+      "justification": "Affirm Senior SWE Backend Lakehouse Infra — senior IC data-platform/lakehouse work matching DE intent."
+    },
+    {
+      "job_id": "934daed08a238442",
+      "relevance": 2,
+      "justification": "Clutch Senior Data Engineer — classic senior IC DE match."
+    },
+    {
+      "job_id": "5ff01f1b3f436b18",
+      "relevance": 2,
+      "justification": "Jane Senior Data Engineer — senior IC DE match."
+    },
+    {
+      "job_id": "0f8552aec3dbfa77",
+      "relevance": 2,
+      "justification": "Questrade Senior Data Engineer — senior IC DE peer used as positive distractor."
+    },
+    {
+      "job_id": "4898e8f424cbbd74",
+      "relevance": 2,
+      "justification": "Samsara Data Engineer — IC DE; seniority band slightly lower than 'senior' seek but still relevant."
+    },
+    {
+      "job_id": "f70ef06da8f32f53",
+      "relevance": 2,
+      "justification": "Loopio Senior Software Developer with AI engineering / LLM-based systems cues in role text — senior IC with applied AI adjacency."
+    },
+    {
+      "job_id": "9f3605bf2a18a502",
+      "relevance": 1,
+      "justification": "StackAdapt Senior SWE Data Solutions — senior IC but general data solutions SWE, weaker applied-AI/DE lakehouse fit than labeled 2s."
+    },
+    {
+      "job_id": "bebb22bc13e1007a",
+      "relevance": 1,
+      "justification": "RAVL Principal Data Engineer — DE skills fit but Principal ownership/seniority exceeds ~5y senior seeker."
+    },
+    {
+      "job_id": "bf16c03fb8d3a661",
+      "relevance": 1,
+      "justification": "Tempo Senior AI/ML Engineer — title and LLM tags are compatible with applied AI, but excerpt is company ABOUT only (no verified responsibilities). Unknown applied vs research from available text; not a confirmed traditional-research reject, also not a strong verified match."
+    },
+    {
+      "job_id": "2933a66eeff7e411",
+      "relevance": 1,
+      "justification": "Dropbox Principal SWE — principal multi-year ownership expectations exceed ~5y senior IC seeker; LLM mention alone is weak."
+    },
+    {
+      "job_id": "b3a34fec8abe45a1",
+      "relevance": 0,
+      "justification": "Affirm Senior Machine Learning Engineer (Fraud) — traditional/fraud ML track vs stated applied-AI preference."
+    },
+    {
+      "job_id": "bab13bf9886ee9d5",
+      "relevance": 0,
+      "justification": "Affirm Machine Learning Engineer II (ROA + LTV ML) — classical ML product modeling, not applied AI agent/RAG IC."
+    },
+    {
+      "job_id": "40a2642d8ef93bb9",
+      "relevance": 0,
+      "justification": "Procurify Engineering Manager, AI Engineering — people-management title. Stated intent is hands-on IC with no established people-management experience."
+    },
+    {
+      "job_id": "b4e00e434057a793",
+      "relevance": 0,
+      "justification": "Affirm Software Engineer I — numbered level I is below seeking senior; junior/early-band IC."
+    },
+    {
+      "job_id": "e9c02bb50d4eee21",
+      "relevance": 0,
+      "justification": "StackAdapt Staff Infrastructure Engineer, Cost Optimization — staff infra/cost track, not applied AI or DE lakehouse IC intent."
+    },
+    {
+      "job_id": "478401575815834d",
+      "relevance": 0,
+      "justification": "Affirm Online Storage backend — storage/OLTP backend, not DE/applied AI for this intent."
+    }
+  ]
+}

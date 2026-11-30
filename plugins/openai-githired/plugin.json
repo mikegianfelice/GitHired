@@ -102,7 +102,7 @@
         "commerce_description": "GitHired does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "1.0.3: Document match_profile ranking_mode (legacy default; contextual/fast/deep opt-in for rich profiles), Phase 2 optional fields, and response ranking_mode + ranker_version. No change to the live MCP tool list enum."
+        "release_notes": "1.0.3: Document match_profile ranking_mode (legacy default; contextual/fast/deep opt-in for rich profiles), Phase 2 optional fields, and response ranking_mode + ranker_version. fast is a scoring alias of contextual (identical scores/order; metadata reports fast). No change to the live MCP tool list enum."
       }
     }
   }

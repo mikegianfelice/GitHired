@@ -23,7 +23,14 @@ node test/eval/run_eval.mjs --mode=both
 
 node test/eval/run_architecture_study.mjs
 # writes api/test/eval/out/architecture_study.{json,md} and committed copies under api/test/eval/studies/
+
+node test/eval/chatgpt_cases/run_suite.mjs
+# Separate ChatGPT-case regression suite (NOT holdout). Writes api/test/eval/studies/chatgpt_case_regression.{json,md}
 ```
+
+### ChatGPT-case suite (separate from holdout and from `dev/`)
+
+Path: `api/test/eval/chatgpt_cases/`. Named jobs from the post-MCP-refresh investigation (Procurify EM, Wrapbook, Tempo, numbered seniority, etc.). Labels justified from JD text + stated IC/~5y/senior/applied-AI intent. Eval-only prototypes live in `prototypes.mjs`. **Do not** retune holdout labels or enable a new production default from this suite.
 
 ## Metrics
 

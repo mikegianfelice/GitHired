@@ -1,0 +1,2639 @@
+{
+  "generated_at": "2026-11-30T12:39:36.050Z",
+  "suite": "chatgpt_cases",
+  "dataset_id": "16d8cffe62f809d4",
+  "n_jobs": 20,
+  "primary_persona": "stated_ic_applied_ai_senior_5y",
+  "reproduction": {
+    "exact_chatgpt_args_reconstructed": false,
+    "statement": "Could not reconstruct exact ChatGPT MCP arguments. Primary persona encodes stated intent only. Diagnostic persona approximates Procurify fingerprint (omit seniority + Engineering Manager in preferred_roles).",
+    "fingerprint": {
+      "note": "Diagnostic only — not exact ChatGPT args. Closest local Procurify fingerprint.",
+      "procurify_rank": 1,
+      "procurify_score": 83,
+      "responsibility": 0.94,
+      "technical": 1,
+      "confidence": 0.6,
+      "unknown": [
+        "responsibilities_unverified",
+        "experience_requirement_unknown",
+        "required_tech_unspecified"
+      ]
+    },
+    "fast_scores_identical_to_contextual": true,
+    "fast_result_level_modes": [
+      "fast"
+    ]
+  },
+  "latency_ms": {
+    "legacy": 18.9,
+    "contextual": 30.53,
+    "fast": 7.81,
+    "deep": 6.5
+  },
+  "suite_metrics": {
+    "legacy": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 0.8,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 0.9300656648654235,
+      "recall_at_50": 0.9
+    },
+    "contextual": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 1,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 1,
+      "recall_at_50": 1
+    },
+    "fast": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 1,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 1,
+      "recall_at_50": 1
+    },
+    "deep": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 1,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 1,
+      "recall_at_50": 1
+    },
+    "eval_proto_mgmt_ic": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 1,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 1,
+      "recall_at_50": 1
+    },
+    "eval_proto_seniority_levels": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 0.9,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 0.9487773535276833,
+      "recall_at_50": 1
+    },
+    "eval_proto_confidence_tech": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 0.9,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 0.962187122575362,
+      "recall_at_50": 1
+    },
+    "eval_proto_demonstrated": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 0.9,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 0.9487773535276833,
+      "recall_at_50": 1
+    },
+    "eval_proto_applied_ai_rescue": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 0.9,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 0.9487773535276833,
+      "recall_at_50": 1
+    },
+    "eval_proto_combined": {
+      "p_at_1": 1,
+      "p_at_3": 1,
+      "p_at_5": 1,
+      "p_at_10": 0.9,
+      "ndcg_at_5": 1,
+      "ndcg_at_10": 0.962187122575362,
+      "recall_at_50": 1
+    }
+  },
+  "tops": {
+    "legacy": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 91,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 2,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 3,
+        "id": "17c9fd3c7ceb9813",
+        "company": "Spellbook",
+        "title": "Forward Deployed Engineer",
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 6,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 7,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 85,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 8,
+        "id": "9f3605bf2a18a502",
+        "company": "StackAdapt",
+        "title": "Senior Software Engineer, Data Solutions",
+        "score": 85,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 9,
+        "id": "bf16c03fb8d3a661",
+        "company": "Tempo",
+        "title": "Senior AI/ML Engineer",
+        "score": 75,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      },
+      {
+        "rank": 10,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 72,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": [],
+        "pos_sample": []
+      }
+    ],
+    "contextual": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 90,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:applied_ai",
+          "responsibility_snippet_overlap",
+          "jd_resp:We are looking for a Senior Software Engineer II, Applied AI to join our Agentic Systems team, where you'll build AI agents that automate workflows for teams across Wrapbook."
+        ]
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 88,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:applied_ai",
+          "responsibility_snippet_overlap",
+          "jd_resp:You'll design and deliver AI-enabled applications and agentic systems that integrate with enterprise platforms, business workflows, and governance requirements."
+        ]
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:applied_ai",
+          "responsibility_snippet_overlap",
+          "jd_resp:If you have taken LLM-based systems from idea to production and want your work to help leading organizations respond to RFPs faster and with more confidence, this is the role for y"
+        ]
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:sql"
+        ]
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:sql"
+        ]
+      },
+      {
+        "rank": 6,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "responsibility_snippet_overlap",
+          "jd_resp:We build and maintain the integrations that make ClickHouse accessible to millions of developers, data practitioners, and AI agents worldwide, from high-level data visualization pl"
+        ]
+      },
+      {
+        "rank": 7,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "responsibility_snippet_overlap",
+          "jd_resp:We ship pipelines, data availability, analytics and reporting infrastructure - the building blocks other teams depend on to do their work."
+        ]
+      },
+      {
+        "rank": 8,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 79,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:aws"
+        ]
+      },
+      {
+        "rank": 9,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:sql"
+        ]
+      },
+      {
+        "rank": 10,
+        "id": "17c9fd3c7ceb9813",
+        "company": "Spellbook",
+        "title": "Forward Deployed Engineer",
+        "score": 77,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.72,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:forward_deployed",
+          "customer_facing_alignment",
+          "jd_resp:In this role, you'll work directly with large law firms and in-house legal teams to…"
+        ]
+      }
+    ],
+    "deep": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 92,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:applied_ai",
+          "responsibility_snippet_overlap",
+          "jd_resp:We are looking for a Senior Software Engineer II, Applied AI to join our Agentic Systems team, where you'll build AI agents that automate workflows for teams across Wrapbook."
+        ]
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 89,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:applied_ai",
+          "responsibility_snippet_overlap",
+          "jd_resp:You'll design and deliver AI-enabled applications and agentic systems that integrate with enterprise platforms, business workflows, and governance requirements."
+        ]
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:applied_ai",
+          "responsibility_snippet_overlap",
+          "jd_resp:If you have taken LLM-based systems from idea to production and want your work to help leading organizations respond to RFPs faster and with more confidence, this is the role for y"
+        ]
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:sql"
+        ]
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:sql"
+        ]
+      },
+      {
+        "rank": 6,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 81,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "responsibility_snippet_overlap",
+          "jd_resp:We build and maintain the integrations that make ClickHouse accessible to millions of developers, data practitioners, and AI agents worldwide, from high-level data visualization pl"
+        ]
+      },
+      {
+        "rank": 7,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "responsibility_snippet_overlap",
+          "jd_resp:We ship pipelines, data availability, analytics and reporting infrastructure - the building blocks other teams depend on to do their work."
+        ]
+      },
+      {
+        "rank": 8,
+        "id": "17c9fd3c7ceb9813",
+        "company": "Spellbook",
+        "title": "Forward Deployed Engineer",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.72,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:forward_deployed",
+          "customer_facing_alignment",
+          "jd_resp:In this role, you'll work directly with large law firms and in-house legal teams to…"
+        ]
+      },
+      {
+        "rank": 9,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:sql"
+        ]
+      },
+      {
+        "rank": 10,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [],
+        "pos_sample": [
+          "theme:data_engineering",
+          "direct_skill:python",
+          "direct_skill:aws"
+        ]
+      }
+    ],
+    "eval_proto_mgmt_ic": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 90,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 88,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 6,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 7,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 8,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 79,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 9,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 10,
+        "id": "17c9fd3c7ceb9813",
+        "company": "Spellbook",
+        "title": "Forward Deployed Engineer",
+        "score": 77,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.72,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      }
+    ],
+    "eval_proto_seniority_levels": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 90,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 88,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 6,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 7,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 8,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 79,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 9,
+        "id": "40a2642d8ef93bb9",
+        "company": "Procurify",
+        "title": "Engineering Manager, AI Engineering",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.89,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.15,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 10,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      }
+    ],
+    "eval_proto_confidence_tech": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 87,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1
+        }
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 85,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1
+        }
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 83,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1
+        }
+      },
+      {
+        "rank": 4,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 5,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 79,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1
+        }
+      },
+      {
+        "rank": 6,
+        "id": "17c9fd3c7ceb9813",
+        "company": "Spellbook",
+        "title": "Forward Deployed Engineer",
+        "score": 77,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.72,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 7,
+        "id": "bebb22bc13e1007a",
+        "company": "RAVL",
+        "title": "Principal Data Engineer",
+        "score": 73,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 0.35,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1
+        }
+      },
+      {
+        "rank": 8,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 73,
+        "bd": {
+          "responsibility": 0.55,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "responsibility_theme_only": 0.77
+        }
+      },
+      {
+        "rank": 9,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 73,
+        "bd": {
+          "responsibility": 0.55,
+          "demonstrated_experience": 0.72,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "responsibility_theme_only": 0.77
+        }
+      },
+      {
+        "rank": 10,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 72,
+        "bd": {
+          "responsibility": 0.55,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "responsibility_theme_only": 0.77
+        }
+      }
+    ],
+    "eval_proto_demonstrated": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 92,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 90,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 88,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 84,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 84,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 6,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 84,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 7,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.8,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 8,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 81,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.8,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 9,
+        "id": "40a2642d8ef93bb9",
+        "company": "Procurify",
+        "title": "Engineering Manager, AI Engineering",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.89,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 0.12,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 10,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.8,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      }
+    ],
+    "eval_proto_applied_ai_rescue": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 90,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 88,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 4,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 5,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 6,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 7,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 8,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 79,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 9,
+        "id": "40a2642d8ef93bb9",
+        "company": "Procurify",
+        "title": "Engineering Manager, AI Engineering",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.89,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.12,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      },
+      {
+        "rank": 10,
+        "id": "4898e8f424cbbd74",
+        "company": "Samsara",
+        "title": "Data Engineer",
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        }
+      }
+    ],
+    "eval_proto_combined": [
+      {
+        "rank": 1,
+        "id": "99a4e275af239ea4",
+        "company": "Wrapbook",
+        "title": "Senior Software Engineer II, Applied AI",
+        "score": 89,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 2,
+        "id": "fb8dfbd8848f9a02",
+        "company": "RAVL",
+        "title": "AI Solutions Architect (Senior and Principal)",
+        "score": 87,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 3,
+        "id": "f70ef06da8f32f53",
+        "company": "Loopio",
+        "title": "Senior Software Developer",
+        "score": 85,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 4,
+        "id": "5ff01f1b3f436b18",
+        "company": "Jane App",
+        "title": "Senior Data Engineer - Data Performance and Tooling",
+        "score": 82,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.8,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 5,
+        "id": "6c7833976aeb7d6a",
+        "company": "ClickHouse",
+        "title": "Senior Software Engineer - Integrations - AI/ML",
+        "score": 81,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 6,
+        "id": "17c9fd3c7ceb9813",
+        "company": "Spellbook",
+        "title": "Forward Deployed Engineer",
+        "score": 79,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.8,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 7,
+        "id": "bebb22bc13e1007a",
+        "company": "RAVL",
+        "title": "Principal Data Engineer",
+        "score": 75,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 0.35,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 8,
+        "id": "934daed08a238442",
+        "company": "Clutch Technologies Inc.",
+        "title": "Senior Data Engineer",
+        "score": 75,
+        "bd": {
+          "responsibility": 0.55,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "responsibility_theme_only": 0.77,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 9,
+        "id": "0f8552aec3dbfa77",
+        "company": "Questrade",
+        "title": "Senior Data Engineer",
+        "score": 75,
+        "bd": {
+          "responsibility": 0.55,
+          "demonstrated_experience": 0.8,
+          "technical": 0.78,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "technical_observed_overlap": 1,
+          "responsibility_theme_only": 0.77,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      },
+      {
+        "rank": 10,
+        "id": "72c508594c7a95ca",
+        "company": "Affirm",
+        "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+        "score": 74,
+        "bd": {
+          "responsibility": 0.55,
+          "demonstrated_experience": 0.8,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1,
+          "responsibility_theme_only": 0.77,
+          "demonstrated_basis": "structured_projects_or_outcomes"
+        }
+      }
+    ]
+  },
+  "named_case_ranks": {
+    "legacy": {
+      "99a4e275af239ea4": {
+        "rank": 1,
+        "score": 91,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "fb8dfbd8848f9a02": {
+        "rank": 10,
+        "score": 72,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "6c7833976aeb7d6a": {
+        "rank": 11,
+        "score": 67,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "17c9fd3c7ceb9813": {
+        "rank": 3,
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "72c508594c7a95ca": {
+        "rank": 7,
+        "score": 85,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "934daed08a238442": {
+        "rank": 4,
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "5ff01f1b3f436b18": {
+        "rank": 6,
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "0f8552aec3dbfa77": {
+        "rank": 5,
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "4898e8f424cbbd74": {
+        "rank": 2,
+        "score": 90,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "f70ef06da8f32f53": {
+        "rank": null,
+        "score": null
+      },
+      "9f3605bf2a18a502": {
+        "rank": 8,
+        "score": 85,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "bebb22bc13e1007a": {
+        "rank": 13,
+        "score": 38,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "bf16c03fb8d3a661": {
+        "rank": 9,
+        "score": 75,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "2933a66eeff7e411": {
+        "rank": null,
+        "score": null
+      },
+      "b3a34fec8abe45a1": {
+        "rank": null,
+        "score": null
+      },
+      "bab13bf9886ee9d5": {
+        "rank": 12,
+        "score": 63,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "40a2642d8ef93bb9": {
+        "rank": 14,
+        "score": 37,
+        "bd": null,
+        "conf": null,
+        "unk": [],
+        "neg": []
+      },
+      "b4e00e434057a793": {
+        "rank": null,
+        "score": null
+      },
+      "e9c02bb50d4eee21": {
+        "rank": null,
+        "score": null
+      },
+      "478401575815834d": {
+        "rank": null,
+        "score": null
+      }
+    },
+    "contextual": {
+      "99a4e275af239ea4": {
+        "rank": 1,
+        "score": 90,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "fb8dfbd8848f9a02": {
+        "rank": 2,
+        "score": 88,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "6c7833976aeb7d6a": {
+        "rank": 6,
+        "score": 82,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "17c9fd3c7ceb9813": {
+        "rank": 10,
+        "score": 77,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.72,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "72c508594c7a95ca": {
+        "rank": 8,
+        "score": 79,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "934daed08a238442": {
+        "rank": 4,
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "5ff01f1b3f436b18": {
+        "rank": 7,
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "0f8552aec3dbfa77": {
+        "rank": 5,
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "4898e8f424cbbd74": {
+        "rank": 9,
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "f70ef06da8f32f53": {
+        "rank": 3,
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "9f3605bf2a18a502": {
+        "rank": 13,
+        "score": 66,
+        "bd": {
+          "responsibility": 0.47,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.5,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "bebb22bc13e1007a": {
+        "rank": 11,
+        "score": 76,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.35,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "bf16c03fb8d3a661": {
+        "rank": 14,
+        "score": 59,
+        "bd": {
+          "responsibility": 0.19,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.25,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [
+          "research_ml_mismatch"
+        ]
+      },
+      "2933a66eeff7e411": {
+        "rank": 12,
+        "score": 68,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 0.25,
+          "seniority": 0.35,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.65,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "b3a34fec8abe45a1": {
+        "rank": null,
+        "score": null
+      },
+      "bab13bf9886ee9d5": {
+        "rank": 15,
+        "score": 48,
+        "bd": {
+          "responsibility": 0.19,
+          "demonstrated_experience": 0.72,
+          "technical": 0.5,
+          "seniority": 0.6,
+          "career_direction": 0.25,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.7,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [
+          "research_ml_mismatch"
+        ]
+      },
+      "40a2642d8ef93bb9": {
+        "rank": 16,
+        "score": 43,
+        "bd": {
+          "responsibility": 0.89,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.12,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [
+          "people_manager_vs_ic"
+        ]
+      },
+      "b4e00e434057a793": {
+        "rank": null,
+        "score": null
+      },
+      "e9c02bb50d4eee21": {
+        "rank": null,
+        "score": null
+      },
+      "478401575815834d": {
+        "rank": null,
+        "score": null
+      }
+    },
+    "deep": {
+      "99a4e275af239ea4": {
+        "rank": 1,
+        "score": 92,
+        "bd": {
+          "responsibility": 1,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "fb8dfbd8848f9a02": {
+        "rank": 2,
+        "score": 89,
+        "bd": {
+          "responsibility": 0.93,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "6c7833976aeb7d6a": {
+        "rank": 6,
+        "score": 81,
+        "bd": {
+          "responsibility": 0.76,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "17c9fd3c7ceb9813": {
+        "rank": 8,
+        "score": 78,
+        "bd": {
+          "responsibility": 0.87,
+          "demonstrated_experience": 0.72,
+          "technical": 0.81,
+          "seniority": 0.6,
+          "career_direction": 0.65,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "72c508594c7a95ca": {
+        "rank": 10,
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "934daed08a238442": {
+        "rank": 4,
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "5ff01f1b3f436b18": {
+        "rank": 7,
+        "score": 80,
+        "bd": {
+          "responsibility": 0.81,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "0f8552aec3dbfa77": {
+        "rank": 5,
+        "score": 82,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "4898e8f424cbbd74": {
+        "rank": 9,
+        "score": 78,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.6,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "f70ef06da8f32f53": {
+        "rank": 3,
+        "score": 86,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "9f3605bf2a18a502": {
+        "rank": 13,
+        "score": 63,
+        "bd": {
+          "responsibility": 0.47,
+          "demonstrated_experience": 0.72,
+          "technical": 0.75,
+          "seniority": 1,
+          "career_direction": 0.5,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "bebb22bc13e1007a": {
+        "rank": 11,
+        "score": 76,
+        "bd": {
+          "responsibility": 0.77,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.35,
+          "career_direction": 0.83,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.75,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "bf16c03fb8d3a661": {
+        "rank": 14,
+        "score": 53,
+        "bd": {
+          "responsibility": 0.19,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 1,
+          "career_direction": 0.25,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [
+          "research_ml_mismatch"
+        ]
+      },
+      "2933a66eeff7e411": {
+        "rank": 12,
+        "score": 71,
+        "bd": {
+          "responsibility": 0.86,
+          "demonstrated_experience": 0.72,
+          "technical": 0.25,
+          "seniority": 0.35,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.65,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": []
+      },
+      "b3a34fec8abe45a1": {
+        "rank": null,
+        "score": null
+      },
+      "bab13bf9886ee9d5": {
+        "rank": 16,
+        "score": 43,
+        "bd": {
+          "responsibility": 0.19,
+          "demonstrated_experience": 0.72,
+          "technical": 0.5,
+          "seniority": 0.6,
+          "career_direction": 0.25,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.7,
+        "unk": [
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [
+          "research_ml_mismatch"
+        ]
+      },
+      "40a2642d8ef93bb9": {
+        "rank": 15,
+        "score": 44,
+        "bd": {
+          "responsibility": 0.89,
+          "demonstrated_experience": 0.72,
+          "technical": 1,
+          "seniority": 0.12,
+          "career_direction": 0.9,
+          "compensation": 0.6,
+          "work_arrangement": 1
+        },
+        "conf": 0.6,
+        "unk": [
+          "responsibilities_unverified",
+          "experience_requirement_unknown",
+          "required_tech_unspecified"
+        ],
+        "neg": [
+          "people_manager_vs_ic"
+        ]
+      },
+      "b4e00e434057a793": {
+        "rank": null,
+        "score": null
+      },
+      "e9c02bb50d4eee21": {
+        "rank": null,
+        "score": null
+      },
+      "478401575815834d": {
+        "rank": null,
+        "score": null
+      }
+    }
+  },
+  "holdout_check": {
+    "note": "Non-tuning check only. Holdout was not used to choose the method. Ship gate unchanged.",
+    "baseline_legacy_p5": 0.47916666666666674,
+    "baseline_legacy_ndcg10": 0.7339111696296984,
+    "baseline_contextual_p5": 0.4333333333333334,
+    "baseline_contextual_ndcg10": 0.7867423888215108,
+    "contextual": {
+      "macro_p_at_5": 0.4333333333333334,
+      "macro_ndcg_at_10": 0.7867423888215108,
+      "n_personas": 12
+    },
+    "eval_proto_combined": {
+      "macro_p_at_5": 0.38333333333333347,
+      "macro_ndcg_at_10": 0.740955824457512,
+      "n_personas": 12
+    }
+  }
+}

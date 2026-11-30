@@ -20,6 +20,7 @@ openai-githired/
 
 - **Default:** omit `ranking_mode` or set `legacy`.
 - **Recommended explicit opt-in for rich profiles:** `ranking_mode=contextual|fast|deep`.
+- **`fast` ≡ `contextual` scoring** (identical scores/order; metadata reports `fast`). Prefer `contextual` unless you want the `fast` label.
 - Responses include `ranking_mode` and stable `ranker_version`.
 - Optional Phase 2 fields (`experience_summary`, `capability_domains`, `experience`, `projects`, …) — omitted means unknown.
 - Scores are relevance, not hire probability. Never invent salaries or Canadian eligibility. Profiles are not stored.

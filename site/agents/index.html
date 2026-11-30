@@ -191,10 +191,11 @@
             <strong>explicitly opt in</strong> to <code>ranking_mode=contextual</code> (or <code>fast</code>/<code>deep</code>) —
             recommended when supplying experience summary / capability domains / structured experience;
             not the server default and not claimed to always beat legacy.
+            <code>fast</code> is a scoring alias of <code>contextual</code> (identical scores/order; metadata says <code>fast</code>).
             Responses include <code>ranking_mode</code> and a stable <code>ranker_version</code>.
             Optional <code>work_arrangements</code> hard filter; <code>salary_mode</code> defaults to flexible.
             Profiles are not stored. Scores are relevance, not hire probability.
-            Omitted fields mean unknown (not a lack); prefer <code>jd_resp</code> evidence and flag
+            Omitted fields mean unknown (not a lack); prefer complete <code>jd_resp</code> sentences (or marked <code>jd_resp_excerpt</code>) and flag
             <code>responsibilities_unverified</code>; do not treat every mentioned tech as required;
             never invent salaries or Canadian eligibility.
           </p>

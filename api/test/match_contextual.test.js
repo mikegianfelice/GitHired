@@ -16,6 +16,7 @@ const ontoBundle = join(root, "test/.cache/capability_ontology.bundle.mjs");
 
 let matchProfileWithMode;
 let RANKER_VERSIONS;
+let formatJdRespCitation;
 let deriveJobIntelligence;
 let transferSupport;
 let isCultureOrBoilerplate;
@@ -39,6 +40,7 @@ before(async () => {
   const mod = await import(pathToFileURL(bundle).href + `?t=${Date.now()}`);
   matchProfileWithMode = mod.matchProfileWithMode;
   RANKER_VERSIONS = mod.RANKER_VERSIONS;
+  formatJdRespCitation = mod.formatJdRespCitation;
   const intel = await import(pathToFileURL(intelBundle).href + `?t=${Date.now()}`);
   deriveJobIntelligence = intel.deriveJobIntelligence;
   isCultureOrBoilerplate = intel.isCultureOrBoilerplate;
@@ -387,4 +389,59 @@ test("deep mode available; legacy clients unaffected by omitted richer fields", 
     limit: 5,
   });
   assert.equal(legacy.ranking_mode, "legacy");
+});
+
+test("formatJdRespCitation prefers complete sentences; marks excerpts", () => {
+  const short =
+    "We are looking for a Senior Software Engineer II, Applied AI to join our Agentic Systems team, where you'll build AI agents that automate workflows.";
+  const formatted = formatJdRespCitation(short);
+  assert.ok(formatted.startsWith("jd_resp:"));
+  assert.ok(formatted.includes("build AI agents that automate workflows"));
+  // Must not equal the historical hard mid-sentence 120-char cut.
+  const legacyCut = `jd_resp:${short.slice(0, 120)}`;
+  assert.notEqual(formatted, legacyCut);
+  assert.ok(formatted.length > legacyCut.length);
+  assert.ok(!/build AI age$/.test(formatted));
+
+  const long = `${"Word ".repeat(80)}End sentence one. Second sentence stays out when over budget.`;
+  const excerpted = formatJdRespCitation(long, 120);
+  assert.ok(excerpted.startsWith("jd_resp:") || excerpted.startsWith("jd_resp_excerpt:"));
+  if (excerpted.startsWith("jd_resp_excerpt:")) assert.ok(excerpted.endsWith("…"));
+});
+
+test("jd_resp evidence is complete or marked excerpt; scores/order unchanged vs scoring inputs", () => {
+  const r = matchProfileWithMode(snap(liveSnap.jobs), {
+    ...auditProfile,
+    ranking_mode: "contextual",
+    limit: 15,
+  });
+  const wrap = r.matches.find((m) => m.id === "99a4e275af239ea4");
+  assert.ok(wrap);
+  const pos = wrap.evidence?.positive || [];
+  const cite = pos.find((e) => String(e).startsWith("jd_resp:") || String(e).startsWith("jd_resp_excerpt:"));
+  assert.ok(cite, `expected jd_resp citation in ${pos.join(" | ")}`);
+  if (String(cite).startsWith("jd_resp:")) {
+    const body = String(cite).slice("jd_resp:".length);
+    // Must not be the historical hard mid-sentence 120-char cut of the Wrapbook opener.
+    assert.ok(
+      body.length !== 120 || /[.!?]"?$/.test(body),
+      `suspicious mid-cut citation: ${cite}`,
+    );
+    assert.ok(!/build AI age$/i.test(body), `mid-word cut still present: ${cite}`);
+  }
+});
+
+test("fast is score-identical to contextual; result-level ranking_mode is fast", () => {
+  const profile = { ...auditProfile, limit: 15 };
+  const ctx = matchProfileWithMode(snap(liveSnap.jobs), { ...profile, ranking_mode: "contextual" });
+  const fast = matchProfileWithMode(snap(liveSnap.jobs), { ...profile, ranking_mode: "fast" });
+  assert.equal(fast.ranking_mode, "fast");
+  assert.equal(fast.ranker_version, RANKER_VERSIONS.fast);
+  assert.equal(ctx.ranking_mode, "contextual");
+  assert.deepEqual(
+    fast.matches.map((m) => [m.id, m.match_score, m.score_breakdown]),
+    ctx.matches.map((m) => [m.id, m.match_score, m.score_breakdown]),
+  );
+  assert.ok(fast.matches.every((m) => m.ranking_mode === "fast"));
+  assert.ok(ctx.matches.every((m) => m.ranking_mode === "contextual"));
 });

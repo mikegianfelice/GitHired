@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "note": "Regression personas for ChatGPT-case investigation. These are NOT a claim of Michael's exact ChatGPT MCP arguments. They encode the *stated candidate intent* used for labeling (hands-on IC, ~5 years, seeking senior, applied AI + data engineering, not people management). A second diagnostic persona reproduces the Procurify fingerprint when seniority is omitted and preferred_roles includes Engineering Manager.",
+  "personas": [
+    {
+      "id": "stated_ic_applied_ai_senior_5y",
+      "name": "Stated-intent hands-on IC (senior, ~5y, applied AI + DE)",
+      "category": "applied_ai_ic",
+      "intent": {
+        "hands_on_ic": true,
+        "years_approx": 5,
+        "seeking_seniority": "senior",
+        "prefer_applied_ai_over_traditional_ml": true,
+        "no_people_management": true
+      },
+      "profile": {
+        "skills": [
+          "Python",
+          "SQL",
+          "Databricks",
+          "AWS",
+          "Terraform",
+          "RAG",
+          "MCP",
+          "LLM",
+          "LangChain",
+          "agent orchestration",
+          "stakeholder management"
+        ],
+        "years_experience": 5,
+        "preferred_roles": [
+          "Senior Data Engineer",
+          "Applied AI Engineer",
+          "Forward Deployed Engineer",
+          "Data Platform Engineer"
+        ],
+        "preferred_locations": ["Ontario", "ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "seniority": "senior",
+        "limit": 25,
+        "experience_summary": "Hands-on senior IC: Databricks lakehouse, Python/SQL pipelines, AWS/Terraform, RAG/MCP/LLM agent systems, stakeholder delivery. Not seeking people-management roles.",
+        "career_direction": "Hands-on senior IC applied AI and data platform engineering; not people management.",
+        "capability_domains": ["data_engineering", "applied_ai", "customer_facing"],
+        "exclusions": ["onsite only", "people management"],
+        "hard_requirements": ["Python"],
+        "responsibilities": [
+          "Build production RAG and agent systems",
+          "Own data pipelines on Databricks",
+          "Partner with stakeholders on AI delivery"
+        ],
+        "years_by_domain": { "data_engineering": 5, "applied_ai": 2 },
+        "experience": [
+          {
+            "title": "Senior Data Engineer",
+            "organization": "Consulting",
+            "years": 5,
+            "responsibilities": ["Databricks lakehouse pipelines", "Stakeholder delivery"],
+            "technologies": ["Python", "SQL", "Databricks", "AWS"],
+            "outcomes": ["Shipped production RAG prototypes"]
+          }
+        ],
+        "projects": [
+          {
+            "name": "Agent orchestration",
+            "summary": "MCP and LangGraph based agents",
+            "technologies": ["MCP", "RAG", "Python"],
+            "outcomes": ["Reduced manual ops triage"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic_omitted_seniority_with_em_role",
+      "name": "Diagnostic: omitted seniority + Engineering Manager in preferred_roles",
+      "category": "diagnostic_fingerprint",
+      "note": "Reproduces Procurify responsibility≈0.94 / technical=1.0 / confidence=0.60 / responsibilities_unverified when peopleMgrVsIc does not fire. Not used as the primary labeled persona.",
+      "profile": {
+        "skills": [
+          "Python",
+          "SQL",
+          "Databricks",
+          "AWS",
+          "Terraform",
+          "RAG",
+          "MCP",
+          "LLM",
+          "LangChain",
+          "agent orchestration",
+          "stakeholder management"
+        ],
+        "years_experience": 5,
+        "preferred_roles": [
+          "Senior Data Engineer",
+          "Applied AI Engineer",
+          "Forward Deployed Engineer",
+          "Engineering Manager"
+        ],
+        "preferred_locations": ["Ontario", "ON", "Canada"],
+        "work_arrangements": ["remote", "hybrid"],
+        "limit": 25,
+        "experience_summary": "Enterprise data engineering and applied AI: Databricks, RAG, MCP, stakeholder management.",
+        "capability_domains": ["data_engineering", "applied_ai", "customer_facing"],
+        "exclusions": ["onsite only"],
+        "hard_requirements": ["Python"]
+      }
+    }
+  ]
+}
