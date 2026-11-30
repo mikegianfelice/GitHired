@@ -45,6 +45,10 @@ function exclusionsHit(job: ApiJob, intel: JobIntelligence, input: MatchProfileI
   return excl.some((e) => blob.includes(e));
 }
 
+/**
+ * Career-intent themes from preferred roles, capability domains, and written direction —
+ * NOT from skill tags alone (RAG/MCP skills must not make an FDE-only persona want applied_ai).
+ */
 function profileThemes(input: MatchProfileInput): Set<ResponsibilityTheme> {
   const out = new Set<ResponsibilityTheme>();
   for (const d of input.capability_domains || []) {
@@ -60,21 +64,19 @@ function profileThemes(input: MatchProfileInput): Set<ResponsibilityTheme> {
     input.career_direction || "",
     ...(input.responsibilities || []),
     ...(input.preferred_roles || []),
-    ...(input.skills || []),
     ...((input.experience || []).flatMap((e) => [
       e.title || "",
       ...(e.responsibilities || []),
       ...(e.outcomes || []),
-      ...(e.technologies || []),
     ])),
-    ...((input.projects || []).flatMap((p) => [p.summary || "", ...(p.outcomes || []), ...(p.technologies || [])])),
+    ...((input.projects || []).flatMap((p) => [p.summary || "", ...(p.outcomes || [])])),
   ]
     .join(" ")
     .toLowerCase();
 
-  if (/\bapplied\s+ai\b|\brag\b|\bmcp\b|\blangchain\b|\bagentic\b|\bai\s+agents?\b/.test(blob)) out.add("applied_ai");
-  if (/\bdata\s+engineer|\blakehouse|databricks|etl|spark|airflow|\bdbt\b/.test(blob)) out.add("data_engineering");
-  if (/\bforward[\s-]?deployed|\bfde\b|customer[\s-]facing|stakeholder/.test(blob)) out.add("forward_deployed");
+  if (/\bapplied\s+ai\b|\bagentic\b|\bai\s+agents?\b|\bai\s+engineering\b/.test(blob)) out.add("applied_ai");
+  if (/\bdata\s+engineer|\bdata\s+platform|\blakehouse\b/.test(blob)) out.add("data_engineering");
+  if (/\bforward[\s-]?deployed|\bfde\b|customer[\s-]facing/.test(blob)) out.add("forward_deployed");
   if (/\bresearch\b|model\s+train|pytorch|tensorflow|deep\s+learning/.test(blob) && !/\bapplied\s+ai\b/.test(blob)) {
     out.add("research_ml");
   }
@@ -84,8 +86,48 @@ function profileThemes(input: MatchProfileInput): Set<ResponsibilityTheme> {
     if (/data\s+(?:engineer|platform)/.test(t)) out.add("data_engineering");
     if (/forward/.test(t)) out.add("forward_deployed");
     if (/machine\s+learning|research/.test(t)) out.add("research_ml");
+    if (/(?<!\bdata\s)platform\s+engineer|\bsre\b|\bdevops\b/.test(t)) out.add("platform");
   }
   return out;
+}
+
+/** Preferred-role families only (title intent), for FDE-only / DE-only gating. */
+function preferredRoleIntent(input: MatchProfileInput): Set<ResponsibilityTheme> {
+  const out = new Set<ResponsibilityTheme>();
+  for (const r of input.preferred_roles || []) {
+    const t = norm(r);
+    if (/applied\s+ai|ai\s+engineer/.test(t)) out.add("applied_ai");
+    if (/data\s+(?:engineer|platform)/.test(t)) out.add("data_engineering");
+    if (/forward/.test(t)) out.add("forward_deployed");
+    if (/machine\s+learning|research/.test(t)) out.add("research_ml");
+  }
+  for (const d of input.capability_domains || []) {
+    const x = norm(d).replace(/-/g, "_");
+    if (x === "applied_ai" || x === "appliedai") out.add("applied_ai");
+    if (x === "data_engineering" || x === "data_engineer") out.add("data_engineering");
+    if (x === "forward_deployed" || x === "fde" || x === "customer_facing") out.add("forward_deployed");
+    if (x === "research_ml" || x === "machine_learning") out.add("research_ml");
+  }
+  return out;
+}
+
+function isPeopleManagerTitle(title: string): boolean {
+  const t = norm(title);
+  if (/\b(?:engineering\s+manager|engineering\s+director|director of engineering|head of engineering|vp engineering|vice president)\b/.test(t)) {
+    return true;
+  }
+  if (/\b(?:manager|director|head of|vp\b|vice president)\b/.test(t) && /\b(?:ai|ml|data|platform|software|engineering)\b/.test(t)) {
+    // "Engineering Manager, AI Engineering" / "Manager, Data Platform"
+    if (/\bproduct manager\b|\bprogram manager\b|\btechnical program\b|\bproject manager\b/.test(t)) return false;
+    return /\bmanager\b|\bdirector\b|\bhead of\b|\bvp\b/.test(t);
+  }
+  return false;
+}
+
+function profileWantsPeopleManager(input: MatchProfileInput): boolean {
+  return (input.preferred_roles || []).some((r) =>
+    /\b(?:manager|director|head of|vp\b|vice president)\b/i.test(r),
+  );
 }
 
 function snippetOverlap(input: MatchProfileInput, intel: JobIntelligence): number {
@@ -127,18 +169,28 @@ function responsibilityAlignment(
   let score = 0.35;
   const unknown = intel.responsibilities.length === 0 && !(intel.working_excerpt || job.description_excerpt || "");
 
+  const roleIntent = preferredRoleIntent(input);
+  const fdeOnly =
+    roleIntent.has("forward_deployed") &&
+    !roleIntent.has("applied_ai") &&
+    !roleIntent.has("data_engineering");
+
   // Theme intersection (primary).
   const overlap = [...want].filter((t) => have.has(t));
   if (overlap.length) {
-    score += Math.min(0.45, 0.22 * overlap.length);
-    for (const t of overlap.slice(0, 3)) evidence.push(`theme:${t}`);
+    // FDE-only: applied_ai overlap must not dominate actual FDE responsibilities.
+    const scoredOverlap = fdeOnly ? overlap.filter((t) => t !== "applied_ai" || have.has("forward_deployed")) : overlap;
+    if (scoredOverlap.length) {
+      score += Math.min(0.45, 0.22 * scoredOverlap.length);
+      for (const t of scoredOverlap.slice(0, 3)) evidence.push(`theme:${t}`);
+    }
   } else if (want.size && intel.theme_evidence.length === 0 && !intel.working_excerpt) {
     evidence.push("themes_unknown");
   }
 
   // Applied AI must be JD-evidenced — never inferred from generic "engineering".
   // Missing an *extra* preferred family is not a negative when the persona also wants DE.
-  if (want.has("applied_ai")) {
+  if (want.has("applied_ai") && !fdeOnly) {
     if (have.has("applied_ai")) {
       score = Math.min(1, score + 0.25);
       if (!evidence.includes("theme:applied_ai")) evidence.push("applied_ai_orientation");
@@ -156,12 +208,16 @@ function responsibilityAlignment(
   }
 
   if (want.has("forward_deployed")) {
-    if (have.has("forward_deployed")) {
-      score = Math.min(1, score + 0.18);
+    if (have.has("forward_deployed") || intel.role_family === "forward_deployed") {
+      score = Math.min(1, score + (fdeOnly ? 0.28 : 0.18));
       evidence.push("customer_facing_alignment");
     } else if (intel.customer_facing === true) {
       score = Math.min(1, score + 0.08);
       evidence.push("customer_facing_alignment");
+    } else if (fdeOnly && have.has("applied_ai") && !have.has("forward_deployed")) {
+      // Applied-AI title without FDE responsibilities: keep below real FDEs.
+      score = Math.min(score, 0.52);
+      evidence.push("applied_ai_without_fde");
     }
   }
 
@@ -177,27 +233,47 @@ function responsibilityAlignment(
     evidence.push("responsibility_snippet_overlap");
   }
 
-  // Cite a real responsibility sentence only — never title headers or culture copy.
-  const cite = intel.responsibilities.find((r) => r && r.length >= 28);
+  // Cite a real responsibility sentence only — never title headers, culture, or hiring pitch.
+  // Prefer concrete work sentences (already sorted by intelligence layer).
+  const cite =
+    intel.responsibilities.find((r) => {
+      if (!r || r.length < 28) return false;
+      const flat = r.replace(/[\u2018\u2019\u2032]/g, "'");
+      return !/\bis on the hunt for\b/i.test(flat) && !/\byou(?:'ll| will) join a team of\b/i.test(flat);
+    }) || intel.responsibilities.find((r) => r && r.length >= 28);
   if (cite && (have.has("applied_ai") || have.has("forward_deployed") || have.has("data_engineering"))) {
     evidence.push(`jd_resp:${cite.slice(0, 120)}`);
   } else if (!intel.responsibilities.length) {
     evidence.push("responsibilities_unverified");
   }
 
-  // Hard negative: generic platform vs data-platform intent
-  if (roles.some((r) => /data\s+platform|data\s+engineer/.test(r)) && have.has("platform") && !have.has("data_engineering")) {
-    score = Math.min(score, 0.25);
+  // Hard negative: generic platform vs data-platform intent (Slice 1 discriminator).
+  if (
+    roles.some((r) => /data\s+platform|data\s+engineer/.test(r)) &&
+    (have.has("platform") || intel.role_family === "platform_engineering") &&
+    !have.has("data_engineering")
+  ) {
+    score = Math.min(score, 0.22);
     evidence.push("generic_platform_vs_data");
   }
 
   // Small title affinity only (≤0.12). Never emit title_match as responsibility evidence.
-  const titleBoost = 0.12 * bestFamily;
+  // FDE-only gets a slightly stronger title pull toward actual FDE titles.
+  const titleBoost = (fdeOnly ? 0.18 : 0.12) * bestFamily;
   score = Math.min(1, score + titleBoost);
 
   // Cap when themes/responsibilities are thin.
   if (!intel.theme_evidence.length && !intel.responsibilities.length) {
     score = Math.min(score, 0.55);
+  }
+  // Unverified DE theme on non-DE titles should not beat actual DEs.
+  if (
+    evidence.includes("theme:data_engineering") &&
+    intel.theme_evidence.includes("jd_data_engineering_cues") === false &&
+    intel.role_family !== "data_engineering" &&
+    !intel.responsibilities.length
+  ) {
+    score = Math.min(score, 0.5);
   }
 
   return {
@@ -326,7 +402,6 @@ export function matchProfileContextual(
   const fx = Number(snapshot.usd_to_cad) || 1.35;
   const allowedArrangements = normalizeArrangements(input);
   const salaryMode: "strict" | "flexible" = input.salary_mode === "strict" ? "strict" : "flexible";
-  const wantThemes = profileThemes(input);
 
   type Scored = ContextualMatchResult & { _family?: string | null; _raw: number };
   const scored: Scored[] = [];
@@ -342,14 +417,26 @@ export function matchProfileContextual(
 
     let bestRole = 0;
     for (const r of roles) bestRole = Math.max(bestRole, roleFamilyScore(job.title, r));
+    const roleIntent = preferredRoleIntent(input);
+    // Domain rescue only for themes the persona actually intends (roles/domains),
+    // never from skill-tag leakage — and never to reopen Slice-1 platform false opens.
     const domainRescue =
-      [...wantThemes].some((t) => intel.responsibility_themes.includes(t)) ||
-      (wantThemes.has("applied_ai") && intel.role_subfamily === "applied_ai") ||
-      (wantThemes.has("forward_deployed") && intel.role_family === "forward_deployed");
+      [...roleIntent].some((t) => intel.responsibility_themes.includes(t)) ||
+      (roleIntent.has("applied_ai") && intel.role_subfamily === "applied_ai") ||
+      (roleIntent.has("forward_deployed") && intel.role_family === "forward_deployed");
     if (roles.length && bestRole < 0.55 && !domainRescue) continue;
+
+    // Slice 1 discriminator: Data Platform / DE preferred roles must not open
+    // generic Platform Engineer (even if ABOUT copy mentions AI agents).
+    const wantsDataPlatform = roles.some((r) => /data\s+platform|data\s+engineer/.test(r));
+    const genericPlatformTitle =
+      /(?<!\bdata\s)\bplatform\s+engineer\b/i.test(job.title || "") &&
+      !/\bdata\s+(?:platform|engineer)\b/i.test(job.title || "");
     if (
-      roles.some((r) => /data\s+platform|data\s+engineer/.test(r)) &&
-      intel.responsibility_themes.includes("platform") &&
+      wantsDataPlatform &&
+      (genericPlatformTitle ||
+        intel.role_family === "platform_engineering" ||
+        intel.responsibility_themes.includes("platform")) &&
       !intel.responsibility_themes.includes("data_engineering") &&
       bestRole < 0.75
     ) {
@@ -359,8 +446,15 @@ export function matchProfileContextual(
     const resp = responsibilityAlignment(input, job, intel);
     const demo = demonstratedExperience(input, intel);
     const tech = transferSupport(skills, intel.scored_technologies, intel.mentioned_technologies);
-    const sen = seniorityScore(input, job);
+    let sen = seniorityScore(input, job);
     const career = careerDirectionScore(input, intel);
+    const peopleMgrVsIc =
+      isPeopleManagerTitle(job.title || "") &&
+      !profileWantsPeopleManager(input) &&
+      ["senior", "staff", "principal", "mid"].includes(norm(input.seniority || ""));
+    if (peopleMgrVsIc) {
+      sen = Math.min(sen, 0.12);
+    }
     const comp =
       input.minimum_salary && job.salary_available
         ? sal.meets_with_max_only
@@ -396,16 +490,22 @@ export function matchProfileContextual(
     if (mode === "deep") {
       raw = raw * 0.85 + 0.15 * resp.score;
     }
+    // People-manager titles must not outrank senior IC DEs/FDEs for an IC profile.
+    if (peopleMgrVsIc) {
+      raw = Math.min(raw * 0.55, 0.58);
+    }
 
     const positive = [
       ...resp.evidence.filter(
-        (e) => !/mismatch|gap|generic|without_applied|unverified|unknown|themes_unknown/.test(e),
+        (e) =>
+          !/mismatch|gap|generic|without_applied|without_fde|unverified|unknown|themes_unknown/.test(e),
       ),
       ...tech.direct_hits.map((s) => `direct_skill:${s}`),
     ];
     const negative = [
-      ...resp.evidence.filter((e) => /mismatch|gap|generic|without_applied/.test(e)),
+      ...resp.evidence.filter((e) => /mismatch|gap|generic|without_applied|without_fde/.test(e)),
       ...demo.evidence.filter((e) => /gap/.test(e)),
+      ...(peopleMgrVsIc ? ["people_manager_vs_ic"] : []),
     ];
     const unknown: string[] = [];
     if (

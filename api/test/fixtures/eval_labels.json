@@ -629,6 +629,20 @@
         "The Opportunity:"
       ],
       "notes": "Regression: Opportunity title line must never be jd_resp"
+    },
+    {
+      "id": "questrade_no_hiring_pitch_jd_resp",
+      "persona_id": "audit_ontario_de_ai",
+      "job_id": "0f8552aec3dbfa77",
+      "forbidden_jd_resp_prefixes": [
+        "We're looking for people who",
+        "We are looking for people who"
+      ],
+      "forbidden_positive_substrings": [
+        "jd_resp:We're looking for people who",
+        "jd_resp:We are looking for people who"
+      ],
+      "notes": "Questrade hiring-pitch inflection sentence must not be jd_resp"
     }
   ]
 }

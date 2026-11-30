@@ -119,6 +119,83 @@ test("culture boilerplate does not create applied_ai or forward_deployed themes"
   assert.ok(isCultureOrBoilerplate("We attract and retain people who are naturally curious, have grit"));
 });
 
+test("Opslevel ABOUT product marketing must not theme applied_ai or clear Data Platform gate", () => {
+  const ops = liveJob("e37e4855134c95e8");
+  assert.ok(ops);
+  assert.ok(/ABOUT OPSLEVEL/i.test(ops.description_excerpt || ""));
+  const intel = deriveJobIntelligence(ops);
+  assert.ok(!intel.responsibility_themes.includes("applied_ai"), `themes=${intel.responsibility_themes}`);
+  assert.ok(intel.responsibility_themes.includes("platform") || intel.role_family === "platform_engineering");
+  assert.equal(intel.responsibilities.length, 0);
+  const r = matchProfileWithMode(snap(liveSnap.jobs), {
+    ...auditProfile,
+    ranking_mode: "contextual",
+    limit: 25,
+  });
+  assert.ok(!r.matches.some((m) => m.id === "e37e4855134c95e8"), "Opslevel must not rank for audit persona");
+});
+
+test("jd_resp rejects hiring pitch and team-composition lines", () => {
+  const q = liveJob("0f8552aec3dbfa77");
+  const intelQ = deriveJobIntelligence(q);
+  assert.ok(!intelQ.responsibilities.some((s) => /career inflection/i.test(s)));
+  assert.equal(intelQ.responsibilities.length, 0);
+
+  const loop = liveJob("f70ef06da8f32f53");
+  const snippets = responsibilitySnippets(loop.description_excerpt, loop.title);
+  assert.ok(!snippets.some((s) => /you.?ll join a team of/i.test(s)));
+  const intelL = deriveJobIntelligence(loop);
+  // Role text has AI engineering / LLM-based systems — theme OK; citation must not be team-join.
+  assert.ok(intelL.responsibility_themes.includes("applied_ai"));
+  assert.ok(
+    intelL.responsibilities.some((s) => /LLM-based systems|AI engineering|AI-powered features/i.test(s)),
+  );
+  assert.ok(!intelL.responsibilities.some((s) => /join a team of Engineers, ML practitioners/i.test(s)));
+});
+
+test("Affirm Online Storage does not get data_engineering from storage/backend org blurb", () => {
+  const j = liveJob("478401575815834d");
+  assert.ok(j);
+  const intel = deriveJobIntelligence(j);
+  assert.ok(!intel.responsibility_themes.includes("data_engineering"), `themes=${intel.responsibility_themes}`);
+});
+
+test("Engineering Manager does not outrank IC DEs for senior IC profile", () => {
+  const r = matchProfileWithMode(snap(liveSnap.jobs), {
+    ...auditProfile,
+    ranking_mode: "contextual",
+    limit: 20,
+  });
+  const em = r.matches.find((m) => /engineering manager/i.test(m.title));
+  const de = r.matches.find((m) => /data engineer/i.test(m.title) && !/manager/i.test(m.title));
+  assert.ok(de, "expected an IC DE in results");
+  if (em) {
+    assert.ok(em.match_score < de.match_score, `EM ${em.match_score} vs DE ${de.match_score}`);
+    assert.ok((em.evidence?.negative || []).includes("people_manager_vs_ic"));
+  }
+});
+
+test("FDE-only persona ranks actual FDE titles above Wrapbook/RAVL", () => {
+  const r = matchProfileWithMode(snap(liveSnap.jobs), {
+    skills: ["Python", "AWS", "RAG", "customer facing", "stakeholder management"],
+    years_experience: 5,
+    preferred_roles: ["Forward Deployed Engineer"],
+    preferred_locations: ["ON", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 15,
+    ranking_mode: "contextual",
+  });
+  const top = r.matches.slice(0, 5);
+  assert.ok(top.some((m) => /forward deployed/i.test(m.title)), top.map((m) => m.title).join("; "));
+  const wrapIdx = r.matches.findIndex((m) => m.id === "99a4e275af239ea4");
+  const trexoIdx = r.matches.findIndex((m) => /trexo/i.test(m.company) && /forward deployed/i.test(m.title));
+  const spellIdx = r.matches.findIndex((m) => /spellbook/i.test(m.company));
+  const firstFde = [trexoIdx, spellIdx].filter((i) => i >= 0).sort((a, b) => a - b)[0];
+  assert.ok(firstFde != null && firstFde < 5, `FDE idx=${firstFde}`);
+  if (wrapIdx >= 0) assert.ok(firstFde < wrapIdx, `Wrapbook@${wrapIdx} vs FDE@${firstFde}`);
+});
+
 test("Wrapbook Applied AI keeps role cues after Opportunity header strip", () => {
   const wrap = liveJob("99a4e275af239ea4");
   const focused = roleFocusedText(wrap.description_excerpt, wrap.title);

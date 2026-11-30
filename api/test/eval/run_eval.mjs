@@ -189,6 +189,26 @@ for (const m of modes) {
   report.modes[m] = runMode(m === "fast" ? "contextual" : m);
 }
 
+const legacyMacro = report.modes.legacy?.macro;
+const contextualMacro = report.modes.contextual?.macro;
+if (legacyMacro && contextualMacro) {
+  const ndcgWin = contextualMacro.ndcg10 > legacyMacro.ndcg10;
+  const p5Ok = contextualMacro.p5 >= legacyMacro.p5;
+  report.ship_gate = {
+    contextual_default_allowed: false,
+    rule: "Enable contextual default only if NDCG@10 wins AND P@5 does not lose vs legacy on this labeled set.",
+    legacy_ndcg10: legacyMacro.ndcg10,
+    contextual_ndcg10: contextualMacro.ndcg10,
+    legacy_p5: legacyMacro.p5,
+    contextual_p5: contextualMacro.p5,
+    passes: Boolean(ndcgWin && p5Ok),
+  };
+  report.dataset_id = snapDoc.dataset_id;
+  report.n_personas = personasDoc.personas.length;
+  report.n_jobs = snapDoc.jobs.length;
+  report.note = "Computed via node test/eval/run_eval.mjs --mode=both.";
+}
+
 const outPath = join(outDir, "eval_report.json");
 writeFileSync(outPath, JSON.stringify(report, null, 2));
 

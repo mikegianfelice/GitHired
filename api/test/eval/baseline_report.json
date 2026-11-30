@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-11-30T01:47:18.849Z",
+  "generated_at": "2026-11-30T01:58:17.060Z",
   "labeling_method": "Human-reviewed labels on frozen dataset 16d8cffe62f809d4. Each representative pair/hard-negative was checked against the job's description_excerpt (role section when present), title, technologies, and remote_scope/province \u2014 not title/track alone. Labels are not produced by asking an LLM to judge the same LLM ranker. Criteria: responsibility orientation (applied AI / FDE / DE vs traditional ML training vs generic platform), required-vs-mentioned tech, and geo eligibility.",
-  "dataset_id": "16d8cffe62f809d4",
-  "n_personas": 22,
-  "n_jobs": 84,
   "modes": {
     "legacy": {
+      "ranking_mode": "legacy",
+      "dataset_id": "16d8cffe62f809d4",
+      "n_personas": 22,
+      "n_jobs": 84,
       "macro": {
         "ndcg10": 0.7339111696296984,
         "p5": 0.47916666666666674,
@@ -20,17 +21,27 @@
       },
       "latency_ms": {
         "n": 22,
-        "p50": 1.0410810000000197,
-        "p95": 2.9046629999999993,
-        "mean": 1.9407948181818155
+        "p50": 1.228354999999965,
+        "p95": 3.4452929999999924,
+        "mean": 2.1116078636363564
       },
       "key_personas": {
         "audit_ontario_de_ai": {
+          "persona_id": "audit_ontario_de_ai",
+          "category": "audit",
+          "n_returned": 25,
+          "n_labels": 21,
           "ndcg10": 0.6583007824064093,
           "p5": 1,
           "p10": 0.9,
+          "recall50": 1,
           "pairwise": 0.75,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "4898e8f424cbbd74",
@@ -70,11 +81,21 @@
           ]
         },
         "applied_ai": {
+          "persona_id": "applied_ai",
+          "category": "applied_ai",
+          "n_returned": 20,
+          "n_labels": 8,
           "ndcg10": 0.43887937087108275,
           "p5": 0.4,
           "p10": 0.2,
+          "recall50": 1,
           "pairwise": 1,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "bf16c03fb8d3a661",
@@ -114,11 +135,21 @@
           ]
         },
         "research_ml": {
+          "persona_id": "research_ml",
+          "category": "research_ml",
+          "n_returned": 4,
+          "n_labels": 7,
           "ndcg10": 0.8799470306375728,
           "p5": 0.75,
           "p10": 0.75,
+          "recall50": 0.75,
           "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "b3a34fec8abe45a1",
@@ -151,11 +182,21 @@
           ]
         },
         "forward_deployed": {
+          "persona_id": "forward_deployed",
+          "category": "fde",
+          "n_returned": 9,
+          "n_labels": 6,
           "ndcg10": 0.8117854639642849,
           "p5": 0.4,
           "p10": 0.4444444444444444,
+          "recall50": 1,
           "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "17c9fd3c7ceb9813",
@@ -195,11 +236,21 @@
           ]
         },
         "senior_data_engineer": {
+          "persona_id": "senior_data_engineer",
+          "category": "data_engineer",
+          "n_returned": 11,
+          "n_labels": 7,
           "ndcg10": 0.7140585111441682,
           "p5": 0.6,
           "p10": 0.5,
+          "recall50": 1,
           "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "0f8552aec3dbfa77",
@@ -238,13 +289,1137 @@
             }
           ]
         }
-      }
+      },
+      "per_persona": [
+        {
+          "persona_id": "junior_fullstack",
+          "category": "junior",
+          "n_returned": 11,
+          "n_labels": 3,
+          "ndcg10": 1,
+          "p5": 0.2,
+          "p10": 0.1,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1fc7ec2af1a763ed",
+              "score": 90,
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "company": "PointClickCare",
+              "responsibility": null
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 79,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 75,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": null
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 20,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 20,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "senior_backend",
+          "category": "senior_backend",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "9f3605bf2a18a502",
+              "score": 90,
+              "title": "Senior Software Engineer, Data Solutions",
+              "company": "StackAdapt",
+              "responsibility": null
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 89,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 88,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": null
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 88,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": null
+            },
+            {
+              "id": "2ea162981e37f7e8",
+              "score": 88,
+              "title": "Senior/Staff Software Engineer (Back-End), Inference",
+              "company": "Cohere",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "senior_data_engineer",
+          "category": "data_engineer",
+          "n_returned": 11,
+          "n_labels": 7,
+          "ndcg10": 0.7140585111441682,
+          "p5": 0.6,
+          "p10": 0.5,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 99,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": null
+            },
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 97,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 97,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": null
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": null
+            },
+            {
+              "id": "5ff01f1b3f436b18",
+              "score": 90,
+              "title": "Senior Data Engineer - Data Performance and Tooling",
+              "company": "Jane App",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "applied_ai",
+          "category": "applied_ai",
+          "n_returned": 20,
+          "n_labels": 8,
+          "ndcg10": 0.43887937087108275,
+          "p5": 0.4,
+          "p10": 0.2,
+          "recall50": 1,
+          "pairwise": 1,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "bf16c03fb8d3a661",
+              "score": 99,
+              "title": "Senior AI/ML Engineer",
+              "company": "Tempo",
+              "responsibility": null
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 97,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 91,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 90,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": null
+            },
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 90,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "research_ml",
+          "category": "research_ml",
+          "n_returned": 4,
+          "n_labels": 7,
+          "ndcg10": 0.8799470306375728,
+          "p5": 0.75,
+          "p10": 0.75,
+          "recall50": 0.75,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "b3a34fec8abe45a1",
+              "score": 90,
+              "title": "Senior Machine Learning Engineer (Fraud)",
+              "company": "Affirm",
+              "responsibility": null
+            },
+            {
+              "id": "bab13bf9886ee9d5",
+              "score": 85,
+              "title": "Machine Learning Engineer II (ROA + LTV ML)",
+              "company": "Affirm",
+              "responsibility": null
+            },
+            {
+              "id": "4282e87782a0aa2a",
+              "score": 45,
+              "title": "Staff Machine Learning Engineer",
+              "company": "Twilio",
+              "responsibility": null
+            },
+            {
+              "id": "848e58a90fc38620",
+              "score": 37,
+              "title": "Manager, Machine Learning Engineering",
+              "company": "Affirm",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "forward_deployed",
+          "category": "fde",
+          "n_returned": 9,
+          "n_labels": 6,
+          "ndcg10": 0.8117854639642849,
+          "p5": 0.4,
+          "p10": 0.4444444444444444,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 89,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": null
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 89,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": null
+            },
+            {
+              "id": "466c1da93282a568",
+              "score": 89,
+              "title": "Forward Deployed Engineer, Sovereign AI",
+              "company": "Cohere",
+              "responsibility": null
+            },
+            {
+              "id": "20d15a726c08f9e8",
+              "score": 85,
+              "title": "Forward Deployed AI Engineer, Travel Intelligence",
+              "company": "Hopper",
+              "responsibility": null
+            },
+            {
+              "id": "a3331ad717c37ac7",
+              "score": 85,
+              "title": "Forward Deployed Engineer",
+              "company": "Cruxocm",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "solutions_architect",
+          "category": "solutions_architect",
+          "n_returned": 11,
+          "n_labels": 4,
+          "ndcg10": 0.8590229523269858,
+          "p5": 0.2,
+          "p10": 0.2,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 90,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": null
+            },
+            {
+              "id": "bf16c03fb8d3a661",
+              "score": 64,
+              "title": "Senior AI/ML Engineer",
+              "company": "Tempo",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 64,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "20d15a726c08f9e8",
+              "score": 61,
+              "title": "Forward Deployed AI Engineer, Travel Intelligence",
+              "company": "Hopper",
+              "responsibility": null
+            },
+            {
+              "id": "df81a3d961e26fd9",
+              "score": 61,
+              "title": "Forward Deployed Engineer, AI Trust and Reliability",
+              "company": "Hopper",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "platform_engineer",
+          "category": "platform",
+          "n_returned": 11,
+          "n_labels": 5,
+          "ndcg10": 0.8486140606657697,
+          "p5": 0.4,
+          "p10": 0.3,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "e37e4855134c95e8",
+              "score": 90,
+              "title": "Platform Engineer",
+              "company": "Opslevel",
+              "responsibility": null
+            },
+            {
+              "id": "ab0278ceab053dd2",
+              "score": 90,
+              "title": "Senior Cloud Engineer - Product Metrics",
+              "company": "ClickHouse",
+              "responsibility": null
+            },
+            {
+              "id": "a597096215947988",
+              "score": 90,
+              "title": "Senior Data Platform Engineer",
+              "company": "Later",
+              "responsibility": null
+            },
+            {
+              "id": "b566685ec05fa69e",
+              "score": 90,
+              "title": "Senior Staff Cloud Platform Engineer",
+              "company": "1Password",
+              "responsibility": null
+            },
+            {
+              "id": "a1656b7722dabfe8",
+              "score": 90,
+              "title": "Senior Staff SRE, Architecture Engineering: Hosted Runners",
+              "company": "GitLab",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "career_changer",
+          "category": "career_changer",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 83,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 83,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": null
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 75,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "e47f4330f80f3731",
+              "score": 67,
+              "title": "Forward Deployed Engineer, Applied ML and Data",
+              "company": "Hopper",
+              "responsibility": null
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 27,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "specialized_databricks",
+          "category": "specialized",
+          "n_returned": 12,
+          "n_labels": 4,
+          "ndcg10": 0.5126730642040731,
+          "p5": 0.4,
+          "p10": 0.3,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": null
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": null
+            },
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": null
+            },
+            {
+              "id": "5ff01f1b3f436b18",
+              "score": 90,
+              "title": "Senior Data Engineer - Data Performance and Tooling",
+              "company": "Jane App",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "sparse_profile",
+          "category": "sparse",
+          "n_returned": 11,
+          "n_labels": 1,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 71,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 71,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": null
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 67,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 67,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 67,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "geo_ontario_only",
+          "category": "geo_restricted",
+          "n_returned": 19,
+          "n_labels": 5,
+          "ndcg10": 0.8451593915771352,
+          "p5": 0.6,
+          "p10": 0.3,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": null
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": null
+            },
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": null
+            },
+            {
+              "id": "5ff01f1b3f436b18",
+              "score": 90,
+              "title": "Senior Data Engineer - Data Performance and Tooling",
+              "company": "Jane App",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "audit_ontario_de_ai",
+          "category": "audit",
+          "n_returned": 25,
+          "n_labels": 21,
+          "ndcg10": 0.6583007824064093,
+          "p5": 1,
+          "p10": 0.9,
+          "recall50": 1,
+          "pairwise": 0.75,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 90,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 85,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": null
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "junior_sre",
+          "category": "junior",
+          "n_returned": 2,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1fc7ec2af1a763ed",
+              "score": 84,
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "company": "PointClickCare",
+              "responsibility": null
+            },
+            {
+              "id": "a1656b7722dabfe8",
+              "score": 20,
+              "title": "Senior Staff SRE, Architecture Engineering: Hosted Runners",
+              "company": "GitLab",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "senior_frontend",
+          "category": "senior_backend",
+          "n_returned": 0,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": []
+        },
+        {
+          "persona_id": "analytics_engineer",
+          "category": "data_engineer",
+          "n_returned": 4,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1ae86c16771d95d7",
+              "score": 83,
+              "title": "Senior Manager, Analytics Engineering",
+              "company": "Questrade",
+              "responsibility": null
+            },
+            {
+              "id": "1c5d2c8f0baa2f67",
+              "score": 83,
+              "title": "Senior/Staff Analytics Engineer",
+              "company": "Render",
+              "responsibility": null
+            },
+            {
+              "id": "05471a3c30073514",
+              "score": 79,
+              "title": "Senior Analytics Engineer - Temporary",
+              "company": "Arc'teryx",
+              "responsibility": null
+            },
+            {
+              "id": "20ccd3983851ad05",
+              "score": 37,
+              "title": "Director, Analytics Engineering",
+              "company": "GitLab",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "ml_platform",
+          "category": "research_ml",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4e067291d6083e4c",
+              "score": 81,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": null
+            },
+            {
+              "id": "bf16c03fb8d3a661",
+              "score": 64,
+              "title": "Senior AI/ML Engineer",
+              "company": "Tempo",
+              "responsibility": null
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 64,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 64,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "bab13bf9886ee9d5",
+              "score": 57,
+              "title": "Machine Learning Engineer II (ROA + LTV ML)",
+              "company": "Affirm",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "fde_public_sector",
+          "category": "fde",
+          "n_returned": 10,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 90,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": null
+            },
+            {
+              "id": "df81a3d961e26fd9",
+              "score": 89,
+              "title": "Forward Deployed Engineer, AI Trust and Reliability",
+              "company": "Hopper",
+              "responsibility": null
+            },
+            {
+              "id": "466c1da93282a568",
+              "score": 89,
+              "title": "Forward Deployed Engineer, Sovereign AI",
+              "company": "Cohere",
+              "responsibility": null
+            },
+            {
+              "id": "20d15a726c08f9e8",
+              "score": 85,
+              "title": "Forward Deployed AI Engineer, Travel Intelligence",
+              "company": "Hopper",
+              "responsibility": null
+            },
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 85,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "staff_platform",
+          "category": "platform",
+          "n_returned": 7,
+          "n_labels": 3,
+          "ndcg10": 0.8339912323981488,
+          "p5": 0.4,
+          "p10": 0.2857142857142857,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "e37e4855134c95e8",
+              "score": 90,
+              "title": "Platform Engineer",
+              "company": "Opslevel",
+              "responsibility": null
+            },
+            {
+              "id": "b566685ec05fa69e",
+              "score": 90,
+              "title": "Senior Staff Cloud Platform Engineer",
+              "company": "1Password",
+              "responsibility": null
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 89,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "b9b31d70c9f75bc7",
+              "score": 81,
+              "title": "Documentation Platform Engineer",
+              "company": "Tailscale",
+              "responsibility": null
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 81,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "bc_only_remote",
+          "category": "geo_restricted",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "99a4e275af239ea4",
+              "score": 87,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 83,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": null
+            },
+            {
+              "id": "17d4f3d7ac602ddf",
+              "score": 83,
+              "title": "Software Engineer / Senior Software Engineer",
+              "company": "Leadership Connect",
+              "responsibility": null
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 81,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 79,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "enterprise_data_consulting",
+          "category": "specialized",
+          "n_returned": 25,
+          "n_labels": 5,
+          "ndcg10": 0.40450217536075084,
+          "p5": 0.4,
+          "p10": 0.2,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 90,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 83,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 90,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": null
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 90,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": null
+            }
+          ]
+        },
+        {
+          "persona_id": "emptyish_explorer",
+          "category": "sparse",
+          "n_returned": 11,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 72,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": null
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 72,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": null
+            },
+            {
+              "id": "1fc7ec2af1a763ed",
+              "score": 66,
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "company": "PointClickCare",
+              "responsibility": null
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 66,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": null
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 66,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": null
+            }
+          ]
+        }
+      ],
+      "explanation_checks_n": 5
     },
     "contextual": {
+      "ranking_mode": "contextual",
+      "dataset_id": "16d8cffe62f809d4",
+      "n_personas": 22,
+      "n_jobs": 84,
       "macro": {
-        "ndcg10": 0.6485768044733619,
-        "p5": 0.41666666666666674,
-        "p10": 0.33214285714285713,
+        "ndcg10": 0.7867423888215108,
+        "p5": 0.4333333333333334,
+        "p10": 0.36640211640211645,
         "recall50": 1,
         "pairwise": 0.8333333333333333,
         "eligibility_violation_rate": 0,
@@ -255,17 +1430,27 @@
       },
       "latency_ms": {
         "n": 22,
-        "p50": 7.815582000000006,
-        "p95": 12.222347000000013,
-        "mean": 9.254916727272729
+        "p50": 9.705229999999972,
+        "p95": 16.425546000000054,
+        "mean": 11.43058686363638
       },
       "key_personas": {
         "audit_ontario_de_ai": {
+          "persona_id": "audit_ontario_de_ai",
+          "category": "audit",
+          "n_returned": 25,
+          "n_labels": 21,
           "ndcg10": 0.6842810102027018,
           "p5": 0.8,
           "p10": 0.9,
+          "recall50": 1,
           "pairwise": 0.6666666666666666,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": 1,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "99a4e275af239ea4",
@@ -305,11 +1490,21 @@
           ]
         },
         "applied_ai": {
-          "ndcg10": 0.5910995494174801,
+          "persona_id": "applied_ai",
+          "category": "applied_ai",
+          "n_returned": 20,
+          "n_labels": 8,
+          "ndcg10": 0.7380819062396348,
           "p5": 0.4,
-          "p10": 0.2,
+          "p10": 0.3,
+          "recall50": 1,
           "pairwise": 1,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "99a4e275af239ea4",
@@ -326,13 +1521,6 @@
               "responsibility": 0.92
             },
             {
-              "id": "686d455bef30e4a8",
-              "score": 79,
-              "title": "Staff AI Engineer",
-              "company": "Safe Software",
-              "responsibility": 0.94
-            },
-            {
               "id": "17d5b7f1abd87524",
               "score": 79,
               "title": "Forward Deployed Engineer (Internal tools)",
@@ -345,15 +1533,32 @@
               "title": "Forward Deployed Engineer",
               "company": "Spellbook",
               "responsibility": 0.87
+            },
+            {
+              "id": "df81a3d961e26fd9",
+              "score": 72,
+              "title": "Forward Deployed Engineer, AI Trust and Reliability",
+              "company": "Hopper",
+              "responsibility": 0.87
             }
           ]
         },
         "research_ml": {
+          "persona_id": "research_ml",
+          "category": "research_ml",
+          "n_returned": 6,
+          "n_labels": 7,
           "ndcg10": 0.9484100997575153,
           "p5": 0.8,
-          "p10": 0.5,
+          "p10": 0.6666666666666666,
+          "recall50": 1,
           "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "b3a34fec8abe45a1",
@@ -393,55 +1598,75 @@
           ]
         },
         "forward_deployed": {
-          "ndcg10": 0.43585732412284295,
-          "p5": 0.2,
-          "p10": 0.3,
+          "persona_id": "forward_deployed",
+          "category": "fde",
+          "n_returned": 9,
+          "n_labels": 6,
+          "ndcg10": 0.8117854639642849,
+          "p5": 0.4,
+          "p10": 0.4444444444444444,
+          "recall50": 1,
           "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
-              "id": "99a4e275af239ea4",
-              "score": 79,
-              "title": "Senior Software Engineer II, Applied AI",
-              "company": "Wrapbook",
-              "responsibility": 0.86
-            },
-            {
-              "id": "fb8dfbd8848f9a02",
-              "score": 77,
-              "title": "AI Solutions Architect (Senior and Principal)",
-              "company": "RAVL",
-              "responsibility": 0.82
-            },
-            {
               "id": "17c9fd3c7ceb9813",
-              "score": 72,
+              "score": 75,
               "title": "Forward Deployed Engineer",
               "company": "Spellbook",
-              "responsibility": 0.87
+              "responsibility": 1
             },
             {
               "id": "17d5b7f1abd87524",
-              "score": 72,
+              "score": 75,
               "title": "Forward Deployed Engineer (Internal tools)",
               "company": "Trexorobotics",
-              "responsibility": 0.87
+              "responsibility": 1
             },
             {
               "id": "466c1da93282a568",
-              "score": 72,
+              "score": 75,
               "title": "Forward Deployed Engineer, Sovereign AI",
               "company": "Cohere",
-              "responsibility": 0.87
+              "responsibility": 1
+            },
+            {
+              "id": "20d15a726c08f9e8",
+              "score": 71,
+              "title": "Forward Deployed AI Engineer, Travel Intelligence",
+              "company": "Hopper",
+              "responsibility": 1
+            },
+            {
+              "id": "a3331ad717c37ac7",
+              "score": 71,
+              "title": "Forward Deployed Engineer",
+              "company": "Cruxocm",
+              "responsibility": 1
             }
           ]
         },
         "senior_data_engineer": {
+          "persona_id": "senior_data_engineer",
+          "category": "data_engineer",
+          "n_returned": 12,
+          "n_labels": 7,
           "ndcg10": 0.813094189187435,
           "p5": 0.6,
           "p10": 0.5,
+          "recall50": 1,
           "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
           "explanation_accuracy": null,
+          "explanation_failed": [],
           "top5": [
             {
               "id": "934daed08a238442",
@@ -480,21 +1705,1156 @@
             }
           ]
         }
-      }
+      },
+      "per_persona": [
+        {
+          "persona_id": "junior_fullstack",
+          "category": "junior",
+          "n_returned": 11,
+          "n_labels": 3,
+          "ndcg10": 1,
+          "p5": 0.2,
+          "p10": 0.1,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1fc7ec2af1a763ed",
+              "score": 53,
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "company": "PointClickCare",
+              "responsibility": 0.47
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 52,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.47
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 50,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.47
+            },
+            {
+              "id": "17d4f3d7ac602ddf",
+              "score": 50,
+              "title": "Software Engineer / Senior Software Engineer",
+              "company": "Leadership Connect",
+              "responsibility": 0.47
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 49,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": 0.47
+            }
+          ]
+        },
+        {
+          "persona_id": "senior_backend",
+          "category": "senior_backend",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "9f3605bf2a18a502",
+              "score": 67,
+              "title": "Senior Software Engineer, Data Solutions",
+              "company": "StackAdapt",
+              "responsibility": 0.47
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 63,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.47
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 63,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": 0.47
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 63,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": 0.47
+            },
+            {
+              "id": "2ea162981e37f7e8",
+              "score": 63,
+              "title": "Senior/Staff Software Engineer (Back-End), Inference",
+              "company": "Cohere",
+              "responsibility": 0.47
+            }
+          ]
+        },
+        {
+          "persona_id": "senior_data_engineer",
+          "category": "data_engineer",
+          "n_returned": 12,
+          "n_labels": 7,
+          "ndcg10": 0.813094189187435,
+          "p5": 0.6,
+          "p10": 0.5,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "934daed08a238442",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": 0.77
+            },
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 80,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": 0.77
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 77,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.69
+            },
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 76,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": 0.77
+            }
+          ]
+        },
+        {
+          "persona_id": "applied_ai",
+          "category": "applied_ai",
+          "n_returned": 20,
+          "n_labels": 8,
+          "ndcg10": 0.7380819062396348,
+          "p5": 0.4,
+          "p10": 0.3,
+          "recall50": 1,
+          "pairwise": 1,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "99a4e275af239ea4",
+              "score": 85,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.94
+            },
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 84,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": 0.92
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 79,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": 0.87
+            },
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 76,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": 0.87
+            },
+            {
+              "id": "df81a3d961e26fd9",
+              "score": 72,
+              "title": "Forward Deployed Engineer, AI Trust and Reliability",
+              "company": "Hopper",
+              "responsibility": 0.87
+            }
+          ]
+        },
+        {
+          "persona_id": "research_ml",
+          "category": "research_ml",
+          "n_returned": 6,
+          "n_labels": 7,
+          "ndcg10": 0.9484100997575153,
+          "p5": 0.8,
+          "p10": 0.6666666666666666,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "b3a34fec8abe45a1",
+              "score": 77,
+              "title": "Senior Machine Learning Engineer (Fraud)",
+              "company": "Affirm",
+              "responsibility": 0.69
+            },
+            {
+              "id": "bab13bf9886ee9d5",
+              "score": 69,
+              "title": "Machine Learning Engineer II (ROA + LTV ML)",
+              "company": "Affirm",
+              "responsibility": 0.69
+            },
+            {
+              "id": "4282e87782a0aa2a",
+              "score": 67,
+              "title": "Staff Machine Learning Engineer",
+              "company": "Twilio",
+              "responsibility": 0.69
+            },
+            {
+              "id": "4e956cb1b098c9a3",
+              "score": 64,
+              "title": "Senior AI Engineer",
+              "company": "Novisto",
+              "responsibility": 0.61
+            },
+            {
+              "id": "bf16c03fb8d3a661",
+              "score": 64,
+              "title": "Senior AI/ML Engineer",
+              "company": "Tempo",
+              "responsibility": 0.61
+            }
+          ]
+        },
+        {
+          "persona_id": "forward_deployed",
+          "category": "fde",
+          "n_returned": 9,
+          "n_labels": 6,
+          "ndcg10": 0.8117854639642849,
+          "p5": 0.4,
+          "p10": 0.4444444444444444,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 75,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": 1
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 75,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": 1
+            },
+            {
+              "id": "466c1da93282a568",
+              "score": 75,
+              "title": "Forward Deployed Engineer, Sovereign AI",
+              "company": "Cohere",
+              "responsibility": 1
+            },
+            {
+              "id": "20d15a726c08f9e8",
+              "score": 71,
+              "title": "Forward Deployed AI Engineer, Travel Intelligence",
+              "company": "Hopper",
+              "responsibility": 1
+            },
+            {
+              "id": "a3331ad717c37ac7",
+              "score": 71,
+              "title": "Forward Deployed Engineer",
+              "company": "Cruxocm",
+              "responsibility": 1
+            }
+          ]
+        },
+        {
+          "persona_id": "solutions_architect",
+          "category": "solutions_architect",
+          "n_returned": 11,
+          "n_labels": 4,
+          "ndcg10": 0.8460101051764489,
+          "p5": 0.2,
+          "p10": 0.2,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 63,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": 0.47
+            },
+            {
+              "id": "bf16c03fb8d3a661",
+              "score": 62,
+              "title": "Senior AI/ML Engineer",
+              "company": "Tempo",
+              "responsibility": 0.42
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 62,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.42
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 58,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.42
+            },
+            {
+              "id": "5d8c68c3494c2e82",
+              "score": 55,
+              "title": "(Canada) Principal ML System Engineer",
+              "company": "PointClickCare",
+              "responsibility": 0.42
+            }
+          ]
+        },
+        {
+          "persona_id": "platform_engineer",
+          "category": "platform",
+          "n_returned": 11,
+          "n_labels": 5,
+          "ndcg10": 0.9571397038691709,
+          "p5": 0.4,
+          "p10": 0.3,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "e37e4855134c95e8",
+              "score": 73,
+              "title": "Platform Engineer",
+              "company": "Opslevel",
+              "responsibility": 0.69
+            },
+            {
+              "id": "b566685ec05fa69e",
+              "score": 73,
+              "title": "Senior Staff Cloud Platform Engineer",
+              "company": "1Password",
+              "responsibility": 0.69
+            },
+            {
+              "id": "a1656b7722dabfe8",
+              "score": 73,
+              "title": "Senior Staff SRE, Architecture Engineering: Hosted Runners",
+              "company": "GitLab",
+              "responsibility": 0.69
+            },
+            {
+              "id": "ab0278ceab053dd2",
+              "score": 71,
+              "title": "Senior Cloud Engineer - Product Metrics",
+              "company": "ClickHouse",
+              "responsibility": 0.47
+            },
+            {
+              "id": "8c21cdc81910fa01",
+              "score": 69,
+              "title": "Cloud Engineer",
+              "company": "Lwolf",
+              "responsibility": 0.69
+            }
+          ]
+        },
+        {
+          "persona_id": "career_changer",
+          "category": "career_changer",
+          "n_returned": 12,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 68,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": 0.77
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 68,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": 0.77
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 68,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.77
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 65,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": 0.77
+            },
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 65,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            }
+          ]
+        },
+        {
+          "persona_id": "specialized_databricks",
+          "category": "specialized",
+          "n_returned": 13,
+          "n_labels": 4,
+          "ndcg10": 0.31082207521085553,
+          "p5": 0.2,
+          "p10": 0.2,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 76,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": 0.77
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 76,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": 0.77
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 76,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.77
+            },
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 76,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            },
+            {
+              "id": "64a9ae9a1afc8e2f",
+              "score": 76,
+              "title": "Senior Data Engineer / Ing\u00e9nieur(e) de donn\u00e9es senior",
+              "company": "Aduna Global",
+              "responsibility": 0.77
+            }
+          ]
+        },
+        {
+          "persona_id": "sparse_profile",
+          "category": "sparse",
+          "n_returned": 11,
+          "n_labels": 1,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 63,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.47
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 63,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.47
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 63,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": 0.47
+            },
+            {
+              "id": "9f3605bf2a18a502",
+              "score": 63,
+              "title": "Senior Software Engineer, Data Solutions",
+              "company": "StackAdapt",
+              "responsibility": 0.47
+            },
+            {
+              "id": "2ea162981e37f7e8",
+              "score": 63,
+              "title": "Senior/Staff Software Engineer (Back-End), Inference",
+              "company": "Cohere",
+              "responsibility": 0.47
+            }
+          ]
+        },
+        {
+          "persona_id": "geo_ontario_only",
+          "category": "geo_restricted",
+          "n_returned": 20,
+          "n_labels": 5,
+          "ndcg10": 0.8914743567965988,
+          "p5": 0.6,
+          "p10": 0.3,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "934daed08a238442",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": 0.77
+            },
+            {
+              "id": "a597096215947988",
+              "score": 80,
+              "title": "Senior Data Platform Engineer",
+              "company": "Later",
+              "responsibility": 0.77
+            },
+            {
+              "id": "4898e8f424cbbd74",
+              "score": 76,
+              "title": "Data Engineer",
+              "company": "Samsara",
+              "responsibility": 0.77
+            },
+            {
+              "id": "9a364d8fef5972a0",
+              "score": 76,
+              "title": "Data Engineer",
+              "company": "Loopio",
+              "responsibility": 0.77
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 76,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.77
+            }
+          ]
+        },
+        {
+          "persona_id": "audit_ontario_de_ai",
+          "category": "audit",
+          "n_returned": 25,
+          "n_labels": 21,
+          "ndcg10": 0.6842810102027018,
+          "p5": 0.8,
+          "p10": 0.9,
+          "recall50": 1,
+          "pairwise": 0.6666666666666666,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": 1,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "99a4e275af239ea4",
+              "score": 81,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.94
+            },
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 80,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": 0.89
+            },
+            {
+              "id": "934daed08a238442",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": 0.77
+            },
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 79,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": 0.87
+            }
+          ]
+        },
+        {
+          "persona_id": "junior_sre",
+          "category": "junior",
+          "n_returned": 2,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1fc7ec2af1a763ed",
+              "score": 63,
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "company": "PointClickCare",
+              "responsibility": 0.68
+            },
+            {
+              "id": "a1656b7722dabfe8",
+              "score": 60,
+              "title": "Senior Staff SRE, Architecture Engineering: Hosted Runners",
+              "company": "GitLab",
+              "responsibility": 0.68
+            }
+          ]
+        },
+        {
+          "persona_id": "senior_frontend",
+          "category": "senior_backend",
+          "n_returned": 0,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": []
+        },
+        {
+          "persona_id": "analytics_engineer",
+          "category": "data_engineer",
+          "n_returned": 4,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1c5d2c8f0baa2f67",
+              "score": 61,
+              "title": "Senior/Staff Analytics Engineer",
+              "company": "Render",
+              "responsibility": 0.47
+            },
+            {
+              "id": "05471a3c30073514",
+              "score": 57,
+              "title": "Senior Analytics Engineer - Temporary",
+              "company": "Arc'teryx",
+              "responsibility": 0.47
+            },
+            {
+              "id": "20ccd3983851ad05",
+              "score": 32,
+              "title": "Director, Analytics Engineering",
+              "company": "GitLab",
+              "responsibility": 0.47
+            },
+            {
+              "id": "1ae86c16771d95d7",
+              "score": 30,
+              "title": "Senior Manager, Analytics Engineering",
+              "company": "Questrade",
+              "responsibility": 0.47
+            }
+          ]
+        },
+        {
+          "persona_id": "ml_platform",
+          "category": "research_ml",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "bf16c03fb8d3a661",
+              "score": 62,
+              "title": "Senior AI/ML Engineer",
+              "company": "Tempo",
+              "responsibility": 0.42
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 62,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.42
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 62,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.42
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 59,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": 0.47
+            },
+            {
+              "id": "5d8c68c3494c2e82",
+              "score": 59,
+              "title": "(Canada) Principal ML System Engineer",
+              "company": "PointClickCare",
+              "responsibility": 0.42
+            }
+          ]
+        },
+        {
+          "persona_id": "fde_public_sector",
+          "category": "fde",
+          "n_returned": 10,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "df81a3d961e26fd9",
+              "score": 75,
+              "title": "Forward Deployed Engineer, AI Trust and Reliability",
+              "company": "Hopper",
+              "responsibility": 1
+            },
+            {
+              "id": "20d15a726c08f9e8",
+              "score": 71,
+              "title": "Forward Deployed AI Engineer, Travel Intelligence",
+              "company": "Hopper",
+              "responsibility": 1
+            },
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 71,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": 1
+            },
+            {
+              "id": "a3331ad717c37ac7",
+              "score": 71,
+              "title": "Forward Deployed Engineer",
+              "company": "Cruxocm",
+              "responsibility": 1
+            },
+            {
+              "id": "bdb610db29e75a76",
+              "score": 71,
+              "title": "Forward Deployed Engineer",
+              "company": "Tailscale",
+              "responsibility": 1
+            }
+          ]
+        },
+        {
+          "persona_id": "staff_platform",
+          "category": "platform",
+          "n_returned": 7,
+          "n_labels": 3,
+          "ndcg10": 1,
+          "p5": 0.4,
+          "p10": 0.2857142857142857,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "b566685ec05fa69e",
+              "score": 70,
+              "title": "Senior Staff Cloud Platform Engineer",
+              "company": "1Password",
+              "responsibility": 0.69
+            },
+            {
+              "id": "e37e4855134c95e8",
+              "score": 69,
+              "title": "Platform Engineer",
+              "company": "Opslevel",
+              "responsibility": 0.69
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 67,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.47
+            },
+            {
+              "id": "a597096215947988",
+              "score": 60,
+              "title": "Senior Data Platform Engineer",
+              "company": "Later",
+              "responsibility": 0.47
+            },
+            {
+              "id": "4e067291d6083e4c",
+              "score": 59,
+              "title": "Software Engineer, ML Workload Platform",
+              "company": "Cohere",
+              "responsibility": 0.47
+            }
+          ]
+        },
+        {
+          "persona_id": "bc_only_remote",
+          "category": "geo_restricted",
+          "n_returned": 11,
+          "n_labels": 2,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "99a4e275af239ea4",
+              "score": 71,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.47
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 66,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": 0.47
+            },
+            {
+              "id": "17d4f3d7ac602ddf",
+              "score": 66,
+              "title": "Software Engineer / Senior Software Engineer",
+              "company": "Leadership Connect",
+              "responsibility": 0.47
+            },
+            {
+              "id": "39b3bab11e3834e8",
+              "score": 62,
+              "title": "Software Engineer - Data Platform",
+              "company": "Samsara",
+              "responsibility": 0.47
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 61,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.47
+            }
+          ]
+        },
+        {
+          "persona_id": "enterprise_data_consulting",
+          "category": "specialized",
+          "n_returned": 25,
+          "n_labels": 5,
+          "ndcg10": 0.4398097554534853,
+          "p5": 0.2,
+          "p10": 0.2,
+          "recall50": 1,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "0f8552aec3dbfa77",
+              "score": 82,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 80,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.94
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 80,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.84
+            },
+            {
+              "id": "bebb22bc13e1007a",
+              "score": 79,
+              "title": "Principal Data Engineer",
+              "company": "RAVL",
+              "responsibility": 0.89
+            },
+            {
+              "id": "fb8dfbd8848f9a02",
+              "score": 78,
+              "title": "AI Solutions Architect (Senior and Principal)",
+              "company": "RAVL",
+              "responsibility": 0.89
+            }
+          ]
+        },
+        {
+          "persona_id": "emptyish_explorer",
+          "category": "sparse",
+          "n_returned": 11,
+          "n_labels": 0,
+          "ndcg10": null,
+          "p5": null,
+          "p10": null,
+          "recall50": null,
+          "pairwise": null,
+          "eligibility_violation_rate": 0,
+          "duplicate_rate": 0,
+          "unsupported_claim_rate": 0,
+          "hire_probability_claim_rate": 0,
+          "explanation_accuracy": null,
+          "explanation_failed": [],
+          "top5": [
+            {
+              "id": "1fc7ec2af1a763ed",
+              "score": 47,
+              "title": "Canada- Jr Software Engineer (SRE)",
+              "company": "PointClickCare",
+              "responsibility": 0.47
+            },
+            {
+              "id": "6c7833976aeb7d6a",
+              "score": 47,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.47
+            },
+            {
+              "id": "99a4e275af239ea4",
+              "score": 47,
+              "title": "Senior Software Engineer II, Applied AI",
+              "company": "Wrapbook",
+              "responsibility": 0.47
+            },
+            {
+              "id": "72c508594c7a95ca",
+              "score": 47,
+              "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
+              "company": "Affirm",
+              "responsibility": 0.47
+            },
+            {
+              "id": "9f3605bf2a18a502",
+              "score": 47,
+              "title": "Senior Software Engineer, Data Solutions",
+              "company": "StackAdapt",
+              "responsibility": 0.47
+            }
+          ]
+        }
+      ],
+      "explanation_checks_n": 5
     }
   },
   "ship_gate": {
     "contextual_default_allowed": false,
     "rule": "Enable contextual default only if NDCG@10 wins AND P@5 does not lose vs legacy on this labeled set.",
     "legacy_ndcg10": 0.7339111696296984,
-    "contextual_ndcg10": 0.6485768044733619,
+    "contextual_ndcg10": 0.7867423888215108,
     "legacy_p5": 0.47916666666666674,
-    "contextual_p5": 0.41666666666666674,
+    "contextual_p5": 0.4333333333333334,
     "passes": false
   },
+  "dataset_id": "16d8cffe62f809d4",
+  "n_personas": 22,
+  "n_jobs": 84,
+  "note": "Computed via node test/eval/run_eval.mjs --mode=both.",
   "macro_drop_notes": [
-    "Prior P@5/NDCG drop was partly technical-score collapse (mentioned-only overlaps soft-weighted to ~0.26-0.35) and culture-theme noise burying labeled DEs \u2014 both fixed in this increment.",
-    "Remaining macro gap vs legacy: contextual still surfaces unlabeled/weakly-labeled applied-adjacent roles (e.g. AI Solutions Architect) into top-k while legacy's title-heavy DE stack aligns with the labeled set. Do not retune labels to match the ranker."
-  ],
-  "note": "Computed via node test/eval/run_eval.mjs --mode=both."
+    "Evidence increment: ABOUT/product-marketing themes blocked (Opslevel); hiring-pitch/team-composition jd_resp rejected (Questrade/Loopio); people-manager vs IC cap; DE theme requires strong pipeline cues (Affirm Online Storage); FDE-only no longer skill-infers applied_ai.",
+    "Macro: contextual NDCG@10 now beats legacy but P@5 still trails \u2014 ship_gate fails; flag stays off.",
+    "Unlabeled/weak top-k drivers (diagnostic, labels unchanged):",
+    "- applied_ai persona: RAVL AI SA, Trexo/Cohere/Hopper FDE, ClickHouse Integrations, Safe Staff AI, Tempo AI/ML (label 1) enter top-k \u2014 mostly label_gap (true adjacent roles unlabeled) except Tempo@1 is weak/hard-negative pressure (ranker_error_or_weak_label).",
+    "- forward_deployed: Trexo/Cohere/Crux/Tailscale unlabeled but true FDE titles \u2014 label_gap, not ranker error; Wrapbook/RAVL no longer dominate.",
+    "- audit: Questrade DE unlabeled (label_gap); RAVL SA labeled 2 but displaces a labeled DE in P@5 (ranker preference for applied_ai SA vs title DE).",
+    "- senior_data_engineer: several true DEs unlabeled (Questrade/Loopio/Samsara DP) \u2014 label_gap; ClickHouse Integrations / RAVL Principal unlabeled adjacency."
+  ]
 }

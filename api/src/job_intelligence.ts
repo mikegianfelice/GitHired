@@ -41,6 +41,11 @@ function norm(s: string): string {
   return s.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/** Normalize curly/smart quotes so culture & hiring-pitch filters match live ATS text. */
+function flattenQuotes(s: string): string {
+  return s.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201C\u201D]/g, '"');
+}
+
 function fingerprint(job: ApiJob): string {
   const blob = `${job.title}|${job.track}|${(job.technologies || []).join(",")}|${(job.description_excerpt || "").slice(0, 400)}`;
   let h = 2166136261;
@@ -54,6 +59,15 @@ function fingerprint(job: ApiJob): string {
 /** Prefer the role/responsibilities section over company "About Us" boilerplate. */
 export function workingExcerpt(excerpt: string): string {
   if (!excerpt) return "";
+  // Strip leading ABOUT <COMPANY> / product-marketing blocks before role markers.
+  let text = excerpt.replace(
+    /^\s*ABOUT\s+[A-Z0-9][A-Z0-9 .&'-]{1,40}\b[\s\S]*?(?=(?:THE OPPORTUNITY|ABOUT THE ROLE|ABOUT THE TEAM|WHAT YOU.?LL DO|RESPONSIBILITIES|DAY-TO-DAY|We(?:'re| are) (?:looking|hiring)|is on the hunt for)\b)/i,
+    "",
+  );
+  // If the whole excerpt is company ABOUT with no role section, drop it.
+  if (/^\s*ABOUT\s+[A-Z0-9]/i.test(text) && !/\b(?:the opportunity|about the role|responsibilities|what you.?ll do|we(?:'re| are) looking for|is on the hunt)\b/i.test(text)) {
+    return "";
+  }
   const markers = [
     /the opportunity\s*:/i,
     /about the role\b/i,
@@ -66,28 +80,36 @@ export function workingExcerpt(excerpt: string): string {
     /\bis on the hunt for\b/i,
     /\bwe are looking for\b/i,
     /\bwe're looking for\b/i,
+    /\bwe(?:'re| are) hiring\b/i,
   ];
   let best = -1;
   for (const re of markers) {
-    const m = excerpt.match(re);
+    const m = text.match(re);
     if (m && m.index != null) {
       if (best < 0 || m.index < best) best = m.index;
     }
   }
-  if (best >= 40) return excerpt.slice(best).trim();
-  return excerpt.trim();
+  if (best >= 40) return text.slice(best).trim();
+  return text.trim();
 }
 
-/** Company culture / marketing / benefits — must not drive themes or jd_resp. */
+/** Company culture / marketing / benefits / ABOUT — must not drive themes or jd_resp. */
 export function isCultureOrBoilerplate(text: string): boolean {
-  const s = text.toLowerCase();
+  const s = flattenQuotes(text).toLowerCase();
   return (
+    /^\s*about\s+[a-z0-9]/.test(s) ||
+    /\babout\s+opslevel\b/.test(s) ||
+    /\bhelps engineering teams bring\b/.test(s) ||
+    /\bour catalog already holds\b/.test(s) ||
+    /\blive our company values\b/.test(s) ||
+    /\bour culture and values\b/.test(s) ||
     /\bwhether you'?re building\b/.test(s) ||
     /\bwe attract and retain\b/.test(s) ||
     /\bwe exist for the moments\b/.test(s) ||
     /\bwho we are\b/.test(s) ||
     /\babout us\b/.test(s) ||
     /\bour mission is\b/.test(s) ||
+    /\bwe'?re on a mission to\b/.test(s) ||
     /\beliminate the tradeoff\b/.test(s) ||
     /\bbacked by\b/.test(s) ||
     /\bfortune 500\b/.test(s) ||
@@ -96,8 +118,33 @@ export function isCultureOrBoilerplate(text: string): boolean {
     /\b#oneteam\b/.test(s) ||
     /\btake your career to new heights\b/.test(s) ||
     /\bcompensation and incentives\b/.test(s) ||
-    /\breturn on your career investment\b/.test(s)
+    /\breturn on your career investment\b/.test(s) ||
+    /\bcareer inflection point\b/.test(s) ||
+    /\bmission-driven, exceptional folks\b/.test(s) ||
+    /\bleave our clients better\b/.test(s) ||
+    /\bproud to build\b/.test(s) ||
+    /\bcreate a place where our people\b/.test(s) ||
+    /\bworking at \w+ means\b/.test(s) ||
+    /\bshaping an exciting\b/.test(s) ||
+    /\bdefine the future of\b/.test(s)
   );
+}
+
+/** Hiring-pitch / team-composition lines — not this role's responsibilities. */
+export function isHiringPitchOrTeamComposition(text: string): boolean {
+  const s = flattenQuotes(text).trim();
+  if (
+    /\bwe(?:'re| are) looking for people who\b/i.test(s) ||
+    /\bwe(?:'re| are) looking for .{0,60}\bfolks\b/i.test(s) ||
+    /\bwe(?:'re| are) looking for candidates who\b/i.test(s) ||
+    /\byou(?:'ll| will) join a team of\b/i.test(s) ||
+    /\bif that'?s the standard you(?:'ve| have) been looking for\b/i.test(s) ||
+    /\bnever settle\b/i.test(s) ||
+    /\bthe work here is hard because the responsibility is real\b/i.test(s)
+  ) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -124,21 +171,23 @@ export function isTitleRestatement(text: string, jobTitle = ""): boolean {
   return false;
 }
 
-/** Drop culture sentences from a body for theme/responsibility detection. */
+/** Drop culture / ABOUT / hiring-pitch sentences from a body for theme/responsibility detection. */
 export function roleFocusedText(body: string, jobTitle = ""): string {
   if (!body) return "";
   // Normalize "The Opportunity: Title ... We are looking" into usable role text.
-  const normalized = stripOpportunityHeader(body);
+  const normalized = stripOpportunityHeader(flattenQuotes(body));
   const parts = normalized.split(/(?<=[.!?])\s+/);
   const kept: string[] = [];
   for (const p of parts) {
     const cleaned = stripOpportunityHeader(p);
     if (!cleaned) continue;
     if (isCultureOrBoilerplate(cleaned)) continue;
+    if (isHiringPitchOrTeamComposition(cleaned)) continue;
     if (isTitleRestatement(cleaned, jobTitle)) continue;
     kept.push(cleaned);
   }
-  return kept.join(" ").trim() || normalized || body;
+  // Never fall back to raw ABOUT/marketing body — empty means unverified.
+  return kept.join(" ").trim();
 }
 
 function inferRoleFamily(title: string, track: string | null): { family: string | null; sub: string | null } {
@@ -262,24 +311,29 @@ function classifyTech(
 }
 
 /**
- * Actual responsibility sentences — not title headers, not culture copy.
+ * Actual responsibility / requirement sentences for THIS role —
+ * not title headers, culture copy, ABOUT blocks, or hiring pitches.
  */
 export function responsibilitySnippets(body: string, jobTitle = ""): string[] {
   if (!body) return [];
   const out: string[] = [];
   // Strip Opportunity/title headers before sentence split so glued headers don't hide role text.
-  const normalized = stripOpportunityHeader(body);
+  const normalized = stripOpportunityHeader(flattenQuotes(body));
   const sentences = normalized.split(/(?<=[.!?])\s+/);
   for (const s of sentences) {
     const trimmed = stripOpportunityHeader(s.trim()).slice(0, 180);
     if (!trimmed || trimmed.length < 28) continue;
     if (isCultureOrBoilerplate(trimmed)) continue;
+    if (isHiringPitchOrTeamComposition(trimmed)) continue;
     if (isTitleRestatement(trimmed, jobTitle)) continue;
-    // Must look like role work for the candidate, not company marketing.
+    // Must look like role work / requirements for the candidate, not company marketing.
     const candidateFacing =
-      /\b(?:you will|you'?ll|you'?re responsible|responsibilities include|day-to-day|we are looking for|we'?re looking for)\b/i.test(
+      /\b(?:you will|you'?ll|you'?re responsible|responsibilities include|day-to-day|in this role)\b/i.test(
         trimmed,
       ) ||
+      /\bwe(?:'re| are) (?:looking for|hiring) (?:a|an)\b/i.test(trimmed) ||
+      /\bis on the hunt for (?:a|an)\b/i.test(trimmed) ||
+      /\bif you have (?:taken|built|shipped|designed|led)\b/i.test(trimmed) ||
       /\b(?:build|design|implement|deploy|own|partner|collaborate|automate|ship|operate|maintain)\b/i.test(trimmed);
     if (!candidateFacing) continue;
     // Reject pure hiring-pitch / mission fragments.
@@ -290,10 +344,23 @@ export function responsibilitySnippets(body: string, jobTitle = ""): string[] {
     ) {
       continue;
     }
+    // Prefer concrete role work over pure "on the hunt for a <title>" lead-ins when both exist.
     out.push(trimmed);
     if (out.length >= 5) break;
   }
+  // Prefer concrete work sentences ahead of "on the hunt / we're looking for a <title>" lead-ins.
+  out.sort((a, b) => concreteResponsibilityScore(b) - concreteResponsibilityScore(a));
   return out;
+}
+
+function concreteResponsibilityScore(text: string): number {
+  let s = 0;
+  if (/\b(?:build|design|implement|deploy|ship|operate|maintain|automate|pipelines?)\b/i.test(text)) s += 3;
+  if (/\b(?:llm|rag|agent|mcp|langgraph|langchain|spark|airflow|dbt|etl)\b/i.test(text)) s += 2;
+  if (/\bif you have (?:taken|built|shipped)\b/i.test(text)) s += 2;
+  if (/\bis on the hunt for\b/i.test(text)) s -= 2;
+  if (/\bwe(?:'re| are) looking for (?:a|an)\b/i.test(text) && !/\bto (?:build|work|design|help)\b/i.test(text)) s -= 1;
+  return s;
 }
 
 /**
@@ -335,20 +402,29 @@ function detectThemes(
     /\btrain(?:ing)?\s+models?\b|\bmodel\s+training\b|\bpublications?\b|\bphd\b|\bdeep\s+learning\b|\bscikit-learn\b/.test(
       blob,
     ) || (/\bresearch\b/.test(blob) && /\bmodel/.test(blob));
-  const deCue =
-    /\bdata\s+pipelines?\b|\betl\b|\blakehouse\b|\bspark\b|\bairflow\b|\bdbt\b|\bdata\s+warehouse\b|\bdelta\s+lake\b|\banalytics\s+(?:and\s+)?reporting\b|\bdata\s+infrastructure\b|\bdata\s+availability\b/.test(
+  // Strong DE work cues only — not storage/backend / "data infrastructure" org blurbs.
+  const strongDeCue =
+    /\bdata\s+pipelines?\b|\betl\b|\blakehouse\b|\bspark\b|\bairflow\b|\bdbt\b|\bdata\s+warehouse\b|\bdelta\s+lake\b|\bdata\s+availability\b|\banalytics\s+(?:and\s+)?reporting infrastructure\b/.test(
       blob,
     );
+  const isDeTitle = role.family === "data_engineering";
   // Forward-deployed / customer-facing ROLE — not "customer-facing dashboards".
   const fdeCue =
     /\bforward[\s-]?deployed\b/.test(blob) ||
     /\bwork directly with\b.{0,40}\b(?:customers?|clients?|partners?|law firms?)\b/.test(blob) ||
     /\bcustomer[\s-]facing\s+(?:role|engineer|engagement|deployment|work)\b/.test(blob);
-  const platformCue = /(?<!\bdata\s)\bplatform\s+engineer\b|\bsre\b|\bdevops\b/.test(blob);
+  const platformCue =
+    /(?<!\bdata\s)\bplatform\s+engineer\b|\bsre\b|\bdevops\b/.test(norm(title) + " " + blob) ||
+    role.family === "platform_engineering";
   const analyticsCue = /\banalytics\s+engineer\b|\breporting infrastructure\b/.test(blob);
+  // Online storage / managed OLTP / backend storage ≠ data engineering.
+  const storageBackendOnly =
+    /\b(?:online\s+storage|managed\s+databases?|oltp\s+storage|storage\s+systems?)\b/.test(blob) &&
+    !strongDeCue;
 
   // Do NOT claim applied_ai from title alone — need role-text cue or real responsibility evidence.
-  if (appliedCue) {
+  // Company ABOUT / empty role text must not invent applied_ai.
+  if (roleText.trim() && appliedCue) {
     themes.add("applied_ai");
     evidence.push("jd_applied_ai_cues");
   } else if (role.sub === "applied_ai" && responsibilities.some((r) => hasAppliedAiRoleCue(r))) {
@@ -365,9 +441,12 @@ function detectThemes(
     evidence.push("title_research_ml");
   }
 
-  if (deCue || role.family === "data_engineering") {
+  if (isDeTitle) {
     themes.add("data_engineering");
-    evidence.push(deCue ? "jd_data_engineering_cues" : "title_data_engineering");
+    evidence.push(strongDeCue ? "jd_data_engineering_cues" : "title_data_engineering");
+  } else if (strongDeCue && !storageBackendOnly) {
+    themes.add("data_engineering");
+    evidence.push("jd_data_engineering_cues");
   }
 
   if (fdeCue || role.family === "forward_deployed") {
