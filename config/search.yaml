@@ -3,14 +3,42 @@ tracks:
 - ai_engineering
 - data_engineering
 - forward_deployed
+# Keep in sync with jobseek.filters.tracks.DEFAULT_TRACK_ALIASES (shared with
+# public export / API via public_track_aliases). Prefer editing the Python
+# source of truth, then mirroring here for personal search.yaml overrides.
 track_aliases:
   software_engineering:
   - Software Engineer
   - Software Developer
+  - Developer
+  - Full Stack Developer
+  - Full-Stack Developer
+  - Fullstack Developer
+  - Backend Developer
+  - Frontend Developer
+  - Front-End Developer
+  - Java Developer
+  - .NET Developer
+  - Dotnet Developer
+  - Python Developer
+  - Mobile Developer
+  - Android Developer
+  - iOS Developer
+  - Application Developer
+  - Programmer Analyst
+  - Android Programmer Analyst
+  - Research Engineer
+  - QA Automation Engineer
+  - QA Automation Developer
+  - Test Automation Engineer
+  - SDET
   - Full Stack Engineer
+  - Full-Stack Engineer
   - Backend Engineer
   - Frontend Engineer
-  - Full-Stack Engineer
+  - Front-End Engineer
+  - Fullstack Engineer
+  - Software Architect
   ai_engineering:
   - AI Engineer
   - Applied AI Engineer
@@ -19,11 +47,22 @@ track_aliases:
   - AI Solutions Architect
   - Solutions Architect AI
   - AI Platform Engineer
+  - AI Developer
+  - AI Developer Specialist
+  - ML Developer
+  - GenAI Developer
+  - LLM Developer
+  - Generative AI Developer
+  - LLM Generative AI Developer
+  - AI Specialist
+  - Applied Scientist
   ml_engineering:
   - Machine Learning Engineer
   - ML Engineer
   - MLOps Engineer
   - Deep Learning Engineer
+  - Applied Scientist
+  - ML Developer
   data_engineering:
   - Data Engineer
   - Senior Data Engineer
@@ -33,12 +72,15 @@ track_aliases:
   - Cloud Data Engineer
   - Data Platform Engineer
   - Data Engineering
+  - Data Developer
   - Risk Data Engineering
   - ETL Engineer
+  - ELT Engineer
   analytics_engineering:
   - Analytics Engineer
   - Senior Analytics Engineer
   - Staff Analytics Engineer
+  - Analytics Engineering
   platform_engineering:
   - Platform Engineer
   - Software Platform Engineer
@@ -52,11 +94,13 @@ track_aliases:
   - AWS Engineer
   - Azure Engineer
   - GCP Engineer
+  - Cloud Infrastructure Engineer
   devops_sre:
   - DevOps Engineer
   - Site Reliability Engineer
   - SRE
   - Reliability Engineer
+  - SRE Engineer
   forward_deployed:
   - Forward Deployed Engineer
   - Forward Deployed Software Engineer

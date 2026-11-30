@@ -25,11 +25,30 @@ ADJACENT_TRACKS: dict[str, list[str]] = {
     "forward_deployed": ["software_engineering", "ai_engineering"],
 }
 
+# Shared head-noun / specialty titles used by public export, API snapshot,
+# enrich priority, and personal search defaults. Keep one list — do not fork.
 DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
     "software_engineering": [
         "Software Engineer",
         "Software Developer",
         "Developer",
+        "Full Stack Developer",
+        "Full-Stack Developer",
+        "Fullstack Developer",
+        "Backend Developer",
+        "Frontend Developer",
+        "Front-End Developer",
+        "Java Developer",
+        ".NET Developer",
+        "Dotnet Developer",
+        "Python Developer",
+        "Mobile Developer",
+        "Android Developer",
+        "iOS Developer",
+        "Application Developer",
+        "Programmer Analyst",
+        "Android Programmer Analyst",
+        "Research Engineer",
         "QA Automation Engineer",
         "QA Automation Developer",
         "Test Automation Engineer",
@@ -50,12 +69,23 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "AI Solutions Architect",
         "Solutions Architect AI",
         "AI Platform Engineer",
+        "AI Developer",
+        "AI Developer Specialist",
+        "ML Developer",
+        "GenAI Developer",
+        "LLM Developer",
+        "Generative AI Developer",
+        "LLM Generative AI Developer",
+        "AI Specialist",
+        "Applied Scientist",
     ],
     "ml_engineering": [
         "Machine Learning Engineer",
         "ML Engineer",
         "MLOps Engineer",
         "Deep Learning Engineer",
+        "Applied Scientist",
+        "ML Developer",
     ],
     "data_engineering": [
         "Data Engineer",
@@ -106,6 +136,56 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "Deployment Engineer",
     ],
 }
+
+# Leadership / EM titles for the public showcase + API surface only.
+# Personal enrich/search defaults stay IC-focused via DEFAULT_TRACK_ALIASES.
+SHOWCASE_LEADERSHIP_ALIASES: dict[str, list[str]] = {
+    "software_engineering": [
+        "Head of Engineering",
+        "Engineering Manager",
+        "Director of Engineering",
+        "Director, Software Engineering",
+        "VP of Engineering",
+        "VP Engineering",
+    ],
+    "ml_engineering": [
+        "ML System Engineer",
+        "ML Systems Engineer",
+        "Machine Learning Systems Engineer",
+    ],
+}
+
+
+def public_track_aliases() -> dict[str, list[str]]:
+    """Single shared alias map for showcase/public export and API dataset build."""
+    out: dict[str, list[str]] = {
+        track: list(phrases) for track, phrases in DEFAULT_TRACK_ALIASES.items()
+    }
+    for track, phrases in SHOWCASE_LEADERSHIP_ALIASES.items():
+        bucket = out.setdefault(track, [])
+        for phrase in phrases:
+            if phrase not in bucket:
+                bucket.append(phrase)
+    return out
+
+
+# DevRel / non-IC / non-software "developer" titles. Applied to every track so a
+# bare "Developer" alias cannot open advocate/relations/product/sales roles.
+# Policy: "Developer Relations Engineer" is EXCLUDED (devrel, not IC software).
+_GLOBAL_TITLE_EXCLUSIONS: list[re.Pattern[str]] = [
+    re.compile(r"\bdeveloper\s+advocate\b", re.I),
+    re.compile(r"\bdeveloper\s+relations?\b", re.I),
+    re.compile(r"\bdeveloper\s+marketing\b", re.I),
+    re.compile(r"\bdeveloper\s+engagement\b", re.I),
+    re.compile(r"\bdeveloper\s+success\b", re.I),
+    re.compile(r"\bcommunity\s+(?:manager|advocate|developer|engagement)\b", re.I),
+    re.compile(r"\bbusiness\s+developer\b", re.I),
+    re.compile(r"\bbusiness\s+development\b", re.I),
+    re.compile(r"\bproduct\s+developer\b", re.I),
+    re.compile(r"\bdesign\s+developer\b", re.I),
+    re.compile(r"\b(?:real\s+estate|land)\s+developer\b", re.I),
+    re.compile(r"\bsales\s+development\b", re.I),
+]
 
 # Titles that must NOT match a track even if a substring overlaps.
 _TRACK_EXCLUSIONS: dict[str, list[re.Pattern[str]]] = {
@@ -366,8 +446,12 @@ def _phrase_to_pattern(phrase: str) -> re.Pattern[str]:
 
 
 def _excluded(title: str, track: str) -> bool:
+    text = title or ""
+    for pattern in _GLOBAL_TITLE_EXCLUSIONS:
+        if pattern.search(text):
+            return True
     for pattern in _TRACK_EXCLUSIONS.get(track) or []:
-        if pattern.search(title or ""):
+        if pattern.search(text):
             return True
     return False
 
@@ -433,7 +517,8 @@ def match_track(title: str, search_cfg: dict[str, Any]) -> TrackMatch:
     match_strength = "none"
 
     for track, phrase in title_candidates(search_cfg):
-        if track and _excluded(title, track):
+        # Global developer exclusions apply even for custom/untracked phrases.
+        if _excluded(title, track or ""):
             continue
         if _phrase_match(title, phrase):
             result.matched = True

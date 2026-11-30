@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 from jobseek.filters.apply_url import classify_application_url
 from jobseek.filters.location import classify_canada_eligibility
-from jobseek.filters.tracks import match_track
+from jobseek.filters.tracks import match_track, public_track_aliases
 
 DEFAULT_FX_USD_CAD = 1.35
 MIN_ANNUAL = 30_000.0
@@ -47,69 +47,10 @@ SHOWCASE_SEARCH: dict[str, Any] = {
         "devops_sre",
         "forward_deployed",
     ],
-    # Broader than default search.yaml — showcase is marketing for the engineering
-    # product surface, not a personal shortlist. Leadership + ML systems titles that
-    # are unambiguously engineering IC/manager roles are included; FP&A / Legal / HR
-    # remain unmatched.
-    "track_aliases": {
-        "software_engineering": [
-            "Software Engineer",
-            "Software Developer",
-            "Full Stack Engineer",
-            "Backend Engineer",
-            "Frontend Engineer",
-            "Full-Stack Engineer",
-            "Head of Engineering",
-            "Engineering Manager",
-            "Director of Engineering",
-            "Director, Software Engineering",
-            "VP of Engineering",
-            "VP Engineering",
-        ],
-        "ai_engineering": [
-            "AI Engineer",
-            "Applied AI Engineer",
-            "Generative AI Engineer",
-            "LLM Engineer",
-            "AI Platform Engineer",
-            "AI Solutions Architect",
-        ],
-        "ml_engineering": [
-            "Machine Learning Engineer",
-            "ML Engineer",
-            "MLOps Engineer",
-            "Deep Learning Engineer",
-            "ML System Engineer",
-            "ML Systems Engineer",
-            "Machine Learning Systems Engineer",
-        ],
-        "data_engineering": [
-            "Data Engineer",
-            "Data Platform Engineer",
-            "ETL Engineer",
-        ],
-        "analytics_engineering": [
-            "Analytics Engineer",
-        ],
-        "platform_engineering": [
-            "Platform Engineer",
-            "Infrastructure Engineer",
-            "Developer Experience Engineer",
-        ],
-        "cloud_engineering": [
-            "Cloud Engineer",
-            "Cloud Architect",
-        ],
-        "devops_sre": [
-            "DevOps Engineer",
-            "Site Reliability Engineer",
-            "SRE",
-            "Reliability Engineer",
-        ],
-        "forward_deployed": [
-            "Forward Deployed Engineer",
-        ],
-    },
+    # Shared with enrich + personal defaults via public_track_aliases()
+    # (DEFAULT_TRACK_ALIASES + leadership extras). Do not fork a second list.
+    "track_aliases": public_track_aliases(),
+
     "location": {
         "modes": ["remote_canada", "hybrid", "onsite", "remote_province"],
         "preferred": [

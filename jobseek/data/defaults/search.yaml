@@ -1,156 +1,177 @@
-# Job discovery search configuration (Canada-remote engineering)
-
-# Select one or more engineering tracks (preferred over raw title lists).
 tracks:
-  - software_engineering
-  - ai_engineering
-  - ml_engineering
-  - data_engineering
-  - analytics_engineering
-  - platform_engineering
-  - cloud_engineering
-  - devops_sre
-  - forward_deployed
-
-# Title phrases / aliases per track. Users select tracks; overrides are advanced.
-# Phrases match as contiguous role titles (not loose token bags).
+- software_engineering
+- ai_engineering
+- ml_engineering
+- data_engineering
+- analytics_engineering
+- platform_engineering
+- cloud_engineering
+- devops_sre
+- forward_deployed
 track_aliases:
   software_engineering:
-    - Software Engineer
-    - Software Developer
-    - Full Stack Engineer
-    - Backend Engineer
-    - Frontend Engineer
-    - Full-Stack Engineer
+  - Software Engineer
+  - Software Developer
+  - Developer
+  - Full Stack Developer
+  - Full-Stack Developer
+  - Fullstack Developer
+  - Backend Developer
+  - Frontend Developer
+  - Front-End Developer
+  - Java Developer
+  - .NET Developer
+  - Dotnet Developer
+  - Python Developer
+  - Mobile Developer
+  - Android Developer
+  - iOS Developer
+  - Application Developer
+  - Programmer Analyst
+  - Android Programmer Analyst
+  - Research Engineer
+  - QA Automation Engineer
+  - QA Automation Developer
+  - Test Automation Engineer
+  - SDET
+  - Full Stack Engineer
+  - Full-Stack Engineer
+  - Backend Engineer
+  - Frontend Engineer
+  - Front-End Engineer
+  - Fullstack Engineer
+  - Software Architect
   ai_engineering:
-    - AI Engineer
-    - Applied AI Engineer
-    - Generative AI Engineer
-    - LLM Engineer
-    - AI Solutions Architect
-    - Solutions Architect AI
-    - AI Platform Engineer
+  - AI Engineer
+  - Applied AI Engineer
+  - Generative AI Engineer
+  - LLM Engineer
+  - AI Solutions Architect
+  - Solutions Architect AI
+  - AI Platform Engineer
+  - AI Developer
+  - AI Developer Specialist
+  - ML Developer
+  - GenAI Developer
+  - LLM Developer
+  - Generative AI Developer
+  - LLM Generative AI Developer
+  - AI Specialist
+  - Applied Scientist
   ml_engineering:
-    - Machine Learning Engineer
-    - ML Engineer
-    - MLOps Engineer
-    - Deep Learning Engineer
+  - Machine Learning Engineer
+  - ML Engineer
+  - MLOps Engineer
+  - Deep Learning Engineer
+  - Applied Scientist
+  - ML Developer
   data_engineering:
-    - Data Engineer
-    - Senior Data Engineer
-    - Staff Data Engineer
-    - Lead Data Engineer
-    - Principal Data Engineer
-    - Cloud Data Engineer
-    - Data Platform Engineer
-    - Data Engineering
-    - Risk Data Engineering
-    - ETL Engineer
+  - Data Engineer
+  - Senior Data Engineer
+  - Staff Data Engineer
+  - Lead Data Engineer
+  - Principal Data Engineer
+  - Cloud Data Engineer
+  - Data Platform Engineer
+  - Data Engineering
+  - Data Developer
+  - Risk Data Engineering
+  - ETL Engineer
+  - ELT Engineer
   analytics_engineering:
-    - Analytics Engineer
-    - Senior Analytics Engineer
-    - Staff Analytics Engineer
+  - Analytics Engineer
+  - Senior Analytics Engineer
+  - Staff Analytics Engineer
+  - Analytics Engineering
   platform_engineering:
-    - Platform Engineer
-    - Software Platform Engineer
-    - Developer Platform Engineer
-    - Infrastructure Engineer
-    - Developer Experience Engineer
-    - DevEx Engineer
+  - Platform Engineer
+  - Software Platform Engineer
+  - Developer Platform Engineer
+  - Infrastructure Engineer
+  - Developer Experience Engineer
+  - DevEx Engineer
   cloud_engineering:
-    - Cloud Engineer
-    - Cloud Architect
-    - AWS Engineer
-    - Azure Engineer
-    - GCP Engineer
+  - Cloud Engineer
+  - Cloud Architect
+  - AWS Engineer
+  - Azure Engineer
+  - GCP Engineer
+  - Cloud Infrastructure Engineer
   devops_sre:
-    - DevOps Engineer
-    - Site Reliability Engineer
-    - SRE
-    - Reliability Engineer
+  - DevOps Engineer
+  - Site Reliability Engineer
+  - SRE
+  - Reliability Engineer
+  - SRE Engineer
   forward_deployed:
-    - Forward Deployed Engineer
-    - Forward Deployed Software Engineer
-    - Deployment Engineer
-
-# Seniority policy: mid+ by default; student/intern/new-grad excluded.
-# Unknown seniority (no keywords in title) is allowed.
+  - Forward Deployed Engineer
+  - Forward Deployed Software Engineer
+  - Deployment Engineer
 seniority:
   include:
-    - mid
-    - senior
-    - staff
-    - principal
-    - lead
+  - mid
+  - senior
+  - staff
+  - principal
+  - lead
   exclude:
-    - intern
-    - coop
-    - student
-    - new_grad
-    - junior
-
-
-# Advanced: extra title phrases beyond track aliases
+  - intern
+  - coop
+  - student
+  - new_grad
+  - junior
 custom_title_overrides: []
-
-# Legacy flat lists (still honored if tracks empty / for backward compatibility)
 target_titles: []
 title_aliases: []
-
 location:
-  # Accepted work modes for the candidate
   modes:
-    - remote_canada
-    - remote_province
-    - hybrid
-    - onsite
+  - remote_canada
+  - remote_province
+  - hybrid
+  - onsite
   provinces:
-    - Ontario
-    - Quebec
-    - British Columbia
-    - Alberta
-    - Manitoba
-    - Saskatchewan
-    - Nova Scotia
-    - New Brunswick
-    - Newfoundland
-    - Prince Edward Island
-    - Yukon
-    - Northwest Territories
-    - Nunavut
-    # Quote 2-letter codes — unquoted ON is a YAML boolean
-    - 'ON'
-    - 'QC'
-    - 'BC'
-    - 'AB'
+  - Ontario
+  - Quebec
+  - British Columbia
+  - Alberta
+  - Manitoba
+  - Saskatchewan
+  - Nova Scotia
+  - New Brunswick
+  - Newfoundland
+  - Prince Edward Island
+  - Yukon
+  - Northwest Territories
+  - Nunavut
+  - 'ON'
+  - QC
+  - BC
+  - AB
   cities:
-    - Toronto
-    - Vancouver
-    - Montreal
-    - Ottawa
-    - Calgary
-    - Edmonton
-    - Waterloo
-    - Kitchener
-    - Mississauga
-    - Halifax
+  - Toronto
+  - Vancouver
+  - Montreal
+  - Ottawa
+  - Calgary
+  - Edmonton
+  - Waterloo
+  - Kitchener
+  - Mississauga
+  - Halifax
   preferred:
-    - Canada remote
-    - Remote Canada
-    - Remote - Canada
-    - Canada (Remote)
-    - Anywhere in Canada
+  - Canada remote
+  - Remote Canada
+  - Remote - Canada
+  - Canada (Remote)
+  - Anywhere in Canada
   allow_us_employer_remote_with_canada_evidence: true
   reject_us_only_remote: true
-  # When location is silent / ambiguous: flag (hold), reject, or pass
-  unknown_location_policy: flag  # flag | reject | pass
-
+  unknown_location_policy: flag
 salary:
   reject_missing: false
   floors:
     CAD: 120000
     USD: 90000
-
 sources:
   greenhouse: true
   lever: true
@@ -164,25 +185,25 @@ sources:
   linkedin_search_index: true
   linkedin_alert_import: true
   linkedin_guest: false
-  # Optional Freehire.me aggregator (public API, no key). Default off — enable
-  # only after reviewing affiliate-URL filtering; not required for core discovery.
   freehire: false
-
-# Optional Freehire queries (used only when sources.freehire: true)
 freehire_queries:
-  - q: "title:Data Engineer"
-    countries: ca
-    seniority: [senior, staff]
-  - q: "title:Software Engineer OR title:AI Engineer OR title:Machine Learning"
-    countries: ca
-  - q: "title:Backend Engineer OR title:Software Developer"
-    countries: ca
-    seniority: [junior, middle]
-  - q: "title:DevOps OR title:SRE OR title:Platform Engineer"
-    countries: ca
-    seniority: [senior, staff]
-
-# Company discovery (separate from daily job discover)
+- q: title:Data Engineer
+  countries: ca
+  seniority:
+  - senior
+  - staff
+- q: title:Software Engineer OR title:AI Engineer OR title:Machine Learning
+  countries: ca
+- q: title:Backend Engineer OR title:Software Developer
+  countries: ca
+  seniority:
+  - junior
+  - middle
+- q: title:DevOps OR title:SRE OR title:Platform Engineer
+  countries: ca
+  seniority:
+  - senior
+  - staff
 company_discovery:
   auto_enable_validated: true
   transient_cooldown_days: 7
@@ -196,17 +217,14 @@ company_discovery:
     search_index: true
     alert_import: true
     serpapi: true
-
 recency_days: 30
-
 linkedin_search_queries:
-  - 'site:linkedin.com/jobs "AI Engineer" (Canada OR "Remote Canada" OR "remote in Canada")'
-  - 'site:linkedin.com/jobs "Applied AI" (Canada OR Remote) (Canada OR Canadian)'
-  - 'site:linkedin.com/jobs "Forward Deployed Engineer" (Canada OR Remote)'
-  - 'site:linkedin.com/jobs "Data Engineer" Senior OR Staff (Canada OR "Remote Canada")'
-  - 'site:linkedin.com/jobs "Software Engineer" (Canada OR "Remote Canada")'
-  - 'site:linkedin.com/jobs "Platform Engineer" OR SRE OR DevOps (Canada OR "Remote Canada")'
-
+- site:linkedin.com/jobs "AI Engineer" (Canada OR "Remote Canada" OR "remote in Canada")
+- site:linkedin.com/jobs "Applied AI" (Canada OR Remote) (Canada OR Canadian)
+- site:linkedin.com/jobs "Forward Deployed Engineer" (Canada OR Remote)
+- site:linkedin.com/jobs "Data Engineer" Senior OR Staff (Canada OR "Remote Canada")
+- site:linkedin.com/jobs "Software Engineer" (Canada OR "Remote Canada")
+- site:linkedin.com/jobs "Platform Engineer" OR SRE OR DevOps (Canada OR "Remote Canada")
 digest:
   top_n: 10
   min_score: 60
