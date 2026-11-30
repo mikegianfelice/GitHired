@@ -111,17 +111,44 @@ function preferredRoleIntent(input: MatchProfileInput): Set<ResponsibilityTheme>
   return out;
 }
 
+/** True when text already ends in an ellipsis (U+2026 or ASCII "..."). */
+function endsWithEllipsis(s: string): boolean {
+  return /(?:\u2026|\.{3})\s*$/.test(s);
+}
+
+/**
+ * Complete sentence = ends in . ! or ? with optional closing quote/paren.
+ * Ellipsis endings are never complete. Display-only helper — not used in scoring.
+ */
+export function isCompleteJdSentence(s: string): boolean {
+  const t = s.replace(/\s+/g, " ").trim();
+  if (!t || endsWithEllipsis(t)) return false;
+  return /[.!?]["')\]]*\s*$/.test(t);
+}
+
+function asJdRespExcerpt(body: string): string {
+  const t = body.replace(/\s+/g, " ").trim();
+  if (endsWithEllipsis(t)) return `jd_resp_excerpt:${t}`;
+  return `jd_resp_excerpt:${t}…`;
+}
+
 /**
  * Format a JD responsibility citation for evidence.
- * Complete sentences use `jd_resp:`; hard truncations use `jd_resp_excerpt:` + ellipsis.
+ * Complete sentences use `jd_resp:`; hard truncations, mid-word cuts, and
+ * ellipsis-truncated snippets use `jd_resp_excerpt:` (ellipsis added only when absent).
  * Display/metadata only — callers must not feed this string into scoring.
  */
 export function formatJdRespCitation(cite: string, maxLen = 280): string {
   const trimmed = cite.replace(/\s+/g, " ").trim();
   if (!trimmed) return "jd_resp:";
+
+  // Short path: still require a complete sentence — length alone is not enough.
   if (trimmed.length <= maxLen) {
-    return `jd_resp:${trimmed}`;
+    if (isCompleteJdSentence(trimmed)) return `jd_resp:${trimmed}`;
+    return asJdRespExcerpt(trimmed);
   }
+
+  // Over budget: keep leading complete sentence(s) that fit.
   const sentences = trimmed.match(/[^.!?]+[.!?]+(?:["')\]]+)?|[^.!?]+$/g) || [trimmed];
   let acc = "";
   for (const raw of sentences) {
@@ -131,16 +158,16 @@ export function formatJdRespCitation(cite: string, maxLen = 280): string {
     if (next.length <= maxLen) acc = next;
     else break;
   }
-  if (acc.length >= 28 && /[.!?]"?$/.test(acc)) {
+  if (acc.length >= 28 && isCompleteJdSentence(acc)) {
     return `jd_resp:${acc}`;
   }
   if (acc.length >= 28) {
-    return `jd_resp_excerpt:${acc}…`;
+    return asJdRespExcerpt(acc);
   }
   const cut = trimmed.slice(0, maxLen);
   const at = cut.lastIndexOf(" ");
   const excerpt = (at > 40 ? cut.slice(0, at) : cut).trim();
-  return `jd_resp_excerpt:${excerpt}…`;
+  return asJdRespExcerpt(excerpt);
 }
 
 function isPeopleManagerTitle(title: string): boolean {

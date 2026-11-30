@@ -3,7 +3,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test, before } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,6 +17,7 @@ const ontoBundle = join(root, "test/.cache/capability_ontology.bundle.mjs");
 let matchProfileWithMode;
 let RANKER_VERSIONS;
 let formatJdRespCitation;
+let isCompleteJdSentence;
 let deriveJobIntelligence;
 let transferSupport;
 let isCultureOrBoilerplate;
@@ -41,6 +42,7 @@ before(async () => {
   matchProfileWithMode = mod.matchProfileWithMode;
   RANKER_VERSIONS = mod.RANKER_VERSIONS;
   formatJdRespCitation = mod.formatJdRespCitation;
+  isCompleteJdSentence = mod.isCompleteJdSentence;
   const intel = await import(pathToFileURL(intelBundle).href + `?t=${Date.now()}`);
   deriveJobIntelligence = intel.deriveJobIntelligence;
   isCultureOrBoilerplate = intel.isCultureOrBoilerplate;
@@ -391,43 +393,195 @@ test("deep mode available; legacy clients unaffected by omitted richer fields", 
   assert.equal(legacy.ranking_mode, "legacy");
 });
 
-test("formatJdRespCitation prefers complete sentences; marks excerpts", () => {
-  const short =
-    "We are looking for a Senior Software Engineer II, Applied AI to join our Agentic Systems team, where you'll build AI agents that automate workflows.";
-  const formatted = formatJdRespCitation(short);
-  assert.ok(formatted.startsWith("jd_resp:"));
-  assert.ok(formatted.includes("build AI agents that automate workflows"));
-  // Must not equal the historical hard mid-sentence 120-char cut.
-  const legacyCut = `jd_resp:${short.slice(0, 120)}`;
-  assert.notEqual(formatted, legacyCut);
-  assert.ok(formatted.length > legacyCut.length);
-  assert.ok(!/build AI age$/.test(formatted));
+test("formatJdRespCitation: complete sentences stay jd_resp; mid-word and ellipsis become excerpts", () => {
+  const wrapbook =
+    "We are looking for a Senior Software Engineer II, Applied AI to join our Agentic Systems team, where you'll build AI agents that automate workflows for teams across Wrapbook.";
+  const ravl =
+    "As a Principal Data Engineering leader at RAVL, you will design, define, and elevate enterprise-grade data and AI platforms that are secure, scalable, and high-performance.";
+  assert.equal(isCompleteJdSentence(wrapbook), true);
+  assert.equal(formatJdRespCitation(wrapbook), `jd_resp:${wrapbook}`);
+  assert.equal(formatJdRespCitation(ravl), `jd_resp:${ravl}`);
 
-  const long = `${"Word ".repeat(80)}End sentence one. Second sentence stays out when over budget.`;
-  const excerpted = formatJdRespCitation(long, 120);
-  assert.ok(excerpted.startsWith("jd_resp:") || excerpted.startsWith("jd_resp_excerpt:"));
-  if (excerpted.startsWith("jd_resp_excerpt:")) assert.ok(excerpted.endsWith("…"));
+  // ClickHouse-style: under maxLen but ends mid-word — must be excerpt, not jd_resp.
+  const clickhouse =
+    "We build and maintain the integrations that make ClickHouse accessible to millions of developers, data practitioners, and AI agents worldwide, from high-level data visualization pl";
+  assert.equal(isCompleteJdSentence(clickhouse), false);
+  assert.equal(clickhouse.length, 180);
+  const ch = formatJdRespCitation(clickhouse);
+  assert.ok(ch.startsWith("jd_resp_excerpt:"), ch);
+  assert.ok(!ch.startsWith("jd_resp:We build"), ch);
+  assert.ok(ch.endsWith("…"), ch);
+  assert.ok(ch.includes("visualization pl"), ch);
+
+  // Spellbook-style: source already ends in U+2026 — excerpt, do not double ellipsis.
+  const spellbook = "In this role, you'll work directly with large law firms and in-house legal teams to…";
+  assert.equal(isCompleteJdSentence(spellbook), false);
+  const sp = formatJdRespCitation(spellbook);
+  assert.equal(sp, `jd_resp_excerpt:${spellbook}`);
+  assert.ok(!sp.endsWith("……"), sp);
+
+  // ASCII "..." also counts as existing ellipsis.
+  const asciiEllipsis = "You'll partner directly with internal teams to find high-leve...";
+  assert.equal(formatJdRespCitation(asciiEllipsis), `jd_resp_excerpt:${asciiEllipsis}`);
+
+  // Over-budget path still prefers a complete leading sentence when one fits.
+  const longComplete = `${wrapbook} ${"Word ".repeat(40)} trailing fragment without end`;
+  const longFmt = formatJdRespCitation(longComplete, 200);
+  assert.ok(longFmt.startsWith("jd_resp:"), longFmt);
+  assert.ok(isCompleteJdSentence(longFmt.slice("jd_resp:".length)), longFmt);
 });
 
-test("jd_resp evidence is complete or marked excerpt; scores/order unchanged vs scoring inputs", () => {
-  const r = matchProfileWithMode(snap(liveSnap.jobs), {
-    ...auditProfile,
-    ranking_mode: "contextual",
-    limit: 15,
+test("citation formatting does not change scores/order on 547-job snapshot (vs 31d0bfa)", async () => {
+  // Empirical before/after: rank full live snapshot with parent commit's matcher vs current.
+  // Write beside api/src so relative imports (./job_intelligence, ./match, …) resolve.
+  const oldSrcPath = join(root, "src/.match_contextual_31d0bfa.ts");
+  const oldBundle = join(root, "test/.cache/match_contextual_31d0bfa.bundle.mjs");
+  const repoRoot = join(root, "..");
+  const show = spawnSync("git", ["-C", repoRoot, "show", "31d0bfa:api/src/match_contextual.ts"], {
+    encoding: "utf8",
+    maxBuffer: 5 * 1024 * 1024,
   });
-  const wrap = r.matches.find((m) => m.id === "99a4e275af239ea4");
-  assert.ok(wrap);
-  const pos = wrap.evidence?.positive || [];
-  const cite = pos.find((e) => String(e).startsWith("jd_resp:") || String(e).startsWith("jd_resp_excerpt:"));
-  assert.ok(cite, `expected jd_resp citation in ${pos.join(" | ")}`);
-  if (String(cite).startsWith("jd_resp:")) {
-    const body = String(cite).slice("jd_resp:".length);
-    // Must not be the historical hard mid-sentence 120-char cut of the Wrapbook opener.
-    assert.ok(
-      body.length !== 120 || /[.!?]"?$/.test(body),
-      `suspicious mid-cut citation: ${cite}`,
+  assert.equal(show.status, 0, show.stderr || "git show 31d0bfa failed");
+  const oldSrc = show.stdout || "";
+  assert.ok(oldSrc.includes("formatJdRespCitation"), "failed to load 31d0bfa match_contextual.ts");
+  mkdirSync(dirname(oldBundle), { recursive: true });
+  writeFileSync(oldSrcPath, oldSrc);
+  let oldMatch;
+  try {
+    const buildOld = spawnSync(
+      "npx",
+      ["--yes", "esbuild", oldSrcPath, "--bundle", "--platform=neutral", "--format=esm", `--outfile=${oldBundle}`],
+      { cwd: root, encoding: "utf8" },
     );
-    assert.ok(!/build AI age$/i.test(body), `mid-word cut still present: ${cite}`);
+    assert.equal(buildOld.status, 0, buildOld.stderr || buildOld.stdout);
+    const oldMod = await import(pathToFileURL(oldBundle).href + `?t=${Date.now()}`);
+    oldMatch = oldMod.matchProfileWithMode;
+  } finally {
+    try {
+      unlinkSync(oldSrcPath);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  assert.equal(liveSnap.jobs.length, 547);
+
+  const statedIc = {
+    skills: [
+      "Python",
+      "SQL",
+      "Databricks",
+      "AWS",
+      "Terraform",
+      "RAG",
+      "MCP",
+      "LLM",
+      "LangChain",
+      "agent orchestration",
+      "stakeholder management",
+    ],
+    years_experience: 5,
+    preferred_roles: [
+      "Senior Data Engineer",
+      "Applied AI Engineer",
+      "Forward Deployed Engineer",
+      "Data Platform Engineer",
+    ],
+    preferred_locations: ["Ontario", "ON", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 25,
+    experience_summary:
+      "Hands-on senior IC: Databricks lakehouse, Python/SQL pipelines, AWS/Terraform, RAG/MCP/LLM agent systems. Not seeking people-management roles.",
+    career_direction: "Hands-on senior IC applied AI and data platform engineering; not people management.",
+    capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
+    exclusions: ["onsite only"],
+    hard_requirements: ["Python"],
+  };
+  const diagnosticEm = {
+    skills: statedIc.skills,
+    years_experience: 5,
+    preferred_roles: [
+      "Senior Data Engineer",
+      "Applied AI Engineer",
+      "Forward Deployed Engineer",
+      "Engineering Manager",
+    ],
+    preferred_locations: ["Ontario", "ON", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    limit: 25,
+    experience_summary: "Enterprise data engineering and applied AI: Databricks, RAG, MCP, stakeholder management.",
+    capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
+    exclusions: ["onsite only"],
+    hard_requirements: ["Python"],
+  };
+  const partial = {
+    skills: ["Python", "SQL", "Databricks", "AWS", "Terraform", "RAG", "MCP"],
+    years_experience: 5,
+    preferred_roles: ["Senior Data Engineer", "Applied AI Engineer"],
+    preferred_locations: ["Ontario", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 25,
+    experience_summary: "Senior data engineer with Databricks and AWS.",
+    capability_domains: ["data_engineering", "applied_ai"],
+    exclusions: ["onsite only"],
+    hard_requirements: ["Python"],
+  };
+
+  function scoringFingerprint(result) {
+    return result.matches.map((m) => ({
+      id: m.id,
+      match_score: m.match_score,
+      score_breakdown: m.score_breakdown ?? null,
+      ranking_confidence: m.ranking_confidence ?? null,
+    }));
+  }
+
+  const snapshot = snap(liveSnap.jobs);
+  const profiles = [
+    ["stated_ic", statedIc],
+    ["diagnostic_em", diagnosticEm],
+    ["partial", partial],
+  ];
+  const modes = ["legacy", "contextual", "fast", "deep"];
+  for (const [name, profile] of profiles) {
+    for (const mode of modes) {
+      const input = { ...profile, ranking_mode: mode };
+      const before = oldMatch(snapshot, input);
+      const after = matchProfileWithMode(snapshot, input);
+      assert.deepEqual(
+        scoringFingerprint(after),
+        scoringFingerprint(before),
+        `scores/order diverged for ${name}/${mode}`,
+      );
+      assert.deepEqual(
+        after.matches.map((m) => m.id),
+        before.matches.map((m) => m.id),
+        `rank order diverged for ${name}/${mode}`,
+      );
+    }
+  }
+
+  // Live citation labels after the fix (display only).
+  const ctx = matchProfileWithMode(snapshot, { ...statedIc, ranking_mode: "contextual" });
+  const byId = Object.fromEntries(ctx.matches.map((m) => [m.id, m]));
+  const citeOf = (id) =>
+    (byId[id]?.evidence?.positive || []).find(
+      (e) => String(e).startsWith("jd_resp:") || String(e).startsWith("jd_resp_excerpt:"),
+    );
+  const wrapCite = citeOf("99a4e275af239ea4");
+  assert.ok(wrapCite?.startsWith("jd_resp:"), wrapCite);
+  assert.ok(isCompleteJdSentence(wrapCite.slice("jd_resp:".length)), wrapCite);
+
+  const click = citeOf("6c7833976aeb7d6a");
+  if (click) {
+    assert.ok(click.startsWith("jd_resp_excerpt:"), click);
+  }
+  const spell = citeOf("17c9fd3c7ceb9813");
+  if (spell) {
+    assert.ok(spell.startsWith("jd_resp_excerpt:"), spell);
+    assert.ok(!spell.endsWith("……"), spell);
   }
 });
 
