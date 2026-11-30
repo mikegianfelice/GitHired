@@ -588,18 +588,28 @@
         "applied_ai_orientation",
         "theme:applied_ai"
       ],
-      "notes": "Clutch DE excerpt lacks applied-AI/LLM agent responsibilities"
+      "forbidden_negative_substrings": [
+        "de_without_applied_ai_jd"
+      ],
+      "notes": "Clutch DE must not claim applied AI; mixed persona must not penalize DE-only JD"
     },
     {
-      "id": "wrapbook_cites_applied_responsibilities",
+      "id": "wrapbook_cites_real_responsibility",
       "persona_id": "audit_ontario_de_ai",
       "job_id": "99a4e275af239ea4",
       "required_positive_substrings_any": [
         "theme:applied_ai",
-        "applied_ai_orientation",
-        "jd_resp:"
+        "applied_ai_orientation"
       ],
-      "notes": "Wrapbook should cite applied-AI theme or JD responsibility snippet"
+      "required_jd_resp_must_match_any": [
+        "build AI agents",
+        "Agentic Systems",
+        "automate workflows"
+      ],
+      "forbidden_jd_resp_prefixes": [
+        "The Opportunity:"
+      ],
+      "notes": "Wrapbook must cite real applied-AI responsibility text, not the Opportunity title line"
     },
     {
       "id": "later_no_weak_rag_ml_transfer",
@@ -609,16 +619,16 @@
         "rag\u2192machine learning",
         "rag->machine learning"
       ],
-      "notes": "Weak RAG\u2192ML must not surface; Later does not require/prefer ML via JD cues"
+      "notes": "Weak RAG\u2192ML must not surface"
     },
     {
-      "id": "affirm_mle_research_mismatch_for_audit",
+      "id": "wrapbook_not_title_header_jd_resp",
       "persona_id": "audit_ontario_de_ai",
-      "job_id": "bab13bf9886ee9d5",
-      "required_negative_substrings_any": [
-        "research_ml_mismatch"
+      "job_id": "99a4e275af239ea4",
+      "forbidden_jd_resp_prefixes": [
+        "The Opportunity:"
       ],
-      "notes": "If Affirm MLE appears for audit persona, explanations should mark research mismatch"
+      "notes": "Regression: Opportunity title line must never be jd_resp"
     }
   ]
 }

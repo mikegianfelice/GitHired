@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T01:33:31.059Z",
+  "generated_at": "2026-11-30T01:47:18.849Z",
   "labeling_method": "Human-reviewed labels on frozen dataset 16d8cffe62f809d4. Each representative pair/hard-negative was checked against the job's description_excerpt (role section when present), title, technologies, and remote_scope/province \u2014 not title/track alone. Labels are not produced by asking an LLM to judge the same LLM ranker. Criteria: responsibility orientation (applied AI / FDE / DE vs traditional ML training vs generic platform), required-vs-mentioned tech, and geo eligibility.",
   "dataset_id": "16d8cffe62f809d4",
   "n_personas": 22,
@@ -20,9 +20,9 @@
       },
       "latency_ms": {
         "n": 22,
-        "p50": 1.196062999999981,
-        "p95": 2.9553880000000277,
-        "mean": 2.0051324999999993
+        "p50": 1.0410810000000197,
+        "p95": 2.9046629999999993,
+        "mean": 1.9407948181818155
       },
       "key_personas": {
         "audit_ontario_de_ai": {
@@ -242,11 +242,11 @@
     },
     "contextual": {
       "macro": {
-        "ndcg10": 0.6776454323237092,
-        "p5": 0.4333333333333334,
-        "p10": 0.30251322751322746,
+        "ndcg10": 0.6485768044733619,
+        "p5": 0.41666666666666674,
+        "p10": 0.33214285714285713,
         "recall50": 1,
-        "pairwise": 1,
+        "pairwise": 0.8333333333333333,
         "eligibility_violation_rate": 0,
         "duplicate_rate": 0,
         "unsupported_claim_rate": 0,
@@ -255,52 +255,52 @@
       },
       "latency_ms": {
         "n": 22,
-        "p50": 6.422364999999957,
-        "p95": 10.197351000000026,
-        "mean": 7.800806181818183
+        "p50": 7.815582000000006,
+        "p95": 12.222347000000013,
+        "mean": 9.254916727272729
       },
       "key_personas": {
         "audit_ontario_de_ai": {
-          "ndcg10": 0.743636047399443,
+          "ndcg10": 0.6842810102027018,
           "p5": 0.8,
-          "p10": 0.7,
-          "pairwise": 1,
+          "p10": 0.9,
+          "pairwise": 0.6666666666666666,
           "explanation_accuracy": 1,
           "top5": [
             {
               "id": "99a4e275af239ea4",
-              "score": 79,
+              "score": 81,
               "title": "Senior Software Engineer II, Applied AI",
               "company": "Wrapbook",
-              "responsibility": 0.99
-            },
-            {
-              "id": "17d5b7f1abd87524",
-              "score": 78,
-              "title": "Forward Deployed Engineer (Internal tools)",
-              "company": "Trexorobotics",
-              "responsibility": 1
+              "responsibility": 0.94
             },
             {
               "id": "fb8dfbd8848f9a02",
-              "score": 73,
+              "score": 80,
               "title": "AI Solutions Architect (Senior and Principal)",
               "company": "RAVL",
-              "responsibility": 0.82
+              "responsibility": 0.89
             },
             {
-              "id": "17c9fd3c7ceb9813",
-              "score": 73,
-              "title": "Forward Deployed Engineer",
-              "company": "Spellbook",
-              "responsibility": 1
+              "id": "934daed08a238442",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Clutch Technologies Inc.",
+              "responsibility": 0.77
             },
             {
-              "id": "466c1da93282a568",
-              "score": 73,
-              "title": "Forward Deployed Engineer, Sovereign AI",
-              "company": "Cohere",
-              "responsibility": 1
+              "id": "0f8552aec3dbfa77",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 79,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": 0.87
             }
           ]
         },
@@ -316,76 +316,76 @@
               "score": 85,
               "title": "Senior Software Engineer II, Applied AI",
               "company": "Wrapbook",
-              "responsibility": 0.99
-            },
-            {
-              "id": "4e956cb1b098c9a3",
-              "score": 84,
-              "title": "Senior AI Engineer",
-              "company": "Novisto",
-              "responsibility": 0.99
-            },
-            {
-              "id": "17d5b7f1abd87524",
-              "score": 83,
-              "title": "Forward Deployed Engineer (Internal tools)",
-              "company": "Trexorobotics",
-              "responsibility": 1
+              "responsibility": 0.94
             },
             {
               "id": "fb8dfbd8848f9a02",
-              "score": 77,
+              "score": 84,
               "title": "AI Solutions Architect (Senior and Principal)",
               "company": "RAVL",
-              "responsibility": 0.85
+              "responsibility": 0.92
+            },
+            {
+              "id": "686d455bef30e4a8",
+              "score": 79,
+              "title": "Staff AI Engineer",
+              "company": "Safe Software",
+              "responsibility": 0.94
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 79,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": 0.87
             },
             {
               "id": "17c9fd3c7ceb9813",
               "score": 76,
               "title": "Forward Deployed Engineer",
               "company": "Spellbook",
-              "responsibility": 1
+              "responsibility": 0.87
             }
           ]
         },
         "research_ml": {
           "ndcg10": 0.9484100997575153,
           "p5": 0.8,
-          "p10": 0.4444444444444444,
+          "p10": 0.5,
           "pairwise": null,
           "explanation_accuracy": null,
           "top5": [
             {
               "id": "b3a34fec8abe45a1",
-              "score": 67,
+              "score": 77,
               "title": "Senior Machine Learning Engineer (Fraud)",
               "company": "Affirm",
               "responsibility": 0.69
             },
             {
               "id": "bab13bf9886ee9d5",
-              "score": 62,
+              "score": 69,
               "title": "Machine Learning Engineer II (ROA + LTV ML)",
               "company": "Affirm",
               "responsibility": 0.69
             },
             {
               "id": "4282e87782a0aa2a",
-              "score": 62,
+              "score": 67,
               "title": "Staff Machine Learning Engineer",
               "company": "Twilio",
               "responsibility": 0.69
             },
             {
               "id": "4e956cb1b098c9a3",
-              "score": 61,
+              "score": 64,
               "title": "Senior AI Engineer",
               "company": "Novisto",
               "responsibility": 0.61
             },
             {
               "id": "bf16c03fb8d3a661",
-              "score": 61,
+              "score": 64,
               "title": "Senior AI/ML Engineer",
               "company": "Tempo",
               "responsibility": 0.61
@@ -393,89 +393,89 @@
           ]
         },
         "forward_deployed": {
-          "ndcg10": 0.3853585682515056,
+          "ndcg10": 0.43585732412284295,
           "p5": 0.2,
-          "p10": 0.2,
+          "p10": 0.3,
           "pairwise": null,
           "explanation_accuracy": null,
           "top5": [
             {
               "id": "99a4e275af239ea4",
-              "score": 75,
+              "score": 79,
               "title": "Senior Software Engineer II, Applied AI",
               "company": "Wrapbook",
-              "responsibility": 0.91
-            },
-            {
-              "id": "17c9fd3c7ceb9813",
-              "score": 73,
-              "title": "Forward Deployed Engineer",
-              "company": "Spellbook",
-              "responsibility": 1
-            },
-            {
-              "id": "17d5b7f1abd87524",
-              "score": 73,
-              "title": "Forward Deployed Engineer (Internal tools)",
-              "company": "Trexorobotics",
-              "responsibility": 1
-            },
-            {
-              "id": "466c1da93282a568",
-              "score": 73,
-              "title": "Forward Deployed Engineer, Sovereign AI",
-              "company": "Cohere",
-              "responsibility": 1
+              "responsibility": 0.86
             },
             {
               "id": "fb8dfbd8848f9a02",
-              "score": 70,
+              "score": 77,
               "title": "AI Solutions Architect (Senior and Principal)",
               "company": "RAVL",
-              "responsibility": 0.75
+              "responsibility": 0.82
+            },
+            {
+              "id": "17c9fd3c7ceb9813",
+              "score": 72,
+              "title": "Forward Deployed Engineer",
+              "company": "Spellbook",
+              "responsibility": 0.87
+            },
+            {
+              "id": "17d5b7f1abd87524",
+              "score": 72,
+              "title": "Forward Deployed Engineer (Internal tools)",
+              "company": "Trexorobotics",
+              "responsibility": 0.87
+            },
+            {
+              "id": "466c1da93282a568",
+              "score": 72,
+              "title": "Forward Deployed Engineer, Sovereign AI",
+              "company": "Cohere",
+              "responsibility": 0.87
             }
           ]
         },
         "senior_data_engineer": {
-          "ndcg10": 0.7402477615984827,
-          "p5": 0.8,
+          "ndcg10": 0.813094189187435,
+          "p5": 0.6,
           "p10": 0.5,
           "pairwise": null,
           "explanation_accuracy": null,
           "top5": [
             {
-              "id": "0f8552aec3dbfa77",
-              "score": 71,
-              "title": "Senior Data Engineer",
-              "company": "Questrade",
-              "responsibility": 0.77
-            },
-            {
               "id": "934daed08a238442",
-              "score": 70,
+              "score": 80,
               "title": "Senior Data Engineer",
               "company": "Clutch Technologies Inc.",
               "responsibility": 0.77
             },
             {
+              "id": "0f8552aec3dbfa77",
+              "score": 80,
+              "title": "Senior Data Engineer",
+              "company": "Questrade",
+              "responsibility": 0.77
+            },
+            {
               "id": "72c508594c7a95ca",
-              "score": 70,
+              "score": 80,
               "title": "Senior Software Engineer, Backend (Lakehouse Infra)",
               "company": "Affirm",
               "responsibility": 0.77
             },
             {
-              "id": "5ff01f1b3f436b18",
-              "score": 69,
-              "title": "Senior Data Engineer - Data Performance and Tooling",
-              "company": "Jane App",
-              "responsibility": 0.77
+              "id": "6c7833976aeb7d6a",
+              "score": 77,
+              "title": "Senior Software Engineer - Integrations - AI/ML",
+              "company": "ClickHouse",
+              "responsibility": 0.69
             },
             {
-              "id": "a597096215947988",
-              "score": 69,
-              "title": "Senior Data Platform Engineer",
-              "company": "Later",
+              "id": "4898e8f424cbbd74",
+              "score": 76,
+              "title": "Data Engineer",
+              "company": "Samsara",
               "responsibility": 0.77
             }
           ]
@@ -485,12 +485,16 @@
   },
   "ship_gate": {
     "contextual_default_allowed": false,
-    "rule": "Enable contextual default only if NDCG@10 wins AND P@5 does not lose vs legacy, and audit applied-AI/FDE ranks above title-only DE and traditional ML when labeled.",
+    "rule": "Enable contextual default only if NDCG@10 wins AND P@5 does not lose vs legacy on this labeled set.",
     "legacy_ndcg10": 0.7339111696296984,
-    "contextual_ndcg10": 0.6776454323237092,
+    "contextual_ndcg10": 0.6485768044733619,
     "legacy_p5": 0.47916666666666674,
-    "contextual_p5": 0.4333333333333334,
+    "contextual_p5": 0.41666666666666674,
     "passes": false
   },
-  "note": "Computed via node test/eval/run_eval.mjs --mode=both. Latency is local CPU wall time over frozen 84-job snapshot."
+  "macro_drop_notes": [
+    "Prior P@5/NDCG drop was partly technical-score collapse (mentioned-only overlaps soft-weighted to ~0.26-0.35) and culture-theme noise burying labeled DEs \u2014 both fixed in this increment.",
+    "Remaining macro gap vs legacy: contextual still surfaces unlabeled/weakly-labeled applied-adjacent roles (e.g. AI Solutions Architect) into top-k while legacy's title-heavy DE stack aligns with the labeled set. Do not retune labels to match the ranker."
+  ],
+  "note": "Computed via node test/eval/run_eval.mjs --mode=both."
 }

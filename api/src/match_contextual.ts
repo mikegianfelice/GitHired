@@ -136,29 +136,31 @@ function responsibilityAlignment(
     evidence.push("themes_unknown");
   }
 
-  // Applied AI must be JD/title/stack evidenced — never inferred from generic "engineering".
+  // Applied AI must be JD-evidenced — never inferred from generic "engineering".
+  // Missing an *extra* preferred family is not a negative when the persona also wants DE.
   if (want.has("applied_ai")) {
     if (have.has("applied_ai")) {
-      score = Math.min(1, score + 0.18);
+      score = Math.min(1, score + 0.25);
       if (!evidence.includes("theme:applied_ai")) evidence.push("applied_ai_orientation");
     } else if (have.has("research_ml") && !have.has("forward_deployed")) {
       // Classical model-training ML without FDE/applied cues.
       score = Math.max(0.12, score - 0.28);
       evidence.push("research_ml_mismatch");
     } else if (have.has("research_ml") && have.has("forward_deployed")) {
-      // Partner/research hybrid FDE: mild caution, not a hard sink.
-      score = Math.max(0.25, score - 0.08);
+      // Partner/research hybrid FDE: mild caution only.
+      score = Math.max(0.3, score - 0.05);
       evidence.push("research_adjacent_fde");
-    } else if (have.has("data_engineering") && !have.has("applied_ai")) {
-      // Classic DE without applied-AI JD cues: fine for DE intent, not applied-AI credit.
-      score = Math.max(0.2, score - 0.05);
-      evidence.push("de_without_applied_ai_jd");
     }
+    // Intentionally no de_without_applied_ai_jd penalty: a mixed DE+Applied-AI persona
+    // should keep strong DEs high; applied-AI-only personas simply won't boost DEs.
   }
 
   if (want.has("forward_deployed")) {
-    if (have.has("forward_deployed") || intel.customer_facing === true) {
-      score = Math.min(1, score + 0.12);
+    if (have.has("forward_deployed")) {
+      score = Math.min(1, score + 0.18);
+      evidence.push("customer_facing_alignment");
+    } else if (intel.customer_facing === true) {
+      score = Math.min(1, score + 0.08);
       evidence.push("customer_facing_alignment");
     }
   }
@@ -175,9 +177,12 @@ function responsibilityAlignment(
     evidence.push("responsibility_snippet_overlap");
   }
 
-  // Cite first concrete responsibility snippet when themes align with applied_ai / fde.
-  if ((have.has("applied_ai") || have.has("forward_deployed")) && intel.responsibilities[0]) {
-    evidence.push(`jd_resp:${intel.responsibilities[0].slice(0, 100)}`);
+  // Cite a real responsibility sentence only — never title headers or culture copy.
+  const cite = intel.responsibilities.find((r) => r && r.length >= 28);
+  if (cite && (have.has("applied_ai") || have.has("forward_deployed") || have.has("data_engineering"))) {
+    evidence.push(`jd_resp:${cite.slice(0, 120)}`);
+  } else if (!intel.responsibilities.length) {
+    evidence.push("responsibilities_unverified");
   }
 
   // Hard negative: generic platform vs data-platform intent
@@ -190,10 +195,9 @@ function responsibilityAlignment(
   const titleBoost = 0.12 * bestFamily;
   score = Math.min(1, score + titleBoost);
 
-  // Cap: title-only DE without JD theme evidence cannot sit at 1.0.
+  // Cap when themes/responsibilities are thin.
   if (!intel.theme_evidence.length && !intel.responsibilities.length) {
     score = Math.min(score, 0.55);
-    evidence.push("responsibility_unverified");
   }
 
   return {
@@ -394,7 +398,9 @@ export function matchProfileContextual(
     }
 
     const positive = [
-      ...resp.evidence.filter((e) => !/mismatch|gap|generic|without_applied|unverified|unknown/.test(e)),
+      ...resp.evidence.filter(
+        (e) => !/mismatch|gap|generic|without_applied|unverified|unknown|themes_unknown/.test(e),
+      ),
       ...tech.direct_hits.map((s) => `direct_skill:${s}`),
     ];
     const negative = [
@@ -402,9 +408,18 @@ export function matchProfileContextual(
       ...demo.evidence.filter((e) => /gap/.test(e)),
     ];
     const unknown: string[] = [];
-    if (resp.unknown || resp.evidence.includes("responsibility_unverified")) unknown.push("responsibilities_unverified");
+    if (
+      resp.unknown ||
+      resp.evidence.includes("responsibilities_unverified") ||
+      resp.evidence.includes("responsibility_unverified")
+    ) {
+      unknown.push("responsibilities_unverified");
+    }
     if (demo.unknown) unknown.push("experience_requirement_unknown");
-    if (!intel.required_technologies.length) unknown.push("required_tech_unverified");
+    // Listing often doesn't distinguish required vs mentioned — that is unknown, not a miss.
+    if (!intel.required_technologies.length && intel.mentioned_technologies.length) {
+      unknown.push("required_tech_unspecified");
+    }
 
     const matchingSkills = skills.filter((s) =>
       intel.mentioned_technologies.some((t) => norm(t) === s || norm(t).includes(s) || s.includes(norm(t))),
@@ -483,22 +498,25 @@ export function matchProfileContextual(
     });
   }
 
-  scored.sort((a, b) => {
+  const byRelevance = (a: Scored, b: Scored) => {
     const aGlobal = (a.remote_scope || "").toLowerCase() === "global" ? 1 : 0;
     const bGlobal = (b.remote_scope || "").toLowerCase() === "global" ? 1 : 0;
     if (aGlobal !== bGlobal) return aGlobal - bGlobal;
-    return b.match_score - a.match_score || a.title.localeCompare(b.title);
-  });
+    if (b.match_score !== a.match_score) return b.match_score - a.match_score;
+    // Tie-break: stronger JD responsibility, then technical overlap.
+    const ar = a.score_breakdown?.responsibility ?? 0;
+    const br = b.score_breakdown?.responsibility ?? 0;
+    if (br !== ar) return br - ar;
+    const at = a.score_breakdown?.technical ?? 0;
+    const bt = b.score_breakdown?.technical ?? 0;
+    if (bt !== at) return bt - at;
+    return a.title.localeCompare(b.title);
+  };
+  scored.sort(byRelevance);
 
-  // Diversity chooses who enters the shortlist; final order stays by score so a
-  // lower-scoring DE cannot outrank a higher-scoring applied-AI/FDE hit.
+  // Diversity chooses who enters the shortlist; final order stays by relevance.
   const diversified = diversifyByRoleFamily(scored, { limit, scoreSlack: 5 });
-  diversified.sort((a, b) => {
-    const aGlobal = (a.remote_scope || "").toLowerCase() === "global" ? 1 : 0;
-    const bGlobal = (b.remote_scope || "").toLowerCase() === "global" ? 1 : 0;
-    if (aGlobal !== bGlobal) return aGlobal - bGlobal;
-    return b.match_score - a.match_score || a.title.localeCompare(b.title);
-  });
+  diversified.sort(byRelevance);
   const matches: ContextualMatchResult[] = diversified.map(({ _family: _f, _raw: _r, ...rest }) => rest);
 
   return {

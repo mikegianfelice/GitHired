@@ -2,6 +2,9 @@
  * In-repo capability ontology (Phase 4). Weighted directional transfers — not identity.
  * Transfer evidence is only surfaced when the JOB requires or prefers the target capability.
  * Weak edges (weight < 0.5) never appear as positive/transferable evidence.
+ *
+ * Direct skill overlaps against job technology tags score at full weight. Required vs
+ * mentioned affects transfer evidence and gaps — not crushing confirmed tag overlap.
  */
 import ontologyJson from "../data/capability_ontology.json";
 
@@ -39,19 +42,19 @@ export interface TransferSupportResult {
 /**
  * @param profileSkills candidate skills
  * @param jobScoredTech technologies the job requires or prefers (NOT mentioned-only)
- * @param jobMentionedTech optional broader tech list for weak direct-overlap scoring only
+ * @param jobMentionedTech job technology tags (confirmed listing tags)
  */
 export function transferSupport(
   profileSkills: string[],
   jobScoredTech: string[],
   jobMentionedTech: string[] = [],
 ): TransferSupportResult {
-  const profile = new Set(profileSkills.map(canon).filter(Boolean));
+  const profile = [...new Set(profileSkills.map(canon).filter(Boolean))];
   const scored = new Set(jobScoredTech.map(canon).filter(Boolean));
   const mentioned = new Set(
     [...jobScoredTech, ...jobMentionedTech].map(canon).filter(Boolean),
   );
-  if (!profile.size || !mentioned.size) {
+  if (!profile.length || !mentioned.size) {
     return { score: 0, evidence: [], direct_hits: [] };
   }
 
@@ -59,24 +62,25 @@ export function transferSupport(
   for (const s of profile) {
     if (mentioned.has(s)) directHits.push(s);
   }
-  // Prefer direct hits against required/preferred when scoring.
-  let scoredDirect = 0;
-  for (const s of profile) if (scored.has(s)) scoredDirect += 1;
-  let mentionedDirect = 0;
-  for (const s of profile) if (mentioned.has(s) && !scored.has(s)) mentionedDirect += 1;
-  const directScore = Math.min(
-    1,
-    (scoredDirect + 0.35 * mentionedDirect) / Math.max(1, Math.min(4, profile.size)),
-  );
+
+  // Full credit for confirmed tag overlaps. Denominator is min(4, profile skill count)
+  // so 4 matching skills → 1.0 (not 0.35 from a soft mentioned coefficient).
+  const directScore = Math.min(1, directHits.length / Math.max(1, Math.min(4, profile.length)));
+
+  // Small bonus when overlaps land in required/preferred (when the JD distinguishes).
+  let scoredHits = 0;
+  for (const s of directHits) if (scored.has(s)) scoredHits += 1;
+  const requiredBonus =
+    scored.size > 0 && scoredHits > 0 ? Math.min(0.1, 0.03 * scoredHits) : 0;
 
   let bestTransfer = 0;
   const evidence: string[] = [];
+  const profileSet = new Set(profile);
   for (const edge of doc.transfers || []) {
     const from = canon(edge.from);
     const to = canon(edge.to);
     const weight = Number(edge.weight) || 0;
-    if (!profile.has(from)) continue;
-    // Spec: transfers only count when the job actually requires or prefers the target.
+    if (!profileSet.has(from)) continue;
     if (!scored.has(to)) continue;
     if (isExplicitNonTransfer(from, to)) continue;
     bestTransfer = Math.max(bestTransfer, weight);
@@ -86,7 +90,7 @@ export function transferSupport(
   }
 
   const transferScore = bestTransfer >= EVIDENCE_WEIGHT_MIN ? bestTransfer * 0.85 : bestTransfer * 0.35;
-  const score = Math.max(directScore, transferScore);
+  const score = Math.min(1, Math.max(directScore + requiredBonus, transferScore));
   return { score, evidence, direct_hits: directHits };
 }
 

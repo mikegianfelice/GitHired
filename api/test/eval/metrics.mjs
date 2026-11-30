@@ -61,7 +61,6 @@ export function duplicateRate(ranked) {
 }
 
 export function unsupportedClaimRate(ranked) {
-  // Legacy leftover-skill gap phrasing, or contextual gaps inventing requirements without cues.
   if (!ranked.length) return 0;
   let bad = 0;
   for (const m of ranked) {
@@ -76,7 +75,6 @@ export function explanationHasHireProbabilityClaim(ranked) {
   let bad = 0;
   for (const m of ranked) {
     const text = m.explanation || "";
-    // Disclaimers like "not a hire probability" are correct; only flag affirmative claims.
     if (/\bnot\s+(?:a\s+)?hire probability\b/i.test(text)) continue;
     if (
       /\bhire probability\b|\bprobability of being hired\b|\bchance of (?:getting|being) hired\b/i.test(
@@ -95,9 +93,15 @@ export function percentile(sortedAsc, p) {
   return sortedAsc[i];
 }
 
+function jdRespCitations(positiveList) {
+  return (positiveList || [])
+    .filter((e) => String(e).toLowerCase().startsWith("jd_resp:"))
+    .map((e) => String(e).slice("jd_resp:".length));
+}
+
 /**
  * Evaluate curated explanation checks against a match row's evidence/explanation.
- * Returns { pass, total, failed: [...] }.
+ * Tight checks: jd_resp content, forbidden negatives, transferable noise.
  */
 export function explanationAccuracy(matchesById, checks) {
   if (!checks?.length) return { pass: 0, total: 0, rate: null, failed: [] };
@@ -106,23 +110,35 @@ export function explanationAccuracy(matchesById, checks) {
   for (const c of checks) {
     const m = matchesById.get(c.job_id);
     if (!m) {
-      // Job not returned — only fail if the check required positive evidence on a hit.
-      if (c.required_positive_substrings_any?.length) {
+      if (
+        c.required_positive_substrings_any?.length ||
+        c.required_jd_resp_must_match_any?.length
+      ) {
         failed.push({ id: c.id, reason: "job_not_in_results" });
       } else {
         pass += 1;
       }
       continue;
     }
-    const positive = [...(m.evidence?.positive || []), m.explanation || ""].join("\n").toLowerCase();
+    const positiveList = m.evidence?.positive || [];
+    const positive = [...positiveList, m.explanation || ""].join("\n").toLowerCase();
     const negative = [...(m.evidence?.negative || [])].join("\n").toLowerCase();
     const transferable = [...(m.evidence?.transferable || [])].join("\n").toLowerCase();
+    const jdResps = jdRespCitations(positiveList);
     let ok = true;
     let reason = "";
+
     for (const s of c.forbidden_positive_substrings || []) {
       if (positive.includes(String(s).toLowerCase())) {
         ok = false;
         reason = `forbidden_positive:${s}`;
+        break;
+      }
+    }
+    for (const s of c.forbidden_negative_substrings || []) {
+      if (negative.includes(String(s).toLowerCase())) {
+        ok = false;
+        reason = `forbidden_negative:${s}`;
         break;
       }
     }
@@ -133,6 +149,13 @@ export function explanationAccuracy(matchesById, checks) {
         break;
       }
     }
+    for (const prefix of c.forbidden_jd_resp_prefixes || []) {
+      if (jdResps.some((j) => j.toLowerCase().startsWith(String(prefix).toLowerCase()))) {
+        ok = false;
+        reason = `forbidden_jd_resp_prefix:${prefix}`;
+        break;
+      }
+    }
     if (ok && c.required_positive_substrings_any?.length) {
       const hit = c.required_positive_substrings_any.some((s) =>
         positive.includes(String(s).toLowerCase()),
@@ -140,6 +163,20 @@ export function explanationAccuracy(matchesById, checks) {
       if (!hit) {
         ok = false;
         reason = "missing_required_positive";
+      }
+    }
+    if (ok && c.required_jd_resp_must_match_any?.length) {
+      if (!jdResps.length) {
+        ok = false;
+        reason = "missing_jd_resp";
+      } else {
+        const hit = c.required_jd_resp_must_match_any.some((needle) =>
+          jdResps.some((j) => j.toLowerCase().includes(String(needle).toLowerCase())),
+        );
+        if (!hit) {
+          ok = false;
+          reason = "jd_resp_missing_required_content";
+        }
       }
     }
     if (ok && c.required_negative_substrings_any?.length) {

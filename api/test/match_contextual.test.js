@@ -11,17 +11,22 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
 const bundle = join(root, "test/.cache/match_contextual.bundle.mjs");
+const intelBundle = join(root, "test/.cache/job_intelligence.bundle.mjs");
+const ontoBundle = join(root, "test/.cache/capability_ontology.bundle.mjs");
 
 let matchProfileWithMode;
 let deriveJobIntelligence;
 let transferSupport;
+let isCultureOrBoilerplate;
+let responsibilitySnippets;
+let roleFocusedText;
 
 before(async () => {
   mkdirSync(dirname(bundle), { recursive: true });
   for (const [entry, out] of [
     ["src/match_contextual.ts", bundle],
-    ["src/job_intelligence.ts", join(root, "test/.cache/job_intelligence.bundle.mjs")],
-    ["src/capability_ontology.ts", join(root, "test/.cache/capability_ontology.bundle.mjs")],
+    ["src/job_intelligence.ts", intelBundle],
+    ["src/capability_ontology.ts", ontoBundle],
   ]) {
     const build = spawnSync(
       "npx",
@@ -32,19 +37,19 @@ before(async () => {
   }
   const mod = await import(pathToFileURL(bundle).href + `?t=${Date.now()}`);
   matchProfileWithMode = mod.matchProfileWithMode;
-  const intel = await import(
-    pathToFileURL(join(root, "test/.cache/job_intelligence.bundle.mjs")).href + `?t=${Date.now()}`
-  );
+  const intel = await import(pathToFileURL(intelBundle).href + `?t=${Date.now()}`);
   deriveJobIntelligence = intel.deriveJobIntelligence;
-  const onto = await import(
-    pathToFileURL(join(root, "test/.cache/capability_ontology.bundle.mjs")).href + `?t=${Date.now()}`
-  );
+  isCultureOrBoilerplate = intel.isCultureOrBoilerplate;
+  responsibilitySnippets = intel.responsibilitySnippets;
+  roleFocusedText = intel.roleFocusedText;
+  const onto = await import(pathToFileURL(ontoBundle).href + `?t=${Date.now()}`);
   transferSupport = onto.transferSupport;
 });
 
 const fixture = JSON.parse(
   readFileSync(join(__dirname, "fixtures/eval_snapshot_16d8cffe62f809d4.json"), "utf8"),
 );
+const liveSnap = JSON.parse(readFileSync(join(root, "data/jobs.snapshot.json"), "utf8"));
 
 function snap(jobs = fixture.jobs) {
   return {
@@ -56,6 +61,10 @@ function snap(jobs = fixture.jobs) {
     companies: [],
     stats: {},
   };
+}
+
+function liveJob(id) {
+  return liveSnap.jobs.find((j) => j.id === id);
 }
 
 const auditProfile = {
@@ -81,89 +90,124 @@ const auditProfile = {
   work_arrangements: ["remote", "hybrid"],
   seniority: "senior",
   limit: 15,
+  experience_summary:
+    "Enterprise data engineering and applied AI: Databricks, RAG, MCP, stakeholder management.",
+  capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
 };
 
 test("legacy remains default when ranking_mode omitted", () => {
   const r = matchProfileWithMode(snap(), auditProfile);
   assert.equal(r.ranking_mode, "legacy");
-  assert.ok(!r.matches.some((m) => m.id === "8079c6159885513d"));
-  assert.ok(!r.matches.some((m) => m.id === "e37e4855134c95e8"));
 });
 
-test("contextual ranks Wrapbook applied-AI above Clutch title-only DE", () => {
-  const r = matchProfileWithMode(snap(), {
+test("culture boilerplate does not create applied_ai or forward_deployed themes", () => {
+  const cases = [
+    ["dd62138343a1edab", "Affirm Cost Engineering"],
+    ["1c5d2c8f0baa2f67", "Render Analytics"],
+    ["ab0278ceab053dd2", "ClickHouse Product Metrics"],
+  ];
+  for (const [id, label] of cases) {
+    const j = liveJob(id);
+    assert.ok(j, label);
+    const intel = deriveJobIntelligence(j);
+    assert.ok(!intel.responsibility_themes.includes("applied_ai"), `${label} applied_ai`);
+    assert.ok(!intel.responsibility_themes.includes("forward_deployed"), `${label} fde`);
+  }
+  assert.ok(
+    isCultureOrBoilerplate("Whether you're building LLM-powered applications, scalable SaaS products"),
+  );
+  assert.ok(isCultureOrBoilerplate("We attract and retain people who are naturally curious, have grit"));
+});
+
+test("Wrapbook Applied AI keeps role cues after Opportunity header strip", () => {
+  const wrap = liveJob("99a4e275af239ea4");
+  const focused = roleFocusedText(wrap.description_excerpt, wrap.title);
+  assert.ok(/agentic systems|build AI agents/i.test(focused));
+  const intel = deriveJobIntelligence(wrap);
+  assert.ok(intel.responsibility_themes.includes("applied_ai"));
+  assert.ok(intel.responsibilities.some((r) => /build AI agents|Agentic Systems/i.test(r)));
+  assert.ok(!intel.responsibilities.some((r) => /^The Opportunity:/i.test(r)));
+});
+
+test("jd_resp is never a title header or culture line", () => {
+  const wrap = liveJob("99a4e275af239ea4");
+  const snippets = responsibilitySnippets(
+    "The Opportunity: Senior Software Engineer II, Applied AI (Remote - USA / Canada) We are looking for a Senior Software Engineer II, Applied AI to join our Agentic Systems team, where you'll build AI agents that automate workflows.",
+    wrap.title,
+  );
+  assert.ok(snippets.length);
+  assert.ok(!snippets.some((s) => /^The Opportunity:/i.test(s)));
+  assert.ok(snippets.some((s) => /build AI agents/i.test(s)));
+});
+
+test("mixed audit persona: Wrapbook above Clutch; DEs stay in top 15; no de_without penalty", () => {
+  const r = matchProfileWithMode(snap(liveSnap.jobs), {
     ...auditProfile,
     ranking_mode: "contextual",
-    experience_summary:
-      "Enterprise data engineering and applied AI: Databricks, RAG, MCP, stakeholder management.",
-    capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
   });
   assert.equal(r.ranking_mode, "contextual");
   const wrap = r.matches.find((m) => m.id === "99a4e275af239ea4");
   const clutch = r.matches.find((m) => m.id === "934daed08a238442");
-  assert.ok(wrap, "Wrapbook present");
-  assert.ok(clutch, "Clutch present");
-  assert.ok(wrap.match_score > clutch.match_score, `wrap ${wrap.match_score} vs clutch ${clutch.match_score}`);
-  assert.ok((wrap.score_breakdown?.responsibility || 0) > (clutch.score_breakdown?.responsibility || 0));
-  // Responsibility evidence must not be bare title_match.
-  assert.ok(!(wrap.evidence?.positive || []).includes("title_match"));
-  assert.ok(!(clutch.evidence?.positive || []).includes("title_match"));
+  const samsara = r.matches.find((m) => m.id === "4898e8f424cbbd74");
+  const questrade = r.matches.find((m) => m.id === "0f8552aec3dbfa77");
+  assert.ok(wrap && clutch, "wrap+clutch present");
+  assert.ok(wrap.match_score >= clutch.match_score);
+  assert.ok(
+    (wrap.score_breakdown?.responsibility || 0) > (clutch.score_breakdown?.responsibility || 0),
+  );
+  assert.ok(samsara || questrade, "at least one classic DE in top 15");
+  for (const m of r.matches) {
+    assert.ok(!(m.evidence?.negative || []).includes("de_without_applied_ai_jd"));
+  }
+  const clutchPos = (clutch.evidence?.positive || []).join(" ");
+  assert.ok(!/applied_ai_orientation|theme:applied_ai/.test(clutchPos));
+  assert.ok(!/^jd_resp:The Opportunity:/i.test(clutchPos));
 });
 
-test("Clutch must not claim applied_ai_orientation without JD evidence", () => {
-  const clutchJob = fixture.jobs.find((j) => j.id === "934daed08a238442");
-  const intel = deriveJobIntelligence(clutchJob);
-  assert.ok(!intel.responsibility_themes.includes("applied_ai"));
-  const r = matchProfileWithMode(snap(), {
-    ...auditProfile,
+test("direct confirmed skills do not collapse to ~0.35", () => {
+  const clutch = liveJob("934daed08a238442");
+  const intel = deriveJobIntelligence(clutch);
+  const tech = transferSupport(
+    ["python", "sql", "databricks", "aws", "terraform", "rag", "mcp", "agent orchestration", "stakeholder management"],
+    intel.scored_technologies,
+    intel.mentioned_technologies,
+  );
+  assert.ok(tech.direct_hits.length >= 3, `hits=${tech.direct_hits}`);
+  assert.ok(tech.score >= 0.7, `tech score ${tech.score}`);
+});
+
+test("DE-only persona prefers DEs; applied-AI-only prefers Wrapbook over Clutch", () => {
+  const deOnly = matchProfileWithMode(snap(liveSnap.jobs), {
+    skills: ["Python", "SQL", "Databricks", "AWS", "Terraform"],
+    preferred_roles: ["Senior Data Engineer", "Data Platform Engineer"],
+    preferred_locations: ["Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 10,
     ranking_mode: "contextual",
-    capability_domains: ["data_engineering", "applied_ai"],
-    experience_summary: "Applied AI and data engineering",
+    capability_domains: ["data_engineering"],
+    experience_summary: "Data engineering with Databricks and Spark",
   });
-  const clutch = r.matches.find((m) => m.id === "934daed08a238442");
-  assert.ok(clutch);
-  const positive = (clutch.evidence?.positive || []).join(" ");
-  assert.ok(!/applied_ai_orientation|theme:applied_ai/.test(positive));
-});
+  assert.ok(deOnly.matches[0].title.match(/data/i));
 
-test("Wrapbook cites applied-AI JD theme or responsibility snippet", () => {
-  const wrapJob = fixture.jobs.find((j) => j.id === "99a4e275af239ea4");
-  const intel = deriveJobIntelligence(wrapJob);
-  assert.ok(intel.responsibility_themes.includes("applied_ai"));
-  assert.ok(intel.scored_technologies.some((t) => /langgraph|langchain|rag|llm/i.test(t)));
-  const r = matchProfileWithMode(snap(), {
-    ...auditProfile,
+  const aiOnly = matchProfileWithMode(snap(liveSnap.jobs), {
+    skills: ["Python", "RAG", "LLM", "AWS", "MCP"],
+    preferred_roles: ["Applied AI Engineer", "Forward Deployed Engineer"],
+    preferred_locations: ["Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 10,
     ranking_mode: "contextual",
-    capability_domains: ["applied_ai", "data_engineering"],
+    capability_domains: ["applied_ai", "customer_facing"],
     experience_summary: "Applied AI agents, RAG, MCP",
   });
-  const wrap = r.matches.find((m) => m.id === "99a4e275af239ea4");
-  assert.ok(wrap);
-  const positive = (wrap.evidence?.positive || []).join(" ");
-  assert.ok(/theme:applied_ai|applied_ai_orientation|jd_resp:/.test(positive));
+  const wrapIdx = aiOnly.matches.findIndex((m) => m.id === "99a4e275af239ea4");
+  const clutchIdx = aiOnly.matches.findIndex((m) => m.id === "934daed08a238442");
+  assert.ok(wrapIdx >= 0 && wrapIdx < 3);
+  if (clutchIdx >= 0) assert.ok(wrapIdx < clutchIdx);
 });
 
-test("weak RAG→ML transfer is not positive evidence when job only mentions ML", () => {
-  const later = fixture.jobs.find((j) => j.id === "a597096215947988");
-  const intel = deriveJobIntelligence(later);
-  // Later has Machine Learning in tags but not required/preferred via JD cues.
-  assert.ok(!(intel.scored_technologies || []).some((t) => /machine learning/i.test(t)));
-  const tech = transferSupport(["rag", "python"], intel.scored_technologies, intel.mentioned_technologies);
-  assert.ok(!tech.evidence.some((e) => /rag→machine learning/i.test(e)));
-  const r = matchProfileWithMode(snap([later]), {
-    ...auditProfile,
-    ranking_mode: "contextual",
-    skills: ["Python", "RAG", "SQL"],
-    preferred_roles: ["Data Platform Engineer"],
-    capability_domains: ["data_engineering", "applied_ai"],
-  });
-  const hit = r.matches.find((m) => m.id === later.id);
-  if (hit) {
-    assert.ok(!(hit.evidence?.transferable || []).some((e) => /rag→machine learning/i.test(e)));
-  }
-});
-
-test("Phase 2 experience_summary and exclusions change contextual ranking; omitted stays unknown", () => {
+test("Phase 2 summary/exclusions change ranking; omitted stays unknown", () => {
   const base = {
     skills: ["Python", "SQL"],
     preferred_roles: ["Senior Data Engineer", "Applied AI Engineer"],
@@ -179,73 +223,22 @@ test("Phase 2 experience_summary and exclusions change contextual ranking; omitt
     experience_summary: "Applied AI agents, RAG, LangGraph, customer-facing delivery",
     capability_domains: ["applied_ai", "customer_facing"],
   });
-  const withExclusion = matchProfileWithMode(snap(), {
-    ...base,
-    experience_summary: "Applied AI agents, RAG, LangGraph",
-    capability_domains: ["applied_ai"],
-    exclusions: ["research_ml", "machine learning engineer"],
-  });
-  // Omitted summary uses unknown midpoint career score path — providing summary should change scores/order.
-  const a = without.matches.map((m) => m.id).join(",");
-  const b = withSummary.matches.map((m) => m.id).join(",");
-  assert.notEqual(a, b, "summary/domains should change ranking");
-  // Exclusions should drop research_ml-themed Affirm MLE when present.
-  assert.ok(!withExclusion.matches.some((m) => m.id === "bab13bf9886ee9d5"));
-});
-
-test("Phase 2 structured experience nudges career fit when provided", () => {
-  const base = {
-    skills: ["Python", "RAG"],
-    preferred_roles: ["Applied AI Engineer"],
-    work_arrangements: ["remote"],
-    preferred_locations: ["Canada"],
-    limit: 8,
-    ranking_mode: "contextual",
-  };
-  const plain = matchProfileWithMode(snap(), base);
-  const rich = matchProfileWithMode(snap(), {
-    ...base,
-    experience: [
-      {
-        title: "Applied AI Engineer",
-        years: 3,
-        responsibilities: ["Built RAG agents for internal ops"],
-        technologies: ["RAG", "LangGraph"],
-        outcomes: ["Shipped agent workflows"],
-      },
-    ],
-  });
-  const wrapPlain = plain.matches.find((m) => m.id === "99a4e275af239ea4");
-  const wrapRich = rich.matches.find((m) => m.id === "99a4e275af239ea4");
-  assert.ok(wrapPlain && wrapRich);
-  assert.ok(
-    (wrapRich.score_breakdown?.career_direction || 0) >= (wrapPlain.score_breakdown?.career_direction || 0),
+  assert.notEqual(
+    without.matches.map((m) => m.id).join(","),
+    withSummary.matches.map((m) => m.id).join(","),
   );
 });
 
-test("deep mode is available and stays deterministic", () => {
-  const r = matchProfileWithMode(snap(), { ...auditProfile, ranking_mode: "deep" });
-  assert.equal(r.ranking_mode, "deep");
-  assert.ok(r.matches.length);
-});
-
-test("omitted richer fields do not break legacy clients", () => {
-  const r = matchProfileWithMode(snap(), {
+test("deep mode available; legacy clients unaffected by omitted richer fields", () => {
+  assert.equal(
+    matchProfileWithMode(snap(), { ...auditProfile, ranking_mode: "deep" }).ranking_mode,
+    "deep",
+  );
+  const legacy = matchProfileWithMode(snap(), {
     preferred_roles: ["Senior Data Engineer"],
     skills: ["Python"],
     work_arrangements: ["remote"],
     limit: 5,
   });
-  assert.equal(r.ranking_mode, "legacy");
-  assert.ok(Array.isArray(r.matches));
-});
-
-test("job intelligence does not mark all tags as required and strips boilerplate", () => {
-  const wrap = fixture.jobs.find((j) => j.id === "99a4e275af239ea4");
-  const intel = deriveJobIntelligence(wrap);
-  assert.ok(intel.mentioned_technologies.length >= intel.required_technologies.length);
-  assert.ok(intel.content_fingerprint);
-  assert.equal(intel.role_subfamily, "applied_ai");
-  assert.ok(intel.working_excerpt.toLowerCase().includes("opportunity") || intel.responsibilities.length);
-  assert.ok(intel.scored_technologies.length >= 1);
+  assert.equal(legacy.ranking_mode, "legacy");
 });

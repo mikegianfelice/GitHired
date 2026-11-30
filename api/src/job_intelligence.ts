@@ -1,6 +1,9 @@
 /**
  * Deterministic job intelligence derived from title/track/technologies/excerpt.
  * Request-time only — does not grow the Worker snapshot. Treat JD text as untrusted data.
+ *
+ * Themes and jd_resp citations must come from role/responsibilities text — never from
+ * company boilerplate, benefits, or "we use LLMs/copilots" culture copy.
  */
 import type { ApiJob } from "./types";
 
@@ -22,15 +25,13 @@ export interface JobIntelligence {
   preferred_technologies: string[];
   optional_technologies: string[];
   mentioned_technologies: string[];
-  /** Required + preferred only — use for ontology transfer evidence. */
+  /** Required + preferred when cues exist; otherwise empty (tags stay mentioned-only). */
   scored_technologies: string[];
   experience_years_min: number | null;
   ownership_signals: string[];
   responsibilities: string[];
-  /** Themes evidenced from JD excerpt / title (not title-token alone). */
   responsibility_themes: ResponsibilityTheme[];
   theme_evidence: string[];
-  /** Body text used for cues after stripping leading company boilerplate when possible. */
   working_excerpt: string;
   evidence: string[];
   content_fingerprint: string;
@@ -62,17 +63,82 @@ export function workingExcerpt(excerpt: string): string {
     /responsibilities\b/i,
     /day-to-day\b/i,
     /ABOUT THE ROLE\b/,
+    /\bis on the hunt for\b/i,
+    /\bwe are looking for\b/i,
+    /\bwe're looking for\b/i,
   ];
   let best = -1;
   for (const re of markers) {
     const m = excerpt.match(re);
-    if (m && m.index != null && (best < 0 || m.index < best || best < 0)) {
-      // Prefer the earliest substantive marker after ~80 chars of fluff when present.
+    if (m && m.index != null) {
       if (best < 0 || m.index < best) best = m.index;
     }
   }
   if (best >= 40) return excerpt.slice(best).trim();
   return excerpt.trim();
+}
+
+/** Company culture / marketing / benefits — must not drive themes or jd_resp. */
+export function isCultureOrBoilerplate(text: string): boolean {
+  const s = text.toLowerCase();
+  return (
+    /\bwhether you'?re building\b/.test(s) ||
+    /\bwe attract and retain\b/.test(s) ||
+    /\bwe exist for the moments\b/.test(s) ||
+    /\bwho we are\b/.test(s) ||
+    /\babout us\b/.test(s) ||
+    /\bour mission is\b/.test(s) ||
+    /\beliminate the tradeoff\b/.test(s) ||
+    /\bbacked by\b/.test(s) ||
+    /\bfortune 500\b/.test(s) ||
+    /\bbenefits\b/.test(s) ||
+    /\bperks\b/.test(s) ||
+    /\b#oneteam\b/.test(s) ||
+    /\btake your career to new heights\b/.test(s) ||
+    /\bcompensation and incentives\b/.test(s) ||
+    /\breturn on your career investment\b/.test(s)
+  );
+}
+
+/**
+ * Strip leading "The Opportunity: <title echo>" headers while keeping the real JD sentence
+ * that often follows on the same line without a period.
+ */
+export function stripOpportunityHeader(text: string): string {
+  return text
+    .replace(
+      /^the opportunity\s*:[^\n.?!]{0,120}?(?=\s+(?:we are looking|we're looking|you'?ll|you will|in this role|as a )\b)/i,
+      "",
+    )
+    .replace(/^about the role\s*[:\-–]?\s*/i, "")
+    .trim();
+}
+
+/** True when the sentence is ONLY a title/header echo, not role work. */
+export function isTitleRestatement(text: string, jobTitle = ""): boolean {
+  const s = stripOpportunityHeader(text.trim());
+  if (!s) return true;
+  // Header-only leftovers like "Senior Software Engineer II, Applied AI (Remote - USA / Canada)"
+  if (s.length < 90 && jobTitle && norm(s).includes(norm(jobTitle).slice(0, 20))) return true;
+  if (/^about the role\b/i.test(text.trim()) && s.length < 40) return true;
+  return false;
+}
+
+/** Drop culture sentences from a body for theme/responsibility detection. */
+export function roleFocusedText(body: string, jobTitle = ""): string {
+  if (!body) return "";
+  // Normalize "The Opportunity: Title ... We are looking" into usable role text.
+  const normalized = stripOpportunityHeader(body);
+  const parts = normalized.split(/(?<=[.!?])\s+/);
+  const kept: string[] = [];
+  for (const p of parts) {
+    const cleaned = stripOpportunityHeader(p);
+    if (!cleaned) continue;
+    if (isCultureOrBoilerplate(cleaned)) continue;
+    if (isTitleRestatement(cleaned, jobTitle)) continue;
+    kept.push(cleaned);
+  }
+  return kept.join(" ").trim() || normalized || body;
 }
 
 function inferRoleFamily(title: string, track: string | null): { family: string | null; sub: string | null } {
@@ -99,7 +165,7 @@ function engVsResearch(title: string, excerpt: string): JobIntelligence["enginee
   const blob = `${title} ${excerpt}`.toLowerCase();
   const research = /\bresearch\b|\bpublications?\b|\bnovel\s+model|\btrain(?:ing)?\s+models?\b|\bphd\b/.test(blob);
   const applied =
-    /\bproduction\b|\bdeploy\b|\bcustomers?\b|\bstakeholders?\b|\brag\b|\bintegrat(?:e|ion)\b|\bforward[\s-]?deployed\b|\bapplied\s+ai\b|\bai\s+agents?\b|\bagentic\b/.test(
+    /\bproduction\b|\bdeploy\b|\bcustomers?\b|\bstakeholders?\b|\brag\b|\bintegrat(?:e|ion)\b|\bforward[\s-]?deployed\b|\bapplied\s+ai\b|\bai\s+agents?\b|\bagentic\s+systems?\b/.test(
       blob,
     );
   if (research && applied) return "mixed";
@@ -110,11 +176,18 @@ function engVsResearch(title: string, excerpt: string): JobIntelligence["enginee
 
 function customerFacing(title: string, excerpt: string): boolean | null {
   const blob = `${title} ${excerpt}`.toLowerCase();
+  // "customer-facing dashboards/metrics" is product UI — not an FDE/customer-facing role.
+  if (/\bcustomer[\s-]facing\s+(?:dashboards?|metrics?|analytics|reporting|ui|portal)\b/.test(blob)) {
+    return false;
+  }
   if (
-    /\bforward[\s-]?deployed\b|\bcustomer[\s-]facing\b|\bclient[\s-]facing\b|\bstakeholders?\b|\bpartners?\b|\bwork directly with\b/.test(
+    /\bforward[\s-]?deployed\b|\bcustomer[\s-]facing\s+(?:role|engineer|engagement|deployment|work)\b|\bclient[\s-]facing\b|\bwork directly with\b.{0,40}\b(?:customers?|clients?|partners?|law firms?)\b/.test(
       blob,
     )
   ) {
+    return true;
+  }
+  if (/\bstakeholders?\b|\bpartners?\b/.test(blob) && /\bforward[\s-]?deployed\b|\bdeployed\b/.test(blob)) {
     return true;
   }
   if (!excerpt || excerpt.length < 80) return null;
@@ -137,7 +210,6 @@ const APPLIED_STACK = new Set(
 /**
  * Split technologies into required / preferred / optional using JD cue phrases.
  * Mentions without cues stay optional — never auto-required.
- * Title/subfamily Applied AI may elevate known AI-stack tags to preferred (not required).
  */
 function classifyTech(
   job: ApiJob,
@@ -157,12 +229,8 @@ function classifyTech(
   const optional: string[] = [];
   const evidence: string[] = [];
   const mentioned = [...techs];
-  const elevateAiStack =
-    roleSub === "applied_ai" ||
-    roleSub === "fde" ||
-    /\bapplied\s+ai\b|\bagentic\s+systems?\b|\bbuild(?:ing)?\s+ai\s+agents?\b|\bai\s+agents?\s+that\b/i.test(
-      `${job.title} ${body}`,
-    );
+  // Elevate AI stack only for explicit applied-AI / FDE titles — not from culture copy in body.
+  const elevateAiStack = roleSub === "applied_ai" || roleSub === "fde";
 
   for (const tech of techs) {
     const t = tech.toLowerCase();
@@ -193,104 +261,138 @@ function classifyTech(
   return { required, preferred, optional, mentioned, evidence };
 }
 
-function responsibilitySnippets(body: string): string[] {
+/**
+ * Actual responsibility sentences — not title headers, not culture copy.
+ */
+export function responsibilitySnippets(body: string, jobTitle = ""): string[] {
   if (!body) return [];
   const out: string[] = [];
-  const sentences = body.split(/(?<=[.!?])\s+/);
+  // Strip Opportunity/title headers before sentence split so glued headers don't hide role text.
+  const normalized = stripOpportunityHeader(body);
+  const sentences = normalized.split(/(?<=[.!?])\s+/);
   for (const s of sentences) {
+    const trimmed = stripOpportunityHeader(s.trim()).slice(0, 180);
+    if (!trimmed || trimmed.length < 28) continue;
+    if (isCultureOrBoilerplate(trimmed)) continue;
+    if (isTitleRestatement(trimmed, jobTitle)) continue;
+    // Must look like role work for the candidate, not company marketing.
+    const candidateFacing =
+      /\b(?:you will|you'?ll|you'?re responsible|responsibilities include|day-to-day|we are looking for|we'?re looking for)\b/i.test(
+        trimmed,
+      ) ||
+      /\b(?:build|design|implement|deploy|own|partner|collaborate|automate|ship|operate|maintain)\b/i.test(trimmed);
+    if (!candidateFacing) continue;
+    // Reject pure hiring-pitch / mission fragments.
     if (
-      /\b(?:you will|you'll|responsibilit|build|deploy|partner|own|design|implement|collaborate|automate|pipelines?)\b/i.test(
-        s,
+      /\b(?:naturally curious|have grit|eager to grow|master their craft|our purpose is to build a team)\b/i.test(
+        trimmed,
       )
     ) {
-      const trimmed = s.trim().slice(0, 180);
-      // Skip pure company marketing sentences.
-      if (/\b(?:we exist for|who we are|about us|backed by|fortune 500)\b/i.test(trimmed) && trimmed.length < 120) {
-        continue;
-      }
-      out.push(trimmed);
+      continue;
     }
+    out.push(trimmed);
     if (out.length >= 5) break;
   }
   return out;
 }
 
+/**
+ * Applied-AI cues that indicate the *role* does that work — not LLM spend tooling or culture LLMs.
+ */
+function hasAppliedAiRoleCue(roleText: string): boolean {
+  const s = roleText.toLowerCase();
+  if (/\b(?:llm|ai)\s*\/?\s*spend\b|\bcost .{0,30}\b(?:llm|ai)\b|\bai\/llm spend\b/.test(s)) {
+    // Cost-engineering / FinOps around AI tools is not applied-AI product work.
+    return /\bapplied\s+ai\b|\bagentic\s+systems?\b|\bbuild(?:ing)?\s+ai\s+agents?\b|\bai\s+engineering\b/.test(s);
+  }
+  return (
+    /\bapplied\s+ai\b/.test(s) ||
+    /\bagentic\s+systems?\b/.test(s) ||
+    /\bbuild(?:ing)?\s+ai\s+agents?\b/.test(s) ||
+    /\bai\s+agents?\s+that\b/.test(s) ||
+    /\bai\s+engineering\b/.test(s) ||
+    /\bllm-based\s+systems?\b/.test(s) ||
+    /\blangchain\b/.test(s) ||
+    /\blanggraph\b/.test(s) ||
+    /\brag\b/.test(s) ||
+    /\bmodel context protocol\b|\bmcp\b/.test(s)
+  );
+}
+
 function detectThemes(
   title: string,
-  body: string,
+  roleText: string,
   role: { family: string | null; sub: string | null },
   tech: { required: string[]; preferred: string[]; mentioned: string[] },
+  responsibilities: string[],
 ): { themes: ResponsibilityTheme[]; evidence: string[] } {
-  const blob = `${title}\n${body}`.toLowerCase();
+  const blob = roleText.toLowerCase();
   const themes = new Set<ResponsibilityTheme>();
   const evidence: string[] = [];
 
-  // Require concrete applied-AI product work — not marketing ("AI agents worldwide") or bare "agentic data tools".
-  const appliedCue =
-    /\bapplied\s+ai\b|\bagentic\s+systems?\b|\bbuild(?:ing)?\s+ai\s+agents?\b|\bai\s+agents?\s+that\b|\brag\b|\blangchain\b|\blanggraph\b|\bllm(?:s)?\b|\bmcp\b|\bin-?console copilot\b|\bcopilot\b/.test(
-      blob,
-    );
+  const appliedCue = hasAppliedAiRoleCue(roleText);
   const researchCue =
-    /\btrain(?:ing)?\s+models?\b|\bmodel\s+training\b|\bresearch\b|\bpublications?\b|\bphd\b|\bdeep\s+learning\b|\bscikit-learn\b/.test(
+    /\btrain(?:ing)?\s+models?\b|\bmodel\s+training\b|\bpublications?\b|\bphd\b|\bdeep\s+learning\b|\bscikit-learn\b/.test(
       blob,
-    );
+    ) || (/\bresearch\b/.test(blob) && /\bmodel/.test(blob));
   const deCue =
-    /\bdata\s+pipelines?\b|\betl\b|\blakehouse\b|\bspark\b|\bairflow\b|\bdbt\b|\bdata\s+warehouse\b|\bdelta\s+lake\b|\banalytics\s+(?:and\s+)?reporting\b|\bdata\s+infrastructure\b/.test(
+    /\bdata\s+pipelines?\b|\betl\b|\blakehouse\b|\bspark\b|\bairflow\b|\bdbt\b|\bdata\s+warehouse\b|\bdelta\s+lake\b|\banalytics\s+(?:and\s+)?reporting\b|\bdata\s+infrastructure\b|\bdata\s+availability\b/.test(
       blob,
     );
+  // Forward-deployed / customer-facing ROLE — not "customer-facing dashboards".
   const fdeCue =
-    /\bforward[\s-]?deployed\b|\bwork directly with\b.{0,40}\b(?:customers?|clients?|partners?|law firms?)\b|\bcustomer[\s-]facing\b/.test(
-      blob,
-    );
-  const platformCue = /(?<!\bdata\s)\bplatform\s+engineer\b|\bsre\b|\bdevops\b|\bkubernetes\b.{0,40}\binfrastructure\b/.test(blob);
-  const analyticsCue = /\banalytics\s+engineer\b|\bbi\b|\breporting infrastructure\b/.test(blob);
+    /\bforward[\s-]?deployed\b/.test(blob) ||
+    /\bwork directly with\b.{0,40}\b(?:customers?|clients?|partners?|law firms?)\b/.test(blob) ||
+    /\bcustomer[\s-]facing\s+(?:role|engineer|engagement|deployment|work)\b/.test(blob);
+  const platformCue = /(?<!\bdata\s)\bplatform\s+engineer\b|\bsre\b|\bdevops\b/.test(blob);
+  const analyticsCue = /\banalytics\s+engineer\b|\breporting infrastructure\b/.test(blob);
 
-  if (appliedCue || role.sub === "applied_ai") {
+  // Do NOT claim applied_ai from title alone — need role-text cue or real responsibility evidence.
+  if (appliedCue) {
     themes.add("applied_ai");
-    evidence.push(appliedCue ? "jd_applied_ai_cues" : "title_applied_ai");
+    evidence.push("jd_applied_ai_cues");
+  } else if (role.sub === "applied_ai" && responsibilities.some((r) => hasAppliedAiRoleCue(r))) {
+    themes.add("applied_ai");
+    evidence.push("responsibility_applied_ai");
   }
-  // "advances in AI" marketing alone is NOT enough — require stronger cues above.
-  if (researchCue || role.sub === "research_or_classic_ml") {
-    // If applied cues dominate and research is only incidental, still mark research when model-training language present.
+
+  if (researchCue || (role.sub === "research_or_classic_ml" && researchCue)) {
     themes.add("research_ml");
     evidence.push(researchCue ? "jd_research_ml_cues" : "title_research_ml");
+  } else if (role.sub === "research_or_classic_ml" && /machine\s+learning|ml\s+engineer/i.test(title)) {
+    // Title ML engineer without JD body: keep as research_ml with title evidence only when title is explicit.
+    themes.add("research_ml");
+    evidence.push("title_research_ml");
   }
+
   if (deCue || role.family === "data_engineering") {
     themes.add("data_engineering");
     evidence.push(deCue ? "jd_data_engineering_cues" : "title_data_engineering");
   }
+
   if (fdeCue || role.family === "forward_deployed") {
     themes.add("forward_deployed");
     evidence.push(fdeCue ? "jd_fde_cues" : "title_fde");
   }
+
   if (platformCue && !themes.has("data_engineering")) {
     themes.add("platform");
     evidence.push("jd_or_title_platform");
   }
-  if (analyticsCue) {
+  if (analyticsCue || role.sub === "analytics") {
     themes.add("analytics");
-    evidence.push("jd_analytics_cues");
+    evidence.push(analyticsCue ? "jd_analytics_cues" : "title_analytics");
   }
-  if (/\bbackend\b|\bsoftware\s+engineer\b/.test(norm(title)) && !themes.size) {
+  if (/\bbackend\b|\bsoftware\s+engineer\b|\bsoftware\s+developer\b/.test(norm(title)) && !themes.size) {
     themes.add("backend");
   }
 
-  // Tech-stack reinforcement: required/preferred applied stack strengthens applied_ai
-  // only when title/JD already points at applied-AI or FDE-with-applied-cues — not tag-only.
+  // Preferred applied stack reinforces applied_ai only with role-text applied cues (not title-alone).
   const scored = [...tech.required, ...tech.preferred].map(norm);
-  if (
-    scored.some((t) => APPLIED_STACK.has(t)) &&
-    (appliedCue ||
-      role.sub === "applied_ai" ||
-      role.sub === "fde" ||
-      /\bapplied\s+ai\b|\bforward[\s-]?deployed\b/i.test(title))
-  ) {
+  if (scored.some((t) => APPLIED_STACK.has(t)) && appliedCue) {
     themes.add("applied_ai");
-    if (!evidence.includes("jd_applied_ai_cues") && !evidence.includes("title_applied_ai")) {
-      evidence.push("preferred_applied_stack");
-    }
+    if (!evidence.includes("jd_applied_ai_cues")) evidence.push("preferred_applied_stack");
   }
-  // Mentioned-only ML tag does NOT create research_ml or applied_ai by itself.
   void tech.mentioned;
 
   return { themes: [...themes], evidence };
@@ -299,30 +401,32 @@ function detectThemes(
 export function deriveJobIntelligence(job: ApiJob): JobIntelligence {
   const rawExcerpt = job.description_excerpt || "";
   const body = workingExcerpt(rawExcerpt);
+  const roleText = roleFocusedText(body, job.title || "");
   const role = inferRoleFamily(job.title || "", job.track);
-  const tech = classifyTech(job, body, role.sub);
+  const tech = classifyTech(job, roleText || body, role.sub);
   const ownership: string[] = [];
-  if (/\bown(?:ership|er)?\b|\bend[\s-]to[\s-]end\b|\blead\b/i.test(`${job.title} ${body}`)) {
+  if (/\bown(?:ership|er)?\b|\bend[\s-]to[\s-]end\b|\blead\b/i.test(`${job.title} ${roleText}`)) {
     ownership.push("ownership_language");
   }
-  const themes = detectThemes(job.title || "", body, role, tech);
+  const responsibilities = responsibilitySnippets(roleText || body, job.title || "");
+  const themes = detectThemes(job.title || "", roleText, role, tech, responsibilities);
   const scored = [...tech.required, ...tech.preferred];
   return {
     role_family: role.family,
     role_subfamily: role.sub,
-    engineering_vs_research: engVsResearch(job.title || "", body),
-    customer_facing: customerFacing(job.title || "", body),
+    engineering_vs_research: engVsResearch(job.title || "", roleText),
+    customer_facing: customerFacing(job.title || "", roleText),
     required_technologies: tech.required,
     preferred_technologies: tech.preferred,
     optional_technologies: tech.optional,
     mentioned_technologies: tech.mentioned,
     scored_technologies: scored,
-    experience_years_min: extractYears(body) ?? extractYears(rawExcerpt),
+    experience_years_min: extractYears(roleText) ?? extractYears(rawExcerpt),
     ownership_signals: ownership,
-    responsibilities: responsibilitySnippets(body),
+    responsibilities,
     responsibility_themes: themes.themes,
     theme_evidence: themes.evidence,
-    working_excerpt: body.slice(0, 900),
+    working_excerpt: (roleText || body).slice(0, 900),
     evidence: [
       `fingerprint:${fingerprint(job)}`,
       `role_family:${role.family || "unknown"}`,

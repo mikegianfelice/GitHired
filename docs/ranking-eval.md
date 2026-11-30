@@ -20,35 +20,36 @@ node test/eval/run_eval.mjs --mode=both
 # writes api/test/eval/out/eval_report.json
 ```
 
-Modes: `legacy` (production default), `contextual`, `deep`, or `both`.
-
 ## Metrics
 
-NDCG@10, P@5, P@10, Recall@50, pairwise accuracy, eligibility violation rate, duplicate rate, unsupported qualification-claim rate, hire-probability claim rate (affirmative only), explanation-accuracy checks (contextual), local CPU p50/p95 latency.
+NDCG@10, P@5, P@10, Recall@50, pairwise, eligibility/dup/claim rates, explanation-accuracy (contextual; includes `jd_resp` content checks), local CPU latency.
 
-Committed macro snapshot: `api/test/eval/baseline_report.json`.
+Committed snapshot: `api/test/eval/baseline_report.json`.
 
-### Baseline (recomputed after JD-theme responsibility fix)
+### Baseline (JD-theme + technical-signal fix)
 
-Frozen dataset `16d8cffe62f809d4`, 22 personas / 84 jobs.
+| Mode | NDCG@10 | P@5 | P@10 | Recall@50 | Pairwise | Explain | p50/p95 ms |
+|------|---------|-----|------|-----------|----------|---------|------------|
+| legacy (default) | 0.7339 | 0.4792 | 0.3733 | 0.9792 | 0.8750 | n/a | ~1.0 / ~2.9 |
+| contextual (flag) | 0.6486 | 0.4167 | 0.3321 | 1.0000 | 0.8333 | 1.0000 | ~7.8 / ~12.2 |
 
-| Mode | NDCG@10 | P@5 | P@10 | Recall@50 | Pairwise | Explain acc | p50 / p95 ms |
-|------|---------|-----|------|-----------|----------|-------------|--------------|
-| legacy (default) | 0.7339 | 0.4792 | 0.3733 | 0.9792 | 0.8750 | n/a | ~1.2 / ~3.0 |
-| contextual (flag) | 0.6776 | 0.4333 | 0.3025 | 1.0000 | 1.0000 | 1.0000 | ~6.4 / ~10.2 |
+**Ship gate: FAIL** — contextual must win NDCG@10 and not lose P@5. Flag stays off.
 
-**Ship gate (not met):** contextual must win NDCG@10 **and** not lose P@5 before any default flip. Contextual stays flag-off.
+#### Why macro still trails legacy
 
-#### Key personas (contextual vs legacy)
+1. Fixed this increment: technical scores no longer collapse confirmed tag overlaps to ~0.26–0.35; culture boilerplate no longer grants `applied_ai` / `forward_deployed`.
+2. Remaining gap: contextual promotes applied-adjacent roles that are unlabeled or weakly labeled on the frozen set, while legacy’s title-heavy DE stack overlaps the labeled relevant set more. Labels are not retuned to flatter the ranker.
 
-| Persona | Legacy NDCG@10 / P@5 | Contextual NDCG@10 / P@5 | Notes |
-|---------|----------------------|---------------------------|-------|
-| audit_ontario_de_ai | 0.658 / 1.00 | 0.744 / 0.80 | Wrapbook #1 contextual; pairwise 1.0; explain checks pass |
-| research_ml | 0.880 / 0.75 | 0.948 / 0.80 | Affirm MLE tops contextual |
-| applied_ai | 0.439 / 0.40 | 0.591 / 0.40 | Improves NDCG; P@5 flat |
-| forward_deployed | 0.812 / 0.40 | 0.385 / 0.20 | Still weak — more FDE labels/JD cues needed |
-| senior_data_engineer | 0.714 / 0.60 | 0.740 / 0.80 | Modest win |
+#### Key personas
+
+| Persona | Legacy NDCG@10 / P@5 | Contextual NDCG@10 / P@5 |
+|---------|----------------------|---------------------------|
+| audit_ontario_de_ai | 0.658 / 1.00 | 0.684 / 0.80 |
+| research_ml | 0.880 / 0.75 | 0.948 / 0.80 |
+| applied_ai | 0.439 / 0.40 | 0.591 / 0.40 |
+| forward_deployed | 0.812 / 0.40 | 0.436 / 0.20 |
+| senior_data_engineer | 0.714 / 0.60 | 0.813 / 0.60 |
 
 ## Feature flag
 
-Production default remains `ranking_mode=legacy` (omit the field). Contextual/deep are explicit opt-in on MCP/REST.
+Production default remains `ranking_mode=legacy`. Opt in with `ranking_mode=contextual|fast|deep`.
