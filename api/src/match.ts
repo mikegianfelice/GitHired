@@ -134,6 +134,14 @@ const SPECIFIC_TOKEN_ALIASES: Record<string, string[]> = {
   forward: ["deployed"],
 };
 
+/**
+ * Specific tokens that are too weak to clear the role-family gate alone when
+ * the preferred title also names a stronger discriminator (e.g. "data" in
+ * "Data Platform Engineer"). Prevents generic "Platform Engineer" from
+ * matching solely because preferred roles contain "platform".
+ */
+const WEAK_SPECIFIC_TOKENS = new Set(["platform", "cloud", "solutions", "solution"]);
+
 function canonicalSkill(skill: string): string {
   const s = norm(skill)
     .replace(/_/g, " ")
@@ -203,9 +211,17 @@ export function roleFamilyScore(jobTitle: string, preferred: string): number {
   if (job === pref) return 1;
   if (job.includes(pref) || pref.includes(job)) {
     // Contiguous phrase match, but reject ultra-short preferred collapsing into generics.
+    // Also reject preferred⊃job when only a weak token hits ("Data Platform Engineer"
+    // contains "Platform Engineer" but must not clear without "data").
     const prefFamily = roleFamilyTokens(pref);
     const specific = prefFamily.filter((t) => !GENERIC_ROLE_TOKENS.has(t));
-    if (!specific.length || specific.some((t) => tokenInTitle(job, t))) return 1;
+    if (!specific.length) return 1;
+    const strongSpecific = specific.filter((t) => !WEAK_SPECIFIC_TOKENS.has(t));
+    if (strongSpecific.length) {
+      if (strongSpecific.some((t) => tokenInTitle(job, t))) return 1;
+    } else if (specific.some((t) => tokenInTitle(job, t))) {
+      return 1;
+    }
   }
 
   const prefFamily = roleFamilyTokens(pref);
@@ -223,12 +239,19 @@ export function roleFamilyScore(jobTitle: string, preferred: string): number {
     if (specificHits === 0) {
       return generic.some((t) => tokenInTitle(job, t)) ? 0.35 : 0;
     }
+    const strongSpecific = specific.filter((t) => !WEAK_SPECIFIC_TOKENS.has(t));
+    const strongHits = strongSpecific.filter((t) => tokenInTitle(job, t)).length;
+    // Weak-only overlap (platform/cloud/…) cannot open the gate when the
+    // preferred role also has a strong discriminator that missed.
+    if (strongSpecific.length > 0 && strongHits === 0) {
+      return generic.some((t) => tokenInTitle(job, t)) ? 0.35 : 0;
+    }
     const specScore = specificHits / specific.length;
     const genBonus = generic.length
       ? 0.15 * (generic.filter((t) => tokenInTitle(job, t)).length / generic.length)
       : 0.1;
     // Partial specific overlap still clears the family gate when at least one
-    // discriminative token hits (Data Platform Engineer ↔ Data Engineer).
+    // strong discriminative token hits (Data Platform Engineer ↔ Data Engineer).
     const raw = specScore * 0.85 + genBonus;
     return Math.min(1, Math.max(0.6, raw));
   }
@@ -494,8 +517,12 @@ function isProvinceCodeToken(token: string): boolean {
 /**
  * Geographic eligibility (hard filter) — applied before ranking.
  *
- * - Remote Canada-eligible jobs stay eligible when remote is allowed, regardless
- *   of HQ province (nationwide remote ≠ out-of-province hybrid).
+ * - Canada-wide / americas / local / unspecified remote stay eligible when remote
+ *   is allowed, regardless of HQ province (nationwide remote ≠ out-of-province hybrid).
+ * - Province-scoped remote (`remote_scope=province`) must intersect the candidate's
+ *   preferred provinces/cities when those regional prefs are set (Ontario must not
+ *   see Québec-only remote twins). With no preferred_locations, or country-only
+ *   prefs ("Canada"), provincial remote remains open.
  * - "Canada" in preferred_locations expands national remote eligibility and,
  *   alone, any Canada-eligible hybrid/onsite. When combined with province/city
  *   tokens, those regional tokens constrain hybrid/onsite — "Canada" must not
@@ -513,14 +540,14 @@ export function locationAllowed(
   const remoteOk =
     allowedArrangements.includes("remote") || allowedArrangements.length === 0;
   const isRemote = arr === "remote";
-  const canadaEligibleRemote =
+  const scope = (job.remote_scope || "").toLowerCase();
+  const canadaWideRemote =
     isRemote &&
-    ["canada", "province", "americas", "local", "unspecified"].includes(
-      (job.remote_scope || "").toLowerCase(),
-    );
+    remoteOk &&
+    ["canada", "americas", "local", "unspecified"].includes(scope);
 
-  if (isRemote && remoteOk && canadaEligibleRemote) {
-    // Nationwide / Canada-eligible remote: never reject solely for HQ province.
+  if (canadaWideRemote) {
+    // Nationwide / multi-region remote: never reject solely for HQ province.
     return true;
   }
 
@@ -534,6 +561,14 @@ export function locationAllowed(
     const re = new RegExp(`\\b${l.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}\\b`, "i");
     return re.test(locBlob);
   });
+
+  // Province-scoped remote: require regional intersection when the candidate
+  // named provinces/cities. Country-only prefs still allow any provincial remote.
+  if (isRemote && remoteOk && scope === "province") {
+    if (regionalPrefs.length) return regionalHit;
+    if (countryPrefs.length) return true;
+    return true;
+  }
 
   if (regionalPrefs.length) {
     return regionalHit;
@@ -720,7 +755,6 @@ export function matchProfile(
     if (!role.ok) continue;
 
     const matchingSkills = skills.filter((s) => skillHit(job, s));
-    const unconfirmedSkills = skills.filter((s) => !skillHit(job, s));
 
     const band = seniorityBandScore(job.seniority, preferredBands, job.title);
     const jobYears = extractYearsRequired(job.description_excerpt || "");
@@ -790,13 +824,22 @@ export function matchProfile(
       }
     }
 
-    // "gaps" retained for API compatibility — unconfirmed / soft notes only.
-    const gaps: string[] = [];
-    if (unconfirmedSkills.length) {
-      gaps.push(
-        `Skills not mentioned in listing (unconfirmed, not necessarily missing): ${unconfirmedSkills.slice(0, 5).join(", ")}`,
-      );
+    // Conservative dampening: exact-title + sparse tag overlap is not near-certainty.
+    // No Phase-3 responsibility model yet — cap overconfident 96–99 scores whenever
+    // evidence is still only title tokens plus a handful of technology tags.
+    const thinTitleEvidence =
+      roles.length > 0 && role.score >= 0.99 && matchingSkills.length <= 4;
+    let thinEvidenceNote: string | null = null;
+    if (thinTitleEvidence) {
+      score = Math.min(score, 90);
+      thinEvidenceNote =
+        "Evidence is mostly title and listed technologies — relevance only, not a hire probability";
     }
+
+    // "gaps" retained for API compatibility. Do NOT list the candidate's leftover
+    // profile skills as gaps (omitted ≠ lacking). Only real soft notes belong here
+    // until required-vs-optional job tech is reliably extracted.
+    const gaps: string[] = [];
     if (band.note) gaps.push(band.note);
     if (years.note) gaps.push(years.note);
     else if (
@@ -837,6 +880,7 @@ export function matchProfile(
             : senScore < 0.5
               ? "Seniority / experience may be a stretch for this listing"
               : null,
+      thinEvidenceNote,
       job.remote_scope === "global"
         ? `Worldwide-remote listing (${job.work_arrangement}, scope=global; ranked below Canada-specific roles)`
         : `Canada-eligible listing (${job.work_arrangement}, scope=${job.remote_scope})`,

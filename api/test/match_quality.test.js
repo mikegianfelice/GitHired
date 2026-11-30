@@ -467,13 +467,13 @@ test("relevance outranks canada-vs-province scope grouping", () => {
   const jobs = [
     job({
       id: "weak-remote",
-      title: "Senior Software Engineer, Data Solutions",
+      title: "Solutions Architect",
       company: "StackAdapt",
       work_arrangement: "remote",
       remote_scope: "canada",
       province: null,
       track: "software_engineering",
-      technologies: ["Python", "SQL"],
+      technologies: ["Python"],
     }),
     job({
       id: "strong-hybrid",
@@ -497,6 +497,7 @@ test("relevance outranks canada-vs-province scope grouping", () => {
     salary_mode: "flexible",
     limit: 5,
   });
+  assert.equal(result.matches.length, 2, result.matches.map((m) => m.id));
   assert.equal(result.matches[0].id, "strong-hybrid");
   assert.ok(result.matches[0].match_score > result.matches[1].match_score);
 });
@@ -530,6 +531,49 @@ test("Canada + Ontario prefs keep out-of-province hybrid excluded", () => {
   assert.equal(locationAllowed(onHybrid, ["ontario", "toronto", "canada"], ["remote", "hybrid"]), true);
   assert.equal(locationAllowed(caRemote, ["ontario", "toronto"], ["remote", "hybrid"]), true);
   assert.equal(locationAllowed(qcHybrid, ["canada"], ["remote", "hybrid"]), true);
+});
+
+test("province-scoped remote must intersect preferred provinces; canada-wide stays open", () => {
+  const qcRemote = job({
+    id: "qc-remote",
+    title: "Forward Deployed Engineer",
+    location: "Montréal - Remote",
+    province: "QC",
+    work_arrangement: "remote",
+    remote_scope: "province",
+  });
+  const onRemote = job({
+    id: "on-remote",
+    title: "Data Engineer",
+    location: "Toronto, ON Hub (Remote)",
+    province: "ON",
+    work_arrangement: "remote",
+    remote_scope: "province",
+  });
+  const caRemote = job({
+    id: "ca-remote",
+    title: "Senior Data Engineer",
+    location: "Remote - Canada",
+    province: null,
+    work_arrangement: "remote",
+    remote_scope: "canada",
+  });
+  const prefs = ["ontario", "on", "canada"];
+  assert.equal(locationAllowed(qcRemote, prefs, ["remote", "hybrid"]), false);
+  assert.equal(locationAllowed(onRemote, prefs, ["remote", "hybrid"]), true);
+  assert.equal(locationAllowed(caRemote, prefs, ["remote", "hybrid"]), true);
+  // No preferred_locations → unchanged open behavior.
+  assert.equal(locationAllowed(qcRemote, [], ["remote", "hybrid"]), true);
+  // Country-only prefs still allow provincial remote.
+  assert.equal(locationAllowed(qcRemote, ["canada"], ["remote", "hybrid"]), true);
+});
+
+test("Data Platform Engineer does not open generic Platform Engineer titles", () => {
+  assert.ok(roleFamilyScore("Platform Engineer", "Data Platform Engineer") < 0.6);
+  assert.ok(roleFamilyScore("Senior Platform Engineer", "Data Platform Engineer") < 0.6);
+  assert.ok(roleFamilyScore("Senior Data Platform Engineer", "Data Platform Engineer") >= 0.6);
+  assert.ok(roleFamilyScore("Senior Data Engineer", "Data Platform Engineer") >= 0.6);
+  assert.ok(roleFamilyScore("Platform Engineer", "Platform Engineer") >= 0.6);
 });
 
 test("multi-role diversity elevates near-peer FDE without promoting weak matches", () => {

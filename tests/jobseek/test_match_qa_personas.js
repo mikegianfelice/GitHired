@@ -119,8 +119,10 @@ describe("Persona A — Senior Data Engineer", () => {
     );
     assert.ok(!results[0].match.matched_skills.includes("Control-M"));
     assert.ok(results[0].match.unconfirmed_skills.includes("Control-M"));
+    // Leftover profile skills stay in unconfirmed_skills for shape compatibility but
+    // are no longer presented as qualification gaps in reasons.
     assert.ok(
-      results[0].match.reasons.some((r) => /unconfirmed/i.test(r) || /not mentioned/i.test(r))
+      !results[0].match.reasons.some((r) => /unconfirmed/i.test(r) || /not mentioned/i.test(r))
     );
   });
 });

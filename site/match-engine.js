@@ -251,6 +251,9 @@
     deployed: ["forward"],
     forward: ["deployed"],
   };
+  // Too weak alone when preferred also has a stronger discriminator (e.g. "data"
+  // in "Data Platform Engineer") — keeps generic Platform Engineer from clearing.
+  const WEAK_SPECIFIC_TOKENS = new Set(["platform", "cloud", "solutions", "solution"]);
 
   function roleFamilyTokens(text) {
     return String(text || "")
@@ -689,8 +692,17 @@
       const family = roleFamilyTokens(nt);
       const specific = family.filter((tok) => !GENERIC_ROLE_TOKENS.has(tok));
       if (jobTitle.includes(nt) || nt.includes(jobTitle)) {
-        if (!specific.length || specific.some((tok) => tokenInTitle(jobTitle, tok))) {
+        if (!specific.length) {
           best = Math.max(best, 1);
+        } else {
+          const strongSpecific = specific.filter((tok) => !WEAK_SPECIFIC_TOKENS.has(tok));
+          if (strongSpecific.length) {
+            if (strongSpecific.some((tok) => tokenInTitle(jobTitle, tok))) {
+              best = Math.max(best, 1);
+            }
+          } else if (specific.some((tok) => tokenInTitle(jobTitle, tok))) {
+            best = Math.max(best, 1);
+          }
         }
         continue;
       }
@@ -701,6 +713,12 @@
         if (specific.length) {
           const specificHits = specific.filter((tok) => tokenInTitle(jobTitle, tok)).length;
           if (specificHits === 0) {
+            best = Math.max(best, 0.35);
+            continue;
+          }
+          const strongSpecific = specific.filter((tok) => !WEAK_SPECIFIC_TOKENS.has(tok));
+          const strongHits = strongSpecific.filter((tok) => tokenInTitle(jobTitle, tok)).length;
+          if (strongSpecific.length > 0 && strongHits === 0) {
             best = Math.max(best, 0.35);
             continue;
           }
@@ -910,28 +928,38 @@
 
   function locationHardFilter(profile, job) {
     // Public jobs are already Canada-eligible. Additional user province prefs.
-    // "Canada" expands national remote eligibility; with province/city tokens it
-    // must not open every out-of-province hybrid (those need regional match).
+    // Canada-wide / americas / local / unspecified remote stay open. Province-scoped
+    // remote must intersect preferred provinces/cities when those are set.
+    // "Canada" alone must not open every out-of-province hybrid.
     const prefs = profile.preferred_locations || [];
     if (!prefs.length) return { ok: true, reason: "no location preference" };
     const country = prefs.filter((p) => /^(canada|canadian|ca)$/i.test(String(p).trim()));
-    const codes = prefs.filter((p) => /^[A-Z]{2}$/i.test(String(p).trim()) && !/^(ca)$/i.test(p));
+    const codes = prefs
+      .filter((p) => /^[A-Z]{2}$/i.test(String(p).trim()) && !/^(ca)$/i.test(p))
+      .map((p) => String(p).toUpperCase());
     const cities = prefs
       .filter((p) => !/^[A-Z]{2}$/i.test(String(p).trim()) && !/^(canada|canadian|ca)$/i.test(String(p).trim()))
       .map((p) => String(p).toLowerCase());
     const isRemote = job.work_arrangement === "remote";
-    const canadaEligibleRemote =
-      isRemote &&
-      ["canada", "province", "americas", "local", "unspecified"].includes(
-        String(job.remote_scope || "").toLowerCase()
-      );
-    if (canadaEligibleRemote) {
+    const scope = String(job.remote_scope || "").toLowerCase();
+    const canadaWideRemote =
+      isRemote && ["canada", "americas", "local", "unspecified"].includes(scope);
+    if (canadaWideRemote) {
       return { ok: true, reason: "canada-eligible remote" };
     }
     const loc = String(job.location || "").toLowerCase();
+    const jobProvince = job.province ? String(job.province).toUpperCase() : "";
     const regionalHit =
-      (job.province && codes.includes(job.province)) ||
+      (jobProvince && codes.includes(jobProvince)) ||
       cities.some((c) => loc.includes(c));
+    if (isRemote && scope === "province") {
+      if (codes.length || cities.length) {
+        if (regionalHit) return { ok: true, reason: "provincial remote regional match" };
+        return { ok: false, reason: "province-scoped remote outside preferred provinces/cities" };
+      }
+      if (country.length) return { ok: true, reason: "province-scoped remote under Canada preference" };
+      return { ok: true, reason: "province-scoped remote" };
+    }
     if (codes.length || cities.length) {
       if (regionalHit) return { ok: true, reason: "regional match" };
       return { ok: false, reason: "location outside preferred provinces/cities" };
@@ -1062,6 +1090,11 @@
         score = Math.min(1, score + 0.06);
       }
     }
+    // Align with API/MCP: exact title + sparse tags is not a 96–99% signal.
+    const thinTitleEvidence = hasTitlePref && title >= 0.99 && skills.matched.length <= 4;
+    if (thinTitleEvidence) {
+      score = Math.min(score, 0.9);
+    }
     const percent = Math.round(Math.max(0, Math.min(1, score)) * 100);
 
     const reasons = [];
@@ -1073,11 +1106,7 @@
     if (skills.matched.length) {
       reasons.push(`Confirmed matching skills: ${skills.matched.slice(0, 5).join(", ")}`);
     }
-    if (skills.unconfirmed.length) {
-      reasons.push(
-        `Skills not mentioned in the listing are unconfirmed, not necessarily missing: ${skills.unconfirmed.slice(0, 4).join(", ")}`
-      );
-    }
+    // Do not list leftover profile skills as gaps — omitted ≠ lacking.
     if (disc >= 0.9) reasons.push("Discipline matches your preferred tracks");
     else if (disc <= 0.25 && (profile.disciplines || []).length) {
       reasons.push("Discipline / track differs from your preferred fields");
@@ -1086,6 +1115,11 @@
     else if (sen.score >= 0.9) reasons.push("Seniority compatible");
     else if (sen.score < 0.5) {
       reasons.push("Seniority / experience may be a stretch for this listing");
+    }
+    if (thinTitleEvidence) {
+      reasons.push(
+        "Evidence is mostly title and listed technologies — relevance only, not a hire probability"
+      );
     }
     if (job.remote_scope === "canada" && job.work_arrangement === "remote") {
       reasons.push("Canada-wide remote");
@@ -1111,6 +1145,7 @@
       score,
       percent,
       matched_skills: skills.matched,
+      // Kept for API shape; UI no longer treats these as qualification gaps.
       unconfirmed_skills: skills.unconfirmed,
       reasons: reasons.length ? reasons : ["Partial overlap with your profile"],
       salary_note: sal.meets_with_max_only
