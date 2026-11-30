@@ -280,10 +280,11 @@ companies:
   enabled: true
   notes: 'Validated 2026-10-29: ashby/benevity → 23 jobs (https://api.ashbyhq.com/posting-api/job-board/benevity)'
 - name: BlackBerry
-  careers_url: https://www.blackberry.com/us/en/company/careers
-  ats: unknown
+  careers_url: https://bb.wd3.myworkdayjobs.com/BlackBerry
+  ats: workday
+  board_token: bb.wd3.myworkdayjobs.com/bb/BlackBerry
   enabled: true
-  notes: ATS autodetect pending (Workday)
+  notes: 'Validated 2026-11-30: workday CXS total≈25 (was ats unknown; careers page detects Workday)'
 - name: Blackbird Interactive
   careers_url: https://jobs.lever.co/blackbirdinteractive
   ats: lever
