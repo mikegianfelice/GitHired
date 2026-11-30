@@ -10,6 +10,7 @@ import { deriveJobIntelligence, type JobIntelligence, type ResponsibilityTheme }
 import { transferSupport } from "./capability_ontology";
 import {
   diversifyByRoleFamily,
+  hardExclusionsHit,
   locationAllowed,
   matchProfile,
   roleFamilyScore,
@@ -37,12 +38,14 @@ function normalizeArrangements(input: MatchProfileInput): string[] {
 }
 
 function exclusionsHit(job: ApiJob, intel: JobIntelligence, input: MatchProfileInput): boolean {
-  const excl = (input.exclusions || []).map(norm).filter(Boolean);
-  if (!excl.length) return false;
-  const blob =
-    `${job.title} ${job.track || ""} ${intel.role_family || ""} ${intel.role_subfamily || ""} ` +
-    `${intel.responsibility_themes.join(" ")} ${intel.working_excerpt || ""}`.toLowerCase();
-  return excl.some((e) => blob.includes(e));
+  // Same search surface as before (title/track via helper + family/themes/working_excerpt).
+  // Fix: lowercase the entire haystack — previously `.toLowerCase()` bound only to the
+  // second template fragment after `+`, so title/track/family kept original case.
+  return hardExclusionsHit(
+    job,
+    input.exclusions,
+    `${intel.role_family || ""} ${intel.role_subfamily || ""} ${intel.responsibility_themes.join(" ")} ${intel.working_excerpt || ""}`,
+  );
 }
 
 /**

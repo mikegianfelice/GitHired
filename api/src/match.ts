@@ -14,6 +14,24 @@ function norm(s: string): string {
 }
 
 /**
+ * Hard exclusions: case-insensitive substring match.
+ * Always searches title + track; `additionalHaystack` adds family/themes/excerpt text.
+ * Omitted or empty exclusions ⇒ no filter (caller should skip when empty for clarity).
+ * No synonym expansion — "people management" does not match "Engineering Manager".
+ */
+export function hardExclusionsHit(
+  job: ApiJob,
+  exclusions: string[] | undefined | null,
+  additionalHaystack = "",
+): boolean {
+  const excl = (exclusions || []).map(norm).filter(Boolean);
+  if (!excl.length) return false;
+  // Lowercase the entire haystack — do not bind .toLowerCase() to only one template fragment.
+  const blob = `${job.title || ""} ${job.track || ""} ${additionalHaystack}`.toLowerCase();
+  return excl.some((e) => blob.includes(e));
+}
+
+/**
  * Profile specialization → broader job tag (confirmed only when job lists the broader label).
  * Do NOT map PySpark→Python or Node→JavaScript — that invents confirmed skill overlap.
  */
@@ -735,6 +753,9 @@ export function matchProfile(
     if (!sal.pass) continue;
 
     if (!locationAllowed(job, locations, allowedArrangements)) continue;
+
+    // Honor schema hard exclusions (title/track + listing excerpt). Case-insensitive substring.
+    if (hardExclusionsHit(job, input.exclusions, job.description_excerpt || "")) continue;
 
     const role = roleMatch(job, roles);
     if (!role.ok) continue;

@@ -495,7 +495,8 @@ test("citation formatting does not change scores/order on 547-job snapshot (vs 3
       "Hands-on senior IC: Databricks lakehouse, Python/SQL pipelines, AWS/Terraform, RAG/MCP/LLM agent systems. Not seeking people-management roles.",
     career_direction: "Hands-on senior IC applied AI and data platform engineering; not people management.",
     capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
-    exclusions: ["onsite only"],
+    // Omit exclusions here: legacy now honors them; 31d0bfa fixture did not. Citation
+    // identity must use profiles where exclusion behavior is unchanged (empty/omitted).
     hard_requirements: ["Python"],
   };
   const diagnosticEm = {
@@ -512,7 +513,6 @@ test("citation formatting does not change scores/order on 547-job snapshot (vs 3
     limit: 25,
     experience_summary: "Enterprise data engineering and applied AI: Databricks, RAG, MCP, stakeholder management.",
     capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
-    exclusions: ["onsite only"],
     hard_requirements: ["Python"],
   };
   const partial = {
@@ -525,7 +525,6 @@ test("citation formatting does not change scores/order on 547-job snapshot (vs 3
     limit: 25,
     experience_summary: "Senior data engineer with Databricks and AWS.",
     capability_domains: ["data_engineering", "applied_ai"],
-    exclusions: ["onsite only"],
     hard_requirements: ["Python"],
   };
 
@@ -598,4 +597,212 @@ test("fast is score-identical to contextual; result-level ranking_mode is fast",
   );
   assert.ok(fast.matches.every((m) => m.ranking_mode === "fast"));
   assert.ok(ctx.matches.every((m) => m.ranking_mode === "contextual"));
+});
+
+test("exclusions are case-insensitive title matches in legacy and contextual", () => {
+  const snapshot = snap(liveSnap.jobs);
+  assert.ok(liveSnap.jobs.some((j) => /forward\s+deployed/i.test(j.title || "")));
+  assert.ok(liveSnap.jobs.some((j) => /engineering\s+manager/i.test(j.title || "")));
+
+  const fdeBase = {
+    skills: ["Python", "SQL", "AWS"],
+    preferred_roles: ["Forward Deployed Engineer", "Software Engineer"],
+    preferred_locations: ["Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    limit: 25,
+  };
+  for (const mode of ["legacy", "contextual"]) {
+    const without = matchProfileWithMode(snapshot, { ...fdeBase, ranking_mode: mode });
+    const withEx = matchProfileWithMode(snapshot, {
+      ...fdeBase,
+      ranking_mode: mode,
+      exclusions: ["forward deployed"],
+    });
+    assert.ok(
+      without.matches.some((m) => /forward\s+deployed/i.test(m.title)),
+      `${mode}: expected FDE titles without exclusion`,
+    );
+    assert.ok(
+      !withEx.matches.some((m) => /forward\s+deployed/i.test(m.title)),
+      `${mode}: forward deployed exclusion must drop FDE titles`,
+    );
+    assert.ok(
+      !withEx.matches.some((m) => m.id === "e47f4330f80f3731"),
+      `${mode}: Hopper Forward Deployed must be excluded`,
+    );
+  }
+
+  const emBase = {
+    skills: ["Python", "AWS", "LLM"],
+    preferred_roles: ["Software Engineer", "Engineering Manager"],
+    preferred_locations: ["Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    limit: 25,
+  };
+  for (const mode of ["legacy", "contextual"]) {
+    const without = matchProfileWithMode(snapshot, { ...emBase, ranking_mode: mode });
+    const withEx = matchProfileWithMode(snapshot, {
+      ...emBase,
+      ranking_mode: mode,
+      exclusions: ["engineering manager"],
+    });
+    assert.ok(
+      without.matches.some((m) => /engineering\s+manager/i.test(m.title)),
+      `${mode}: expected Engineering Manager without exclusion`,
+    );
+    assert.ok(
+      !withEx.matches.some((m) => /engineering\s+manager/i.test(m.title)),
+      `${mode}: engineering manager exclusion must drop EM titles`,
+    );
+  }
+
+  // No synonym expansion: people management ≠ engineering manager.
+  const synonym = matchProfileWithMode(snapshot, {
+    ...emBase,
+    ranking_mode: "contextual",
+    exclusions: ["people management"],
+  });
+  assert.ok(
+    synonym.matches.some((m) => /engineering\s+manager/i.test(m.title)),
+    "people management must not synonym-match Engineering Manager",
+  );
+});
+
+test("omitted exclusions are bit-identical to 0bfbcff on 547-job snapshot", async () => {
+  // Shallow-CI safe: vendored 0bfbcff sources in test/fixtures, mirrored for esbuild.
+  const mirror = join(root, "test/.cache/baseline_0bfbcff");
+  mkdirSync(mirror, { recursive: true });
+  writeFileSync(join(mirror, "match.ts"), readFileSync(join(root, "test/fixtures/match_0bfbcff.ts"), "utf8"));
+  writeFileSync(
+    join(mirror, "match_contextual.ts"),
+    readFileSync(join(root, "test/fixtures/match_contextual_0bfbcff.ts"), "utf8"),
+  );
+  for (const dep of ["types.ts", "search.ts", "job_intelligence.ts", "capability_ontology.ts"]) {
+    writeFileSync(join(mirror, dep), readFileSync(join(root, "src", dep), "utf8"));
+  }
+  // capability_ontology imports ../data/ — mirror that relative path from mirror/
+  mkdirSync(join(mirror, "../data"), { recursive: true });
+  // mirror is test/.cache/baseline_0bfbcff → ../data is test/.cache/data; point at api/data via copy
+  const dataDir = join(root, "test/.cache/data");
+  mkdirSync(dataDir, { recursive: true });
+  writeFileSync(
+    join(dataDir, "capability_ontology.json"),
+    readFileSync(join(root, "data/capability_ontology.json"), "utf8"),
+  );
+
+  const oldBundle = join(root, "test/.cache/match_0bfbcff.bundle.mjs");
+  const buildOld = spawnSync(
+    "npx",
+    [
+      "--yes",
+      "esbuild",
+      join(mirror, "match_contextual.ts"),
+      "--bundle",
+      "--platform=neutral",
+      "--format=esm",
+      `--outfile=${oldBundle}`,
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(buildOld.status, 0, buildOld.stderr || buildOld.stdout);
+  const oldMod = await import(pathToFileURL(oldBundle).href + `?t=${Date.now()}`);
+  const oldMatch = oldMod.matchProfileWithMode;
+
+  function scoringFingerprint(result) {
+    return result.matches.map((m) => ({
+      id: m.id,
+      match_score: m.match_score,
+      score_breakdown: m.score_breakdown ?? null,
+      ranking_confidence: m.ranking_confidence ?? null,
+      ranking_mode: m.ranking_mode ?? null,
+    }));
+  }
+
+  const statedIc = {
+    skills: [
+      "Python",
+      "SQL",
+      "Databricks",
+      "AWS",
+      "Terraform",
+      "RAG",
+      "MCP",
+      "LLM",
+      "LangChain",
+      "agent orchestration",
+      "stakeholder management",
+    ],
+    years_experience: 5,
+    preferred_roles: [
+      "Senior Data Engineer",
+      "Applied AI Engineer",
+      "Forward Deployed Engineer",
+      "Data Platform Engineer",
+    ],
+    preferred_locations: ["Ontario", "ON", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 25,
+    experience_summary:
+      "Hands-on senior IC: Databricks lakehouse, Python/SQL pipelines, AWS/Terraform, RAG/MCP/LLM agent systems.",
+    career_direction: "Hands-on senior IC applied AI and data platform engineering; not people management.",
+    capability_domains: ["data_engineering", "applied_ai", "customer_facing"],
+    hard_requirements: ["Python"],
+  };
+  const diagnosticEm = {
+    ...statedIc,
+    preferred_roles: [
+      "Senior Data Engineer",
+      "Applied AI Engineer",
+      "Forward Deployed Engineer",
+      "Engineering Manager",
+    ],
+  };
+  delete diagnosticEm.seniority;
+  const partial = {
+    skills: ["Python", "SQL", "Databricks", "AWS", "Terraform", "RAG", "MCP"],
+    years_experience: 5,
+    preferred_roles: ["Senior Data Engineer", "Applied AI Engineer"],
+    preferred_locations: ["Ontario", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 25,
+    experience_summary: "Senior data engineer with Databricks and AWS.",
+    capability_domains: ["data_engineering", "applied_ai"],
+    hard_requirements: ["Python"],
+  };
+  const omitSeniority = { ...statedIc };
+  delete omitSeniority.seniority;
+  const noExperienceProjects = { ...statedIc };
+  // already has no experience/projects arrays
+
+  const snapshot = snap(liveSnap.jobs);
+  assert.equal(liveSnap.jobs.length, 547);
+  const profiles = [
+    ["stated_ic", statedIc],
+    ["diagnostic_em", diagnosticEm],
+    ["partial", partial],
+    ["omit_seniority", omitSeniority],
+    ["stated_no_exp_projects", noExperienceProjects],
+  ];
+  const modes = ["legacy", "contextual", "fast", "deep"];
+  // Also explicit omit of exclusions key vs empty array
+  for (const [name, profile] of profiles) {
+    for (const mode of modes) {
+      for (const exclVariant of [undefined, []]) {
+        const input = { ...profile, ranking_mode: mode };
+        if (exclVariant === undefined) delete input.exclusions;
+        else input.exclusions = exclVariant;
+        const before = oldMatch(snapshot, input);
+        const after = matchProfileWithMode(snapshot, input);
+        assert.deepEqual(
+          scoringFingerprint(after),
+          scoringFingerprint(before),
+          `omit-exclusions identity failed for ${name}/${mode}/excl=${exclVariant === undefined ? "omit" : "[]"}`,
+        );
+        assert.equal(after.ranking_mode, before.ranking_mode);
+        assert.equal(after.ranker_version, before.ranker_version);
+      }
+    }
+  }
 });
