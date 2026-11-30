@@ -18,13 +18,15 @@ Company config (verified boards only; never invent endpoints)::
 from __future__ import annotations
 
 import logging
+import os
+import random
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Any
+from typing import Any, Callable
 
 from jobseek.adapters.base import AdapterResult
-from jobseek.http_client import RateLimitedClient
+from jobseek.http_client import HttpResponse, RateLimitedClient
 from jobseek.models import RawJob
 
 _PAGE_SIZE = 20
@@ -33,15 +35,130 @@ _DEFAULT_DETAIL_CONCURRENCY = 4
 # with bounded concurrency. Workday CXS hard-caps limit at 20; large boards
 # (RBC ~40 pages) are otherwise dominated by ~5s/page RTT. Deduplicate by
 # externalPath and mark incomplete when coverage is clearly short.
-_DEFAULT_LIST_PAGE_CONCURRENCY = 3
+# Default 2 (was 3) to cut parallel CXS burst pressure that triggers 429s.
+_DEFAULT_LIST_PAGE_CONCURRENCY = 2
 _DEFAULT_LIST_BUDGET_S = 180.0
 _DEFAULT_DETAIL_BUDGET_S = 120.0
 # Legacy alias: company_budget_s maps to detail budget when list budget unset.
 _DEFAULT_COMPANY_BUDGET_S = _DEFAULT_DETAIL_BUDGET_S
 _DEFAULT_DESCRIPTION_TTL_S = 7 * 24 * 3600  # 7 days
+# Bounded adapter-level retries for list pages and detail fetches.
+_HTTP_RETRY_ATTEMPTS = 4
+_HTTP_RETRY_BASE_S = 1.0
+_HTTP_RETRY_CAP_S = 20.0
+_PARALLEL_PAGE_PACE_S = (0.12, 0.35)
+_RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 _LOCATION_COUNT = re.compile(r"^\s*\d+\s+locations?\s*$", re.I)
 _POSTED_AGO = re.compile(r"Posted\s+(\d+)\s+Days?\s+Ago", re.I)
 log = logging.getLogger("jobseek.workday")
+
+
+def _env_list_page_concurrency(default: int = _DEFAULT_LIST_PAGE_CONCURRENCY) -> int:
+    """Read WORKDAY_LIST_PAGE_CONCURRENCY when set; otherwise use safe default."""
+    raw = (os.environ.get("WORKDAY_LIST_PAGE_CONCURRENCY") or "").strip()
+    if not raw:
+        return default
+    try:
+        return max(1, min(int(raw), 4))
+    except ValueError:
+        return default
+
+
+def _parse_retry_after_s(value: str | None) -> float | None:
+    """Parse Retry-After as delta-seconds (digits) or HTTP-date; None if unusable."""
+    if not value:
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    if text.isdigit():
+        return float(text)
+    try:
+        # HTTP-date → absolute; convert to delay from now.
+        from email.utils import parsedate_to_datetime
+
+        when = parsedate_to_datetime(text)
+        delay = when.timestamp() - time.time()
+        return delay if delay > 0 else 0.0
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _retry_delay_s(attempt: int, retry_after: str | None = None) -> float:
+    """Bounded exponential backoff with jitter; prefer Retry-After when present.
+
+    ``attempt`` is 0-based (first retry after attempt 0 failed).
+    """
+    ra = _parse_retry_after_s(retry_after)
+    if ra is not None:
+        return min(max(0.0, ra), _HTTP_RETRY_CAP_S)
+    base = _HTTP_RETRY_BASE_S * (2**attempt)
+    jitter = random.uniform(0.0, min(1.0, base * 0.25))
+    return min(base + jitter, _HTTP_RETRY_CAP_S)
+
+
+def _is_retryable_status(status: int) -> bool:
+    return status in _RETRYABLE_STATUS
+
+
+def _http_with_retry(
+    label: str,
+    do_request: Callable[[], HttpResponse],
+    *,
+    max_attempts: int = _HTTP_RETRY_ATTEMPTS,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> HttpResponse:
+    """Run ``do_request`` with bounded retries on 429/5xx.
+
+    Network/transport failures raised by the client are retried the same way.
+    After exhaustion, the last HTTP response is returned (or the last error
+    re-raised when no response was obtained).
+    """
+    attempts = max(1, int(max_attempts))
+    last_exc: Exception | None = None
+    last_resp: HttpResponse | None = None
+    for attempt in range(attempts):
+        try:
+            resp = do_request()
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if attempt >= attempts - 1:
+                raise
+            delay = _retry_delay_s(attempt)
+            log.warning(
+                "workday %s network error attempt=%s/%s sleep_s=%.2f err=%s",
+                label,
+                attempt + 1,
+                attempts,
+                delay,
+                exc,
+            )
+            sleep_fn(delay)
+            continue
+        last_resp = resp
+        if not _is_retryable_status(resp.status_code) or attempt >= attempts - 1:
+            return resp
+        retry_after = None
+        if hasattr(resp, "header"):
+            retry_after = resp.header("Retry-After")
+        elif getattr(resp, "headers", None):
+            retry_after = (resp.headers or {}).get("Retry-After") or (
+                resp.headers or {}
+            ).get("retry-after")
+        delay = _retry_delay_s(attempt, retry_after)
+        log.warning(
+            "workday %s HTTP %s attempt=%s/%s sleep_s=%.2f retry_after=%s",
+            label,
+            resp.status_code,
+            attempt + 1,
+            attempts,
+            delay,
+            retry_after,
+        )
+        sleep_fn(delay)
+    if last_resp is not None:
+        return last_resp
+    raise RuntimeError(f"workday {label} failed with no response: {last_exc}")
 
 
 def _parse_ts(value: str | None) -> float | None:
@@ -372,7 +489,7 @@ class WorkdayAdapter:
         fetch_details: bool = True,
         max_jobs: int | None = None,
         detail_concurrency: int = _DEFAULT_DETAIL_CONCURRENCY,
-        list_page_concurrency: int = _DEFAULT_LIST_PAGE_CONCURRENCY,
+        list_page_concurrency: int | None = None,
         company_budget_s: float | None = _DEFAULT_COMPANY_BUDGET_S,
         list_budget_s: float | None = _DEFAULT_LIST_BUDGET_S,
         detail_budget_s: float | None = None,
@@ -389,8 +506,15 @@ class WorkdayAdapter:
         self.fetch_details = fetch_details
         self.max_jobs = max_jobs
         self.detail_concurrency = max(1, min(int(detail_concurrency), 8))
-        self.list_page_concurrency = max(1, min(int(list_page_concurrency), 4))
+        raw_list_conc = (
+            _env_list_page_concurrency()
+            if list_page_concurrency is None
+            else int(list_page_concurrency)
+        )
+        self.list_page_concurrency = max(1, min(raw_list_conc, 4))
         self.description_ttl_s = float(description_ttl_s)
+        # Injected in tests to assert backoff without wall-clock sleeps.
+        self._sleep_fn: Callable[[float], None] = time.sleep
         self.force_refresh = bool(force_refresh)
         self._description_cache = dict(description_cache or {})
         # Optional query hint to reduce page counts on large tenants (e.g., banks)
@@ -501,26 +625,46 @@ class WorkdayAdapter:
                 len(local_cache),
             )
             listings, list_status, list_errors, list_meta = self._paginate_listings(
-                list_url, started_at=t0
+                list_url, started_at=t0, company_name=company_name
             )
-            result.raw_status = list_status
             result.errors.extend(list_errors)
             result.list_pages = int(list_meta.get("pages") or 0)
             result.listing_complete = bool(list_meta.get("complete", False))
             result.timing["list_s"] = float(list_meta.get("elapsed_s") or 0.0)
-            if list_status != 200:
+            pages_ok = int(list_meta.get("pages_ok") or 0)
+            pages_failed = int(list_meta.get("pages_failed") or 0)
+            # Soft-ok for discover: any successful page yields jobs and must not
+            # discard them. Only treat the board as failed when zero pages worked.
+            if pages_ok == 0 and not listings:
+                result.raw_status = list_status if list_status else 0
+                result.listing_complete = False
                 result.hydration_complete = False
                 return result
+            # Downstream soft_ok requires raw_status == 200 when jobs exist.
+            result.raw_status = 200
+            if pages_failed > 0 or not result.listing_complete:
+                result.listing_complete = False
+                log.warning(
+                    "workday list partial company=%s pages_ok=%s pages_failed=%s "
+                    "jobs=%s",
+                    company_name,
+                    pages_ok,
+                    pages_failed,
+                    len(listings),
+                )
 
             if self.max_jobs is not None:
                 listings = listings[: self.max_jobs]
 
             log.info(
-                "workday listed company=%s jobs=%s pages=%s complete=%s elapsed_s=%.1f",
+                "workday listed company=%s jobs=%s pages=%s complete=%s "
+                "pages_ok=%s pages_failed=%s elapsed_s=%.1f",
                 company_name,
                 len(listings),
                 result.list_pages,
                 result.listing_complete,
+                pages_ok,
+                pages_failed,
                 time.monotonic() - t0,
             )
 
@@ -808,9 +952,16 @@ class WorkdayAdapter:
         return out, meta
 
     def _fetch_list_page(
-        self, list_url: str, offset: int
+        self, list_url: str, offset: int, *, pace: bool = False
     ) -> tuple[int, int | None, list[dict[str, Any]], int | None, str | None]:
-        """Return ``(offset, status, postings, total, error)`` for one CXS page."""
+        """Return ``(offset, status, postings, total, error)`` for one CXS page.
+
+        Retries 429/5xx and transient network errors with bounded exponential
+        backoff + jitter, honoring Retry-After when present.
+        """
+        if pace:
+            lo, hi = _PARALLEL_PAGE_PACE_S
+            self._sleep_fn(random.uniform(lo, hi))
         payload = {
             "appliedFacets": {},
             "limit": self.page_size,
@@ -826,14 +977,22 @@ class WorkdayAdapter:
         except Exception:
             _tenant = ""
             _site = ""
-        try:
-            resp = self.client.post(
+
+        def _do() -> HttpResponse:
+            return self.client.post(
                 list_url,
                 json_body=payload,
                 headers={
                     "Accept": "application/json",
                     "Content-Type": "application/json",
                 },
+            )
+
+        try:
+            resp = _http_with_retry(
+                f"list offset={offset}",
+                _do,
+                sleep_fn=self._sleep_fn,
             )
         except Exception as exc:  # noqa: BLE001
             return offset, None, [], None, str(exc)
@@ -845,7 +1004,11 @@ class WorkdayAdapter:
                     _site,
                     offset,
                     resp.status_code,
-                    {"limit": self.page_size, "offset": offset, "searchText": self.search_text or ""},
+                    {
+                        "limit": self.page_size,
+                        "offset": offset,
+                        "searchText": self.search_text or "",
+                    },
                 )
             return offset, resp.status_code, [], None, f"HTTP {resp.status_code}"
         try:
@@ -857,35 +1020,51 @@ class WorkdayAdapter:
         raw_total = data.get("total")
         total = int(raw_total) if isinstance(raw_total, int) and raw_total >= 0 else None
         batch = data.get("jobPostings") or []
-        postings = [item for item in batch if isinstance(item, dict)] if isinstance(batch, list) else []
+        postings = (
+            [item for item in batch if isinstance(item, dict)]
+            if isinstance(batch, list)
+            else []
+        )
         if _tenant in {"td"}:
             log.info(
-                "workday list page tenant=%s site=%s offset=%s postings=%s total_field=%s payload=%s",
+                "workday list page tenant=%s site=%s offset=%s postings=%s "
+                "total_field=%s payload=%s",
                 _tenant,
                 _site,
                 offset,
                 len(postings),
                 total,
-                {"limit": self.page_size, "offset": offset, "searchText": self.search_text or ""},
+                {
+                    "limit": self.page_size,
+                    "offset": offset,
+                    "searchText": self.search_text or "",
+                },
             )
         return offset, resp.status_code, postings, total, None
 
     def _paginate_listings(
-        self, list_url: str, *, started_at: float | None = None
+        self,
+        list_url: str,
+        *,
+        started_at: float | None = None,
+        company_name: str = "",
     ) -> tuple[list[dict[str, Any]], int | None, list[str], dict[str, Any]]:
         """Paginate CXS job list.
 
         Page 0 is always sequential (discovers ``total``). Remaining offsets are
         fetched with bounded concurrency when ``total`` is known — large boards
         otherwise spend minutes on serial ~5s RTTs. Results are deduplicated by
-        ``externalPath``. Coverage shortfalls mark ``complete=False`` so missing
-        jobs are not falsely removed.
+        ``externalPath``. Coverage shortfalls and page failures mark
+        ``complete=False`` so missing jobs are not falsely removed. Successful
+        pages are kept even when sibling pages fail after retries.
         """
         errors: list[str] = []
         listings: list[dict[str, Any]] = []
         seen_paths: set[str] = set()
         last_status: int | None = None
         pages = 0
+        pages_ok = 0
+        pages_failed = 0
         http_requests = 0
         t0 = started_at if started_at is not None else time.monotonic()
         complete = False
@@ -900,11 +1079,27 @@ class WorkdayAdapter:
         def _absorb(batch: list[dict[str, Any]]) -> None:
             for item in batch:
                 path = str(item.get("externalPath") or "")
-                key = path or str(item.get("bulletFields") or item.get("title") or id(item))
+                key = path or str(
+                    item.get("bulletFields") or item.get("title") or id(item)
+                )
                 if key in seen_paths:
                     continue
                 seen_paths.add(key)
                 listings.append(item)
+
+        def _record_page(
+            status: int | None, err: str | None, *, count_http: bool = True
+        ) -> None:
+            nonlocal pages, pages_ok, pages_failed, http_requests, last_status
+            pages += 1
+            if count_http:
+                http_requests += 1
+            if status is not None:
+                last_status = status
+            if err:
+                pages_failed += 1
+            else:
+                pages_ok += 1
 
         # --- page 0 ---
         if _over_budget():
@@ -914,6 +1109,8 @@ class WorkdayAdapter:
             )
             meta = {
                 "pages": 0,
+                "pages_ok": 0,
+                "pages_failed": 0,
                 "complete": False,
                 "elapsed_s": time.monotonic() - t0,
                 "total_reported": None,
@@ -921,26 +1118,15 @@ class WorkdayAdapter:
             }
             return listings, None, errors, meta
 
-        # Fetch page 0 with retry/backoff on 429 and an optional fallback when
-        # searchText yields an empty result (some tenants ignore searchText or
-        # apply it server-side too strictly for guest sessions).
-        retries0 = 0
-        while True:
-            offset0, status0, batch0, total0, err0 = self._fetch_list_page(list_url, 0)
-            http_requests += 1
-            pages += 1
-            last_status = status0
-            if status0 == 429 and retries0 < 5:
-                import time as _time
-                delay = min(60, 5 * (2**retries0))
-                _time.sleep(delay)
-                retries0 += 1
-                continue
-            break
+        offset0, status0, batch0, total0, err0 = self._fetch_list_page(list_url, 0)
+        # Each _fetch_list_page call is one logical page (retries are internal).
+        _record_page(status0, err0)
         if err0:
             errors.append(f"workday list at offset {offset0}: {err0}")
             meta = {
                 "pages": pages,
+                "pages_ok": pages_ok,
+                "pages_failed": pages_failed,
                 "complete": False,
                 "elapsed_s": time.monotonic() - t0,
                 "total_reported": total0,
@@ -959,6 +1145,9 @@ class WorkdayAdapter:
                 if not err2 and st2 == 200 and batch2:
                     batch0, total = batch2, tot2
                     last_status = st2
+                    # Count the successful fallback as the page-0 success.
+                    pages_ok = max(pages_ok, 1)
+                    pages_failed = max(0, pages_failed - 1)
                 else:
                     last_status = st2 if st2 is not None else last_status
             finally:
@@ -979,9 +1168,8 @@ class WorkdayAdapter:
             if total > 5000:
                 errors.append("workday list capped at 5000-job safety limit")
             workers = min(self.list_page_concurrency, len(offsets))
-            # Serial pagination with polite jitter/backoff
+            # Serial pagination with polite jitter between pages
             if workers <= 1 or _over_budget():
-                import random, time as _time
                 for offset in offsets:
                     if _over_budget():
                         errors.append(
@@ -991,24 +1179,14 @@ class WorkdayAdapter:
                         complete = False
                         break
                     # Jitter to stay polite (empirically reduces 429s on large tenants)
-                    _time.sleep(random.uniform(2.0, 4.0))
-                    # Retry on 429 with capped exponential backoff up to ~60s
-                    retries = 0
-                    while True:
-                        _off, st, batch, _tot, err = self._fetch_list_page(list_url, offset)
-                        http_requests += 1
-                        pages += 1
-                        last_status = st if st is not None else last_status
-                        if st == 429 and retries < 5:
-                            delay = min(60, 5 * (2**retries))
-                            _time.sleep(delay)
-                            retries += 1
-                            continue
-                        break
+                    self._sleep_fn(random.uniform(2.0, 4.0))
+                    _off, st, batch, _tot, err = self._fetch_list_page(list_url, offset)
+                    _record_page(st, err)
                     if err:
                         errors.append(f"workday list at offset {offset}: {err}")
                         complete = False
-                        break
+                        # Keep prior pages; continue so later offsets may still succeed.
+                        continue
                     if not batch:
                         complete = True
                         break
@@ -1017,19 +1195,24 @@ class WorkdayAdapter:
                         complete = True
                         break
                 else:
-                    complete = len(listings) >= int(total * 0.95)
+                    if pages_failed:
+                        complete = False
+                    else:
+                        complete = len(listings) >= int(total * 0.95)
             else:
                 # Bounded parallel offset fetch; assemble in offset order for stability.
                 by_offset: dict[int, list[dict[str, Any]]] = {}
-                failed = False
+                any_failed = False
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     futs = {
-                        pool.submit(self._fetch_list_page, list_url, off): off
+                        pool.submit(
+                            self._fetch_list_page, list_url, off, pace=True
+                        ): off
                         for off in offsets
                     }
                     for fut in as_completed(futs):
                         if _over_budget():
-                            failed = True
+                            any_failed = True
                             for pending in futs:
                                 pending.cancel()
                             errors.append(
@@ -1038,18 +1221,16 @@ class WorkdayAdapter:
                             )
                             break
                         off, st, batch, _tot, err = fut.result()
-                        http_requests += 1
-                        pages += 1
-                        last_status = st if st is not None else last_status
+                        _record_page(st, err)
                         if err:
-                            failed = True
+                            any_failed = True
                             errors.append(f"workday list at offset {off}: {err}")
                             continue
                         by_offset[off] = batch
                 for off in sorted(by_offset):
                     _absorb(by_offset[off])
                 # Coverage gate: parallel pages can race with board churn.
-                if failed:
+                if any_failed or pages_failed:
                     complete = False
                 elif total > 5000:
                     complete = False
@@ -1064,12 +1245,15 @@ class WorkdayAdapter:
                     )
                 log.info(
                     "workday list parallel pages=%s unique=%s total=%s "
-                    "workers=%s complete=%s elapsed_s=%.1f",
+                    "workers=%s complete=%s pages_ok=%s pages_failed=%s "
+                    "elapsed_s=%.1f",
                     pages,
                     len(listings),
                     total,
                     workers,
                     complete,
+                    pages_ok,
+                    pages_failed,
                     time.monotonic() - t0,
                 )
         elif not complete:
@@ -1088,9 +1272,7 @@ class WorkdayAdapter:
                     complete = False
                     break
                 _off, st, batch, tot, err = self._fetch_list_page(list_url, offset)
-                http_requests += 1
-                pages += 1
-                last_status = st if st is not None else last_status
+                _record_page(st, err)
                 if tot is not None:
                     total = tot
                 if err:
@@ -1103,7 +1285,9 @@ class WorkdayAdapter:
                 before = len(listings)
                 _absorb(batch)
                 offset += len(batch)
-                if len(batch) < self.page_size or (total is not None and len(listings) >= total):
+                if len(batch) < self.page_size or (
+                    total is not None and len(listings) >= total
+                ):
                     complete = True
                     break
                 if len(listings) == before:
@@ -1112,7 +1296,9 @@ class WorkdayAdapter:
 
         meta = {
             "pages": pages,
-            "complete": complete,
+            "pages_ok": pages_ok,
+            "pages_failed": pages_failed,
+            "complete": complete and pages_failed == 0,
             "elapsed_s": time.monotonic() - t0,
             "total_reported": total,
             "http_requests": http_requests,
@@ -1124,8 +1310,16 @@ class WorkdayAdapter:
         self, host: str, tenant: str, site: str, path_id: str
     ) -> tuple[dict[str, Any] | None, str | None]:
         url = _cxs_job_url(host, tenant, site, path_id)
+
+        def _do() -> HttpResponse:
+            return self.client.get(url)
+
         try:
-            resp = self.client.get(url)
+            resp = _http_with_retry(
+                f"detail path={path_id}",
+                _do,
+                sleep_fn=self._sleep_fn,
+            )
         except Exception as exc:  # noqa: BLE001
             return None, str(exc)
         if resp.status_code != 200:

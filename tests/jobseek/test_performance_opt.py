@@ -164,6 +164,8 @@ class WorkdayBudgetSeparationTests(unittest.TestCase):
             fetch_details=False,
             complete=False,
         )
+        # Skip adapter pacing/backoff sleeps; SlowList already injects RTT.
+        adapter._sleep_fn = lambda _s: None
         result = adapter.fetch_company(COMPANY)
         self.assertFalse(result.listing_complete)
         self.assertGreater(len(result.jobs), 0)

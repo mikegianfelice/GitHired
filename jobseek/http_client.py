@@ -15,11 +15,22 @@ class HttpResponse:
     status_code: int
     text: str
     url: str
+    headers: dict[str, str] | None = None
 
     def json(self) -> Any:
         import json
 
         return json.loads(self.text)
+
+    def header(self, name: str) -> str | None:
+        """Case-insensitive header lookup."""
+        if not self.headers:
+            return None
+        target = name.lower()
+        for key, value in self.headers.items():
+            if key.lower() == target:
+                return value
+        return None
 
 
 class RateLimitedClient:
@@ -122,7 +133,12 @@ class RateLimitedClient:
                     )
                     time.sleep(min(delay, 30))
                     continue
-                return HttpResponse(resp.status_code, resp.text, str(resp.url))
+                # Adapter-level Workday retries own 429/5xx policy; still surface
+                # response headers (Retry-After) when the client gives up.
+                hdrs = {k: v for k, v in resp.headers.items()}
+                return HttpResponse(
+                    resp.status_code, resp.text, str(resp.url), headers=hdrs
+                )
             except httpx.HTTPError as exc:
                 last_exc = exc
                 if attempt >= self.max_retries:
@@ -136,9 +152,13 @@ def workday_http_client() -> RateLimitedClient:
 
     Per-company clients avoid cross-board throttle starvation. Interval stays
     polite (~6–7 req/s peak per host) while allowing pagination to proceed.
+
+    ``max_retries=0``: WorkdayAdapter owns 429/5xx/transient retries with
+    jitter and Retry-After so list/detail share one bounded policy.
     """
     return RateLimitedClient(
         min_interval_s=0.2,
+        max_retries=0,
         max_connections=12,
         max_keepalive=8,
         timeout_s=45.0,

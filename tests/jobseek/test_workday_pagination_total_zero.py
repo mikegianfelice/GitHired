@@ -7,11 +7,13 @@ class FakeAdapter(WorkdayAdapter):
     def __init__(self) -> None:
         super().__init__(fetch_details=False, list_budget_s=None, detail_budget_s=None, complete=True)
         self._calls: List[int] = []
+        self._sleep_fn = lambda _s: None
 
     def _fetch_list_page(  # type: ignore[override]
-        self, list_url: str, offset: int
+        self, list_url: str, offset: int, *, pace: bool = False
     ) -> Tuple[int, int | None, list[dict[str, Any]], int | None, str | None]:
         # Simulate: page 0 total=80 with 20 postings; later pages total=0 but deliver data.
+        _ = pace
         self._calls.append(offset)
         def page(batch_n: int) -> list[dict[str, Any]]:
             return [
@@ -36,7 +38,9 @@ class TestWorkdayPaginationTotalZero(unittest.TestCase):
         fa = FakeAdapter()
         # Large-tenant heuristic uses serial pagination; exercise that path here.
         fa.list_page_concurrency = 1
-        listings, status, errors, meta = fa._paginate_listings("https://example/wday/cxs/t/site/jobs")
+        listings, status, errors, meta = fa._paginate_listings(
+            "https://example/wday/cxs/t/site/jobs"
+        )
         self.assertEqual(status, 200)
         # 20 + 20 + 20 + 10 = 70 unique
         self.assertEqual(len(listings), 70)

@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
+import os
 import unittest
 from pathlib import Path
+from unittest import mock
+
 from jobseek.adapters.detector import classify_host
 from jobseek.adapters.workday import (
     WorkdayAdapter,
+    _DEFAULT_LIST_PAGE_CONCURRENCY,
+    _retry_delay_s,
     normalize_workday_job,
     parse_workday_board,
     workday_apply_url,
@@ -23,42 +28,78 @@ def _load(name: str):
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+def _response(payload, url: str = "https://example") -> HttpResponse:
+    """Build HttpResponse from a scripted payload (dict or status tuple)."""
+    if isinstance(payload, tuple):
+        if len(payload) == 3:
+            status, body, headers = payload
+        else:
+            status, body = payload
+            headers = None
+        text = body if isinstance(body, str) else json.dumps(body)
+        return HttpResponse(status, text, url, headers=headers)
+    return HttpResponse(200, json.dumps(payload), url)
+
+
 class _FakeClient:
-    """Minimal client stub with get/post returning scripted HttpResponse values."""
+    """Minimal client stub with get/post returning scripted HttpResponse values.
+
+    When the scripted queue is exhausted, the last payload is repeated so
+    adapter-level retries on permanent errors keep seeing the same status
+    (instead of falling through to an empty 200).
+    """
 
     def __init__(self, post_pages: list, details: dict[str, object]):
         self.post_pages = list(post_pages)
-        self.details = details
+        self.details = {
+            k: (list(v) if isinstance(v, list) else v) for k, v in details.items()
+        }
         self.post_calls = []
         self.get_calls = []
+        self._last_post = None
 
     def post(self, url, *, json_body=None, headers=None):
         self.post_calls.append({"url": url, "json_body": json_body})
-        if not self.post_pages:
+        if self.post_pages:
+            payload = self.post_pages.pop(0)
+            self._last_post = payload
+        elif self._last_post is not None:
+            payload = self._last_post
+        else:
             return HttpResponse(200, json.dumps({"total": 0, "jobPostings": []}), url)
-        payload = self.post_pages.pop(0)
-        if isinstance(payload, tuple):
-            status, body = payload
-            text = body if isinstance(body, str) else json.dumps(body)
-            return HttpResponse(status, text, url)
-        return HttpResponse(200, json.dumps(payload), url)
+        return _response(payload, url)
+
+    def _lookup_detail(self, url: str):
+        if url in self.details:
+            return url
+        for key in self.details:
+            if key in url or url.endswith(key):
+                return key
+        return None
 
     def get(self, url, *, params=None, headers=None):
         self.get_calls.append(url)
-        body = self.details.get(url)
-        if body is None:
-            # Match by job path id suffix
-            for key, val in self.details.items():
-                if key in url or url.endswith(key):
-                    body = val
-                    break
-        if body is None:
+        key = self._lookup_detail(url)
+        if key is None:
             return HttpResponse(404, '{"error":"missing"}', url)
-        if isinstance(body, tuple):
-            status, payload = body
-            text = payload if isinstance(payload, str) else json.dumps(payload)
-            return HttpResponse(status, text, url)
-        return HttpResponse(200, json.dumps(body), url)
+        body = self.details[key]
+        if isinstance(body, list):
+            if body:
+                item = body.pop(0)
+                if not body:
+                    # Sticky last response for permanent-error retries.
+                    body.append(item)
+                    self.details[key] = body
+                return _response(item, url)
+            return HttpResponse(404, '{"error":"missing"}', url)
+        return _response(body, url)
+
+
+def _adapter(client, **kwargs) -> WorkdayAdapter:
+    """Build adapter with sleeps no-op'd so retry/backoff tests stay fast."""
+    adapter = WorkdayAdapter(client=client, **kwargs)  # type: ignore[arg-type]
+    adapter._sleep_fn = lambda _s: None
+    return adapter
 
 
 COMPANY = {
@@ -163,7 +204,7 @@ class WorkdayAdapterTests(unittest.TestCase):
             post_pages=[_load("workday_list_page1.json"), _load("workday_list_page2.json")],
             details=self._detail_map(),
         )
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(result.raw_status, 200)
         self.assertEqual(len(result.jobs), 3)
@@ -213,14 +254,14 @@ class WorkdayAdapterTests(unittest.TestCase):
                 }
             }
         client = _FakeClient(post_pages=[page1, page2, {"total": 25, "jobPostings": []}], details=details)
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 25)
         self.assertGreaterEqual(len(client.post_calls), 2)
 
     def test_empty_feed(self):
         client = _FakeClient(post_pages=[{"total": 0, "jobPostings": []}], details={})
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(result.raw_status, 200)
         self.assertEqual(result.jobs, [])
@@ -228,19 +269,22 @@ class WorkdayAdapterTests(unittest.TestCase):
 
     def test_list_http_error(self):
         client = _FakeClient(post_pages=[(500, {"error": "boom"})], details={})
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(result.raw_status, 500)
         self.assertTrue(result.errors)
         self.assertEqual(result.jobs, [])
+        self.assertFalse(result.listing_complete)
+        # Permanent 500 is retried up to adapter attempt budget.
+        self.assertGreaterEqual(len(client.post_calls), 4)
 
     def test_partial_detail_failure_still_returns_jobs(self):
         details = self._detail_map()
-        # Fail devops detail
+        # Fail devops detail permanently (sticky list of one 503).
         key = "https://intactfc.wd3.myworkdayjobs.com/wday/cxs/intactfc/intactfc/job/Senior-DevOps-Engineer_R1002"
-        details[key] = (503, {"error": "unavailable"})
+        details[key] = [(503, {"error": "unavailable"})]
         client = _FakeClient(post_pages=[_load("workday_list_page1.json")], details=details)
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 3)
         devops = next(j for j in result.jobs if j.ats_job_id == "R1002")
@@ -273,7 +317,7 @@ class WorkdayAdapterTests(unittest.TestCase):
             }
         }
         client = _FakeClient(post_pages=[page], details=details)
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 1)
         self.assertEqual(result.jobs[0].ats_job_id, "R9")
@@ -283,13 +327,13 @@ class WorkdayAdapterTests(unittest.TestCase):
             post_pages=[_load("workday_list_page1.json")],
             details=self._detail_map(),
         )
-        adapter = WorkdayAdapter(client=client)  # type: ignore[arg-type]
+        adapter = _adapter(client)
         a = adapter.fetch_company(COMPANY)
         client2 = _FakeClient(
             post_pages=[_load("workday_list_page1.json")],
             details=self._detail_map(),
         )
-        b = WorkdayAdapter(client=client2).fetch_company(COMPANY)  # type: ignore[arg-type]
+        b = _adapter(client2).fetch_company(COMPANY)
         self.assertEqual(
             sorted(j.ats_job_id for j in a.jobs),
             sorted(j.ats_job_id for j in b.jobs),
@@ -300,7 +344,7 @@ class WorkdayAdapterTests(unittest.TestCase):
             post_pages=[_load("workday_list_page1.json")],
             details=self._detail_map(),
         )
-        adapter = WorkdayAdapter(client=client, detail_concurrency=4)  # type: ignore[arg-type]
+        adapter = _adapter(client, detail_concurrency=4)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 3)
         self.assertEqual(len(client.get_calls), 3)
@@ -311,12 +355,161 @@ class WorkdayAdapterTests(unittest.TestCase):
             post_pages=[_load("workday_list_page1.json")],
             details=self._detail_map(),
         )
-        adapter = WorkdayAdapter(client=client, fetch_details=False)  # type: ignore[arg-type]
+        adapter = _adapter(client, fetch_details=False)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 3)
         self.assertEqual(client.get_calls, [])
         # List-only still constructs official apply URLs
         self.assertTrue(all("myworkdayjobs.com" in (j.url or "") for j in result.jobs))
+
+
+class WorkdayRetryAndPartialListTests(unittest.TestCase):
+    """Retry / Retry-After / partial-list semantics (mocked HTTP)."""
+
+    def _listing(self, i: int) -> dict:
+        return {
+            "title": f"Engineer {i}",
+            "externalPath": f"/job/Toronto-ON/Engineer-{i}_R{i}",
+            "locationsText": "Toronto, ON",
+            "bulletFields": [f"R{i}"],
+        }
+
+    def _detail(self, i: int) -> dict:
+        return {
+            "jobPostingInfo": {
+                "title": f"Engineer {i}",
+                "location": "Toronto, ON",
+                "jobDescription": "x",
+                "externalUrl": (
+                    f"https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                    f"Toronto-ON/Engineer-{i}_R{i}"
+                ),
+                "jobReqId": f"R{i}",
+                "startDate": "2026-10-01",
+            }
+        }
+
+    def _detail_url(self, i: int) -> str:
+        return (
+            "https://intactfc.wd3.myworkdayjobs.com/wday/cxs/intactfc/intactfc/job/"
+            f"Engineer-{i}_R{i}"
+        )
+
+    def test_list_retries_429_then_succeeds(self):
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        client = _FakeClient(
+            post_pages=[
+                (429, {"error": "rate"}, {"Retry-After": "1"}),
+                page,
+            ],
+            details={self._detail_url(0): self._detail(0)},
+        )
+        sleeps: list[float] = []
+        adapter = _adapter(client, fetch_details=False)
+        adapter._sleep_fn = sleeps.append
+        result = adapter.fetch_company(COMPANY)
+        self.assertEqual(result.raw_status, 200)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertEqual(len(client.post_calls), 2)
+        self.assertTrue(sleeps)
+        self.assertGreaterEqual(sleeps[0], 1.0)
+
+    def test_retry_after_honored_on_list(self):
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        client = _FakeClient(
+            post_pages=[
+                (429, {"error": "rate"}, {"Retry-After": "7"}),
+                page,
+            ],
+            details={},
+        )
+        sleeps: list[float] = []
+        adapter = _adapter(client, fetch_details=False)
+        adapter._sleep_fn = sleeps.append
+        result = adapter.fetch_company(COMPANY)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertEqual(sleeps[0], 7.0)
+        # Helper itself prefers Retry-After over exponential base.
+        self.assertEqual(_retry_delay_s(0, "7"), 7.0)
+
+    def test_partial_list_keeps_jobs_marks_incomplete(self):
+        # Page 0 OK (20 jobs); page at offset 20 permanently 429 after retries.
+        page0 = {
+            "total": 40,
+            "jobPostings": [self._listing(i) for i in range(20)],
+        }
+        fail = (429, {"error": "rate"}, {"Retry-After": "1"})
+        # After page0, remaining offset 20 is always 429 (sticky via last payload).
+        client = _FakeClient(post_pages=[page0, fail], details={})
+        adapter = _adapter(
+            client,
+            fetch_details=False,
+            list_page_concurrency=1,  # serial so scripted order is deterministic
+        )
+        result = adapter.fetch_company(COMPANY)
+        self.assertEqual(result.raw_status, 200)
+        self.assertEqual(len(result.jobs), 20)
+        self.assertFalse(result.listing_complete)
+        self.assertTrue(
+            any("pagination incomplete" in e or "list at offset" in e for e in result.errors)
+        )
+        # Discover-style removal gate: incomplete boards are excluded from the
+        # company set passed to mark_missing_removed.
+        fetched_companies: set[str] = set()
+        incomplete_boards: list[str] = []
+        listing_complete = result.listing_complete
+        if listing_complete:
+            fetched_companies.add(COMPANY["name"])
+        else:
+            incomplete_boards.append(COMPANY["name"])
+        self.assertEqual(fetched_companies, set())
+        self.assertEqual(incomplete_boards, [COMPANY["name"]])
+
+    def test_all_pages_fail_marks_board_failed(self):
+        client = _FakeClient(
+            post_pages=[(429, {"error": "rate"}, {"Retry-After": "1"})],
+            details={},
+        )
+        adapter = _adapter(client, fetch_details=False)
+        result = adapter.fetch_company(COMPANY)
+        self.assertEqual(result.jobs, [])
+        self.assertNotEqual(result.raw_status, 200)
+        self.assertFalse(result.listing_complete)
+        soft_ok = result.raw_status == 200 and bool(result.jobs)
+        hard_ok = result.raw_status == 200 and not result.errors
+        self.assertFalse(soft_ok or hard_ok)
+
+    def test_detail_retries_429_then_succeeds(self):
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        url = self._detail_url(0)
+        client = _FakeClient(
+            post_pages=[page],
+            details={
+                url: [
+                    (429, {"error": "rate"}, {"Retry-After": "2"}),
+                    self._detail(0),
+                ]
+            },
+        )
+        sleeps: list[float] = []
+        adapter = _adapter(client, detail_concurrency=1)
+        adapter._sleep_fn = sleeps.append
+        result = adapter.fetch_company(COMPANY)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertTrue(result.jobs[0].description)
+        self.assertEqual(len(client.get_calls), 2)
+        self.assertEqual(sleeps[0], 2.0)
+
+    def test_default_list_concurrency_is_two(self):
+        self.assertEqual(_DEFAULT_LIST_PAGE_CONCURRENCY, 2)
+        with mock.patch.dict(os.environ, {"WORKDAY_LIST_PAGE_CONCURRENCY": ""}):
+            adapter = WorkdayAdapter(fetch_details=False)
+            self.assertEqual(adapter.list_page_concurrency, 2)
+
+    def test_env_overrides_list_concurrency(self):
+        with mock.patch.dict(os.environ, {"WORKDAY_LIST_PAGE_CONCURRENCY": "1"}):
+            adapter = WorkdayAdapter(fetch_details=False)
+            self.assertEqual(adapter.list_page_concurrency, 1)
 
 
 class WorkdayGeoTests(unittest.TestCase):
@@ -422,6 +615,7 @@ class WorkdayBudgetTests(unittest.TestCase):
         adapter = WorkdayAdapter(
             client, company_budget_s=0.12, detail_concurrency=2, complete=False
         )
+        adapter._sleep_fn = lambda _s: None
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 20)
         self.assertLess(len(client.get_calls), 20)
@@ -466,16 +660,20 @@ class WorkdayBudgetTests(unittest.TestCase):
         page = [{"total": n, "jobPostings": listings}]
         client_b = SlowClient(list(page), details)
         t0 = time.perf_counter()
-        budgeted = WorkdayAdapter(
+        budgeted_adapter = WorkdayAdapter(
             client_b, company_budget_s=0.1, detail_concurrency=2, complete=False
-        ).fetch_company(COMPANY)
+        )
+        budgeted_adapter._sleep_fn = lambda _s: None
+        budgeted = budgeted_adapter.fetch_company(COMPANY)
         t_budget = time.perf_counter() - t0
 
         client_c = SlowClient(list(page), details)
         t1 = time.perf_counter()
-        complete = WorkdayAdapter(
+        complete_adapter = WorkdayAdapter(
             client_c, company_budget_s=0.1, detail_concurrency=2, complete=True
-        ).fetch_company(COMPANY)
+        )
+        complete_adapter._sleep_fn = lambda _s: None
+        complete = complete_adapter.fetch_company(COMPANY)
         t_complete = time.perf_counter() - t1
 
         # Completeness
