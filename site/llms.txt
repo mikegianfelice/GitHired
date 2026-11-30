@@ -42,6 +42,13 @@ Terms: https://githired.ca/terms
 - `GET /api/v1/health` — service + dataset freshness (`ok` vs `degraded`)
 - `POST /api/v1/match` — deterministic profile matching (no résumé storage)
 
+### match_profile ranking
+
+- **Default:** omit `ranking_mode` or set `legacy` — production uses the legacy role-family ranker.
+- **Recommended explicit opt-in for rich profiles:** `ranking_mode=contextual` (also `fast` / `deep`). Use when the client can supply richer context (`experience_summary`, `capability_domains`, structured `experience` / `projects`, etc.). This is not the server default and is not claimed to always beat legacy.
+- Responses include top-level `ranking_mode` and a stable `ranker_version` (algorithm id per path, not a git SHA).
+- Scores are relevance, not hire probability. Omitted fields mean unknown, not a lack. Prefer `jd_resp` evidence; flag `responsibilities_unverified`. Do not treat every mentioned technology as required. Never invent salaries or Canadian eligibility. Profiles are not stored.
+
 ## MCP tools
 
 Remote MCP (Streamable HTTP) at `https://api.githired.ca/mcp`:
@@ -58,7 +65,7 @@ Read-only. No authentication required for normal use. Rate limited (~120 req/min
 - Not a complete Canadian labour-market census — only tracked employer ATS boards.
 - Public snapshots are capped for Worker/Pages size; check `/api/v1/health` for live count.
 - Ambiguous geography without explicit Canada or worldwide-remote evidence stays out of the public confirmed set. Explicit worldwide-remote is included as `remote_scope=global` (see Data methodology).
-- Match scores are deterministic relevance, not hiring decisions or LLM judgments.
+- Match scores are deterministic relevance, not hiring decisions or LLM judgments. Contextual ranking is opt-in only; legacy remains the default.
 - Publishing an MCP server does not guarantee automatic discovery by ChatGPT/Claude.
 - Directory packages live in-repo under `plugins/` (Cursor + OpenAI); registry metadata is `server.json` / `docs/mcp-registry-prep.md`.
 - Do not auto-apply to jobs via GitHired.

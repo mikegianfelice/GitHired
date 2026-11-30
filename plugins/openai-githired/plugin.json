@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "githired",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Search Canada-eligible technology jobs from employer ATS boards via GitHired's free remote MCP server.",
   "author": {
     "name": "GitHired",
@@ -17,13 +17,13 @@
       "interface": {
         "displayName": "GitHired",
         "shortDescription": "Canadian tech job search",
-        "longDescription": "GitHired connects ChatGPT to a free, read-only remote MCP server for Canada-eligible technology jobs discovered from public employer ATS boards (Greenhouse, Lever, Ashby, Workday, and others).\n\nUse it to search openings, open a job by stable id, match skills/experience deterministically, and view aggregate stats from the tracked dataset. Results include original employer apply URLs. Salaries are employer-advertised annual base pay only — GitHired never invents compensation or Canadian work eligibility, does not store résumés, and does not auto-apply to jobs.",
+        "longDescription": "GitHired connects ChatGPT to a free, read-only remote MCP server for Canada-eligible technology jobs discovered from public employer ATS boards (Greenhouse, Lever, Ashby, Workday, and others).\n\nUse it to search openings, open a job by stable id, match skills/experience deterministically via match_profile, and view aggregate stats from the tracked dataset. match_profile defaults to ranking_mode=legacy; for rich candidate profiles you may explicitly set ranking_mode=contextual|fast|deep (recommended opt-in, not the server default). Responses include ranking_mode and a stable ranker_version. Optional Phase 2 fields (experience_summary, capability_domains, experience, projects, etc.) mean unknown when omitted. Results include original employer apply URLs. Salaries are employer-advertised annual base pay only — GitHired never invents compensation or Canadian work eligibility, does not store résumés, and does not auto-apply to jobs. Scores are relevance, not hire probability.",
         "developerName": "GitHired",
         "category": "Developer Tools",
         "capabilities": [
           "Search Canada-eligible tech jobs",
           "Fetch job detail by id",
-          "Match skills to openings",
+          "Match skills to openings (legacy default; contextual opt-in)",
           "Summarize tracked market stats"
         ],
         "websiteURL": "https://githired.ca",
@@ -33,6 +33,7 @@
         "defaultPrompt": [
           "Find five remote Senior Data Engineer jobs in Canada.",
           "Find Toronto software roles advertising at least CAD $150,000.",
+          "Match Python, SQL, Databricks to Canadian data engineering roles and report ranking_mode and ranker_version.",
           "Show GitHired market stats for remote data engineering in Ontario."
         ],
         "brandColor": "#0891b2",
@@ -64,10 +65,16 @@
               "expected_behavior": "Calls search_jobs, then get_job with a stable id from the results, returning detail/excerpt and apply URL for that listing."
             },
             {
-              "description": "Deterministic skill match for data engineering",
-              "prompt": "Using GitHired, match me to Canadian data engineering jobs for skills Python, SQL, and Databricks with about 5 years of experience.",
+              "description": "Deterministic skill match for data engineering (legacy default)",
+              "prompt": "Using GitHired, match me to Canadian data engineering jobs for skills Python, SQL, and Databricks with about 5 years of experience. Confirm ranking_mode and ranker_version in the response.",
               "tools_triggered": "match_profile",
-              "expected_behavior": "Calls match_profile with the stated skills/experience and returns ranked relevance matches. Does not store a résumé or claim hire probability."
+              "expected_behavior": "Calls match_profile without forcing contextual (legacy default). Returns ranked relevance matches plus ranking_mode and ranker_version. Does not store a résumé or claim hire probability."
+            },
+            {
+              "description": "Rich-profile contextual opt-in",
+              "prompt": "Using GitHired with a rich profile (experience summary and capability domains), match with ranking_mode=contextual and report ranking_mode and ranker_version.",
+              "tools_triggered": "match_profile",
+              "expected_behavior": "Calls match_profile with ranking_mode=contextual and optional Phase 2 fields. Returns ranking_mode=contextual and a contextual ranker_version. Does not claim contextual is the server default."
             },
             {
               "description": "Tracked market stats for Ontario remote roles",
@@ -95,7 +102,7 @@
         "commerce_description": "GitHired does not sell products or process payments through this plugin."
       },
       "publication": {
-        "release_notes": "Initial ChatGPT/Codex directory package for the public GitHired remote MCP (search_jobs, get_job, match_profile, get_market_stats)."
+        "release_notes": "1.0.3: Document match_profile ranking_mode (legacy default; contextual/fast/deep opt-in for rich profiles), Phase 2 optional fields, and response ranking_mode + ranker_version. No change to the live MCP tool list enum."
       }
     }
   }

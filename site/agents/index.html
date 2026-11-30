@@ -185,7 +185,19 @@
         </article>
         <article class="docs-card">
           <h3><code>match_profile</code></h3>
-          <p>Deterministic skill/role-family matching. Optional <code>work_arrangements</code> hard filter; <code>salary_mode</code> defaults to flexible. Profiles are not stored. Scores are relevance, not hire probability.</p>
+          <p>
+            Deterministic matching. <strong>Default</strong> (omit <code>ranking_mode</code> or set <code>legacy</code>)
+            uses role-family title matching. For rich candidate profiles, agents may
+            <strong>explicitly opt in</strong> to <code>ranking_mode=contextual</code> (or <code>fast</code>/<code>deep</code>) —
+            recommended when supplying experience summary / capability domains / structured experience;
+            not the server default and not claimed to always beat legacy.
+            Responses include <code>ranking_mode</code> and a stable <code>ranker_version</code>.
+            Optional <code>work_arrangements</code> hard filter; <code>salary_mode</code> defaults to flexible.
+            Profiles are not stored. Scores are relevance, not hire probability.
+            Omitted fields mean unknown (not a lack); prefer <code>jd_resp</code> evidence and flag
+            <code>responsibilities_unverified</code>; do not treat every mentioned tech as required;
+            never invent salaries or Canadian eligibility.
+          </p>
         </article>
         <article class="docs-card">
           <h3><code>get_market_stats</code></h3>
@@ -199,6 +211,7 @@
       <pre class="code-block"><code>Find five remote Senior Data Engineer jobs available in Canada.</code></pre>
       <pre class="code-block"><code>Find Toronto software engineering roles advertising at least CAD $150,000.</code></pre>
       <pre class="code-block"><code>Match me to data engineering jobs: Python 5y, SQL 5y, Databricks 2y, ETL, cloud.</code></pre>
+      <pre class="code-block"><code>With a rich profile (summary + capability domains), call match_profile with ranking_mode=contextual and report ranking_mode + ranker_version from the response.</code></pre>
       <pre class="code-block"><code>Show Canadian tech job market stats from GitHired's tracked employers.</code></pre>
     </section>
 

@@ -21,3 +21,8 @@ To prevent duplication and configuration drift across different AI agent framewo
    - Canada-remote ATS discovery, hard filters, deterministic (+ optional LLM) ranking, and digests live in the [`jobseek/`](jobseek/) package (`githired setup|discover|rank|jobs|digest|sources|doctor`). Config under [`config/`](config/). Docs: [`docs/discovery.md`](docs/discovery.md). SQLite is the authoritative store.
 5. **Cursor:**
    - Thin pointers only in [`.cursor/rules/`](.cursor/rules/) and [`.cursor/skills/`](.cursor/skills/) — they Read `.claude/` specs and invoke `githired`; do not duplicate command bodies.
+6. **Public match_profile ranking (API/MCP):**
+   - **Server default remains `ranking_mode=legacy`** (omit the field or set `legacy`). Do not treat contextual as the production default.
+   - For **rich candidate profiles** (experience summary, capability domains, structured experience/projects, responsibilities), agents may **explicitly opt in** with `ranking_mode=contextual` (or `fast` / `deep`). This is a recommended opt-in for richer context — not a claim that contextual always beats legacy, and not a passed ship gate.
+   - Responses include top-level `ranking_mode` and a stable `ranker_version` string so clients can verify which algorithm ran.
+   - Accuracy rules: omitted fields mean **unknown**, not a lack; scores are **relevance**, not hire probability; prefer `jd_resp` evidence and flag `responsibilities_unverified`; do not treat every mentioned tech as required; never invent salaries or Canadian eligibility. Profiles are not persisted. See [docs/contextual-matching.md](docs/contextual-matching.md) and [docs/ranking-eval.md](docs/ranking-eval.md).
