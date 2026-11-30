@@ -15,6 +15,7 @@ const intelBundle = join(root, "test/.cache/job_intelligence.bundle.mjs");
 const ontoBundle = join(root, "test/.cache/capability_ontology.bundle.mjs");
 
 let matchProfileWithMode;
+let RANKER_VERSIONS;
 let deriveJobIntelligence;
 let transferSupport;
 let isCultureOrBoilerplate;
@@ -37,6 +38,7 @@ before(async () => {
   }
   const mod = await import(pathToFileURL(bundle).href + `?t=${Date.now()}`);
   matchProfileWithMode = mod.matchProfileWithMode;
+  RANKER_VERSIONS = mod.RANKER_VERSIONS;
   const intel = await import(pathToFileURL(intelBundle).href + `?t=${Date.now()}`);
   deriveJobIntelligence = intel.deriveJobIntelligence;
   isCultureOrBoilerplate = intel.isCultureOrBoilerplate;
@@ -98,6 +100,73 @@ const auditProfile = {
 test("legacy remains default when ranking_mode omitted", () => {
   const r = matchProfileWithMode(snap(), auditProfile);
   assert.equal(r.ranking_mode, "legacy");
+  assert.equal(r.ranker_version, RANKER_VERSIONS.legacy);
+});
+
+test("omitted ranking_mode equals explicit legacy (same ids and scores)", () => {
+  const base = {
+    skills: ["Python", "SQL", "Databricks"],
+    years_experience: 5,
+    preferred_roles: ["Senior Data Engineer", "Data Platform Engineer"],
+    preferred_locations: ["Ontario", "Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 10,
+  };
+  const omitted = matchProfileWithMode(snap(liveSnap.jobs), base);
+  const explicit = matchProfileWithMode(snap(liveSnap.jobs), { ...base, ranking_mode: "legacy" });
+  assert.equal(omitted.ranking_mode, "legacy");
+  assert.equal(explicit.ranking_mode, "legacy");
+  assert.equal(omitted.ranker_version, RANKER_VERSIONS.legacy);
+  assert.equal(explicit.ranker_version, RANKER_VERSIONS.legacy);
+  assert.deepEqual(
+    omitted.matches.map((m) => [m.id, m.match_score]),
+    explicit.matches.map((m) => [m.id, m.match_score]),
+  );
+});
+
+test("old-style match payload (no ranking_mode, no Phase 2) still works with ranker metadata", () => {
+  const r = matchProfileWithMode(snap(liveSnap.jobs), {
+    skills: ["Python", "SQL", "AWS"],
+    years_experience: 5,
+    preferred_roles: ["Senior Data Engineer"],
+    preferred_locations: ["Canada"],
+    work_arrangements: ["remote", "hybrid"],
+    seniority: "senior",
+    limit: 5,
+  });
+  assert.equal(r.ranking_mode, "legacy");
+  assert.equal(r.ranker_version, "githired.match.legacy.v1");
+  assert.ok(Array.isArray(r.matches));
+  assert.ok(r.matches.length >= 1);
+  for (const m of r.matches) {
+    assert.ok(typeof m.match_score === "number");
+    assert.ok(m.id);
+  }
+});
+
+test("every ranking_mode returns ranking_mode and stable ranker_version", () => {
+  const base = {
+    skills: ["Python", "RAG"],
+    preferred_roles: ["Applied AI Engineer", "Forward Deployed Engineer"],
+    preferred_locations: ["Canada"],
+    work_arrangements: ["remote"],
+    seniority: "senior",
+    limit: 3,
+  };
+  const expected = {
+    legacy: RANKER_VERSIONS.legacy,
+    contextual: RANKER_VERSIONS.contextual,
+    fast: RANKER_VERSIONS.fast,
+    deep: RANKER_VERSIONS.deep,
+  };
+  for (const [mode, version] of Object.entries(expected)) {
+    const r = matchProfileWithMode(snap(), { ...base, ranking_mode: mode });
+    assert.equal(r.ranking_mode, mode, mode);
+    assert.equal(r.ranker_version, version, mode);
+    assert.match(r.ranker_version, /^githired\.match\./);
+    assert.ok(!/^[0-9a-f]{7,40}$/i.test(r.ranker_version), "not a floating git SHA");
+  }
 });
 
 test("culture boilerplate does not create applied_ai or forward_deployed themes", () => {

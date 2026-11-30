@@ -4,6 +4,7 @@
 
 - **Default:** `match_profile` / `POST /api/v1/match` without `ranking_mode` uses the legacy deterministic ranker (Slice-1 geo/gaps/platform fixes included).
 - **Opt-in:** `ranking_mode=contextual|fast|deep` enables the feature-flagged contextual ranker. Still deterministic; **no LLM**, no résumé persistence.
+- **Response metadata:** every match response includes top-level `ranking_mode` and a stable `ranker_version` string (algorithm id per path — not a git SHA) so agents can verify which ranker ran.
 - Website Find My Matches continues to use `site/match-engine.js` (legacy-equivalent client path). Contextual ranking is API/MCP-only until a deliberate frontend port.
 
 ## Phase 2 fields (optional)

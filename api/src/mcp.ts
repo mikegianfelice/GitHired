@@ -158,7 +158,7 @@ const TOOLS = [
   {
     name: "match_profile",
     description:
-      "Deterministically match skills/experience preferences to GitHired jobs. Default ranking_mode=legacy uses role-family title matching. Optional ranking_mode=contextual|fast|deep enables a feature-flagged contextual ranker (still deterministic, no LLM) with evidence breakdown; deep emphasizes responsibilities. work_arrangements is a hard filter when set; remote_preference=true alone means remote-only. salary_mode defaults to flexible. Scores are relevance, not hire probability. Optional richer context fields are request-scoped only — omitted means unknown, not a lack. Does not store résumés.",
+      "Deterministically match skills/experience preferences to GitHired jobs. Default ranking_mode=legacy uses role-family title matching. Optional ranking_mode=contextual|fast|deep enables a feature-flagged contextual ranker (still deterministic, no LLM) with evidence breakdown; deep emphasizes responsibilities. Responses include ranking_mode and ranker_version so clients can verify which algorithm ran (legacy remains the default). work_arrangements is a hard filter when set; remote_preference=true alone means remote-only. salary_mode defaults to flexible. Scores are relevance, not hire probability. Optional richer context fields are request-scoped only — omitted means unknown, not a lack. Does not store résumés.",
     annotations: READ_ONLY_OPEN_WORLD,
     inputSchema: {
       type: "object",

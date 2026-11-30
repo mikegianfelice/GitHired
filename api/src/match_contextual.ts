@@ -635,18 +635,54 @@ export function matchProfileContextual(
   };
 }
 
-/** Dispatch helper used by MCP/REST. */
+/**
+ * Stable algorithm identifiers for consuming agents — not git SHAs.
+ * Bump the version segment only when that path's scoring semantics change.
+ */
+export const RANKER_VERSIONS = {
+  legacy: "githired.match.legacy.v1",
+  contextual: "githired.match.contextual.v1",
+  fast: "githired.match.contextual.fast.v1",
+  deep: "githired.match.contextual.deep.v1",
+} as const;
+
+export type RankerMode = keyof typeof RANKER_VERSIONS;
+
+export function rankerVersionFor(mode: string): string {
+  const m = (mode || "legacy").toLowerCase();
+  if (m === "contextual") return RANKER_VERSIONS.contextual;
+  if (m === "fast") return RANKER_VERSIONS.fast;
+  if (m === "deep") return RANKER_VERSIONS.deep;
+  return RANKER_VERSIONS.legacy;
+}
+
+/** Dispatch helper used by MCP/REST. Adds ranking_mode + ranker_version metadata. */
 export function matchProfileWithMode(snapshot: ApiSnapshot, input: MatchProfileInput) {
   const mode = (input.ranking_mode || "legacy").toLowerCase();
   if (mode === "contextual" || mode === "deep" || mode === "fast") {
     if (mode === "fast") {
-      return { ...matchProfileContextual(snapshot, { ...input, ranking_mode: "contextual" }), ranking_mode: "fast" };
+      const result = matchProfileContextual(snapshot, { ...input, ranking_mode: "contextual" });
+      return {
+        ...result,
+        ranking_mode: "fast" as const,
+        ranker_version: RANKER_VERSIONS.fast,
+      };
     }
-    return matchProfileContextual(snapshot, {
+    const resolved = mode === "deep" ? "deep" : "contextual";
+    const result = matchProfileContextual(snapshot, {
       ...input,
-      ranking_mode: mode === "deep" ? "deep" : "contextual",
+      ranking_mode: resolved,
     });
+    return {
+      ...result,
+      ranking_mode: resolved,
+      ranker_version: rankerVersionFor(resolved),
+    };
   }
   const legacy = matchProfile(snapshot, input);
-  return { ...legacy, ranking_mode: "legacy" as const };
+  return {
+    ...legacy,
+    ranking_mode: "legacy" as const,
+    ranker_version: RANKER_VERSIONS.legacy,
+  };
 }
