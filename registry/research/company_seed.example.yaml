@@ -1,0 +1,12 @@
+# Example seed for scripts/discover_companies.py
+# Copy and fill real employers, then:
+#   python3 scripts/discover_companies.py --seed registry/research/company_seed.example.yaml
+#
+# Output goes to registry/research/company_candidates.yaml for human review.
+# Nothing here is auto-enabled in config/companies.yaml.
+candidates:
+  - name: Example Lever Co
+    careers_url: https://jobs.lever.co/example
+  - name: Example Greenhouse Co
+    careers_url: https://boards.greenhouse.io/example
+    notes: Optional free-text note for the review file
