@@ -250,7 +250,11 @@ class ParallelPaginationTests(unittest.TestCase):
         result = adapter.fetch_company(_company("RBC"))
         self.assertTrue(result.listing_complete)
         self.assertEqual(len(result.jobs), total)
-        self.assertEqual(sorted(client.calls), [0, 20, 40, 60])
+        # Large tenants merge developer+engineer searchText queries; each walk
+        # hits the same offsets, then results are deduped by externalPath.
+        self.assertEqual(sorted(set(client.calls)), [0, 20, 40, 60])
+        self.assertEqual(client.calls.count(0), 2)
+        self.assertGreaterEqual(len(client.calls), 8)
 
     def test_incomplete_cache_skipped_unless_force_refresh(self):
         listing = {

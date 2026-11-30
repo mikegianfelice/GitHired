@@ -23,8 +23,9 @@ companies:
 - name: Absolute Software
   careers_url: https://www.absolute.com/company/careers/
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending
+  enabled: false
+  notes: 'Disabled 2026-11-30: Jobvite board invalid; careers page has no public ATS
+    token. Jobvite adapter skipped.'
 - name: Absorb
   careers_url: https://jobs.ashbyhq.com/absorblms
   ats: ashby
@@ -56,8 +57,7 @@ companies:
   ats: greenhouse
   board_token: ada18
   enabled: true
-  notes: 'Validated 2026-11-02: greenhouse/ada18 → 7 jobs (5 Remote-Canada); Toronto
-    AI customer-automation'
+  notes: 'Verified 2026-11-30: Greenhouse/ada18 still 200 (re-probe OK).'
 - name: Adept
   careers_url: https://www.adept.ai/careers
   ats: ashby
@@ -151,8 +151,9 @@ companies:
   careers_url: https://boards.greenhouse.io/aperaaiinc
   ats: greenhouse
   board_token: aperaaiinc
-  enabled: true
-  notes: Verified via probe 2026-11-22 snapshot
+  enabled: false
+  notes: 'Disabled 2026-11-30: Greenhouse/aperaaiinc 404; careers.apera.ai 403 — no
+    public board found.'
 - name: Apply Digital
   careers_url: https://jobs.lever.co/applydigital
   ats: lever
@@ -165,8 +166,9 @@ companies:
   careers_url: https://jobs.lever.co/applyboard
   ats: lever
   board_token: applyboard
-  enabled: true
-  notes: 'Candidate: Lever/applyboard (ON)'
+  enabled: false
+  notes: 'Disabled 2026-11-30: Lever/applyboard 404; careers page has no detectable
+    ATS board token.'
 - name: Arc'teryx
   careers_url: https://jobs.lever.co/arcteryx.com
   ats: lever
@@ -254,8 +256,9 @@ companies:
 - name: Bell
   careers_url: https://jobs.bell.ca/
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending (Workday)
+  enabled: false
+  notes: 'Disabled 2026-11-30: jobs.bell.ca is Phenom/enterprise careers (not public
+    board API). Phenom adapter skipped.'
 - name: Bench
   careers_url: https://bench.co/careers
   ats: unknown
@@ -263,11 +266,12 @@ companies:
   notes: ATS autodetect pending
 - name: BenchSci
   domain: benchsci.com
-  careers_url: https://boards.greenhouse.io/benchsci
-  ats: greenhouse
+  careers_url: https://jobs.ashbyhq.com/benchsci
+  ats: ashby
   board_token: benchsci
   enabled: true
-  notes: 'Candidate: Greenhouse/benchsci (ON)'
+  notes: 'Verified 2026-11-30: Greenhouse/benchsci 404; Ashby/benchsci board live
+    (0 open jobs at probe).'
 - name: Benevity
   domain: benevity.com
   careers_url: https://www.benevity.com/careers
@@ -290,8 +294,9 @@ companies:
   careers_url: https://apply.workable.com/blacklinesafety
   ats: workable
   board_token: blacklinesafety
-  enabled: true
-  notes: Verified via probe 2026-11-22 snapshot
+  enabled: false
+  notes: 'Disabled 2026-11-30: Workable widget API 400 for blacklinesafety; careers
+    page has no alternate public ATS.'
 - name: Blackpoint Cyber
   careers_url: https://jobs.ashbyhq.com/blackpoint%20cyber
   ats: ashby
@@ -311,7 +316,7 @@ companies:
   ats: ashby
   board_token: blockstream
   enabled: true
-  notes: 'Re-enabled 2026-11-12: prior uncertain Canada signals'
+  notes: 'Verified 2026-11-30: Ashby/blockstream live (44 jobs at probe).'
 - name: BMO
   domain: bmo.com
   careers_url: https://jobs.bmo.com/
@@ -381,18 +386,20 @@ companies:
 - name: CGI
   careers_url: https://www.cgi.com/canada/en-ca/careers/job-opportunities
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending (Workday)
+  enabled: false
+  notes: 'Disabled 2026-11-30: No public Workday CXS site verified (all probed sites
+    422); cgi.com careers not guest-scrapable.'
 - name: CIBC
   domain: cibc.com
-  careers_url: https://cibc.wd3.myworkdayjobs.com/campus
+  careers_url: https://cibc.wd3.myworkdayjobs.com/search
   ats: workday
-  board_token: cibc.wd3.myworkdayjobs.com/cibc/campus
+  board_token: cibc.wd3.myworkdayjobs.com/cibc/search
   workday_host: cibc.wd3.myworkdayjobs.com
   workday_tenant: cibc
-  workday_site: campus
+  workday_site: search
   enabled: true
-  notes: 'Phase 5: verified CXS guest board 2026-10-29'
+  notes: 'Verified 2026-11-30: CXS site=search total≈567 (campus was intern/co-op
+    only, ~13). Switched from campus → search.'
 - name: Clearbanc
   careers_url: https://jobs.smartrecruiters.com/clearbanc
   ats: smartrecruiters
@@ -524,7 +531,8 @@ companies:
   ats: lever
   board_token: deepgenomics
   enabled: true
-  notes: 'Validated 2026-10-29: lever/deepgenomics → 2 jobs (https://api.lever.co/v0/postings/deepgenomics?mode=json)'
+  notes: 'Verified 2026-11-30: Lever/deepgenomics live but 0 open postings (empty
+    board).'
 - name: Deep Sky
   careers_url: https://jobs.lever.co/deepsky
   ats: lever
@@ -740,8 +748,9 @@ companies:
   careers_url: https://boards.greenhouse.io/geocomply
   ats: greenhouse
   board_token: geocomply
-  enabled: true
-  notes: 'Candidate: Greenhouse/geocomply (BC)'
+  enabled: false
+  notes: 'Disabled 2026-11-30: Greenhouse/geocomply 404; careers page 403 — no public
+    board found.'
 - name: Geotab
   domain: geotab.com
   careers_url: https://www.geotab.com/careers/
@@ -809,8 +818,8 @@ companies:
   ats: ashby
   board_token: hive.co
   enabled: true
-  notes: 'Validated 2026-11-15: ashby/hive.co → 1 job; ca_eligible=1, tech_ca=1 (Canada
-    Remote Senior SWE/ML)'
+  notes: 'Verified 2026-11-30: Ashby/hive.co live but 0 open postings (empty). greenhouse/hive
+    is a different company (EU sales).'
 - name: Hootsuite
   domain: hootsuite.com
   careers_url: https://careers.hootsuite.com/
@@ -910,8 +919,8 @@ companies:
 - name: Kinaxis
   careers_url: https://www.kinaxis.com/en/company/careers
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending (Workday)
+  enabled: false
+  notes: 'Disabled 2026-11-30: Careers URL 404; no public ATS board verified.'
 - name: Kira Systems
   careers_url: https://kirasystems.com/careers/
   ats: unknown
@@ -1045,11 +1054,11 @@ companies:
   enabled: true
   notes: 'Phase 5: verified CXS guest board 2026-10-29'
 - name: Maple
-  careers_url: https://jobs.ashbyhq.com/maple
-  ats: ashby
-  board_token: maple
+  careers_url: https://jobs.lever.co/getmaple
+  ats: lever
+  board_token: getmaple
   enabled: true
-  notes: 'Re-enabled 2026-11-12: Canadian fintech; prior uncertain signals'
+  notes: 'Verified 2026-11-30: Ashby/maple 404; Lever/getmaple live on getmaple.ca/careers.'
 - name: Merge
   careers_url: https://jobs.ashbyhq.com/merge
   ats: ashby
@@ -1096,8 +1105,8 @@ companies:
 - name: Mogo
   careers_url: https://www.mogo.ca/company/careers
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending
+  enabled: false
+  notes: 'Disabled 2026-11-30: Careers URL 404; no public ATS board verified.'
 - name: MongoDB
   domain: mongodb.com
   careers_url: https://www.mongodb.com/careers
@@ -1203,8 +1212,9 @@ companies:
 - name: OpenText
   careers_url: https://careers.opentext.com/
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending (Workday)
+  enabled: false
+  notes: 'Disabled 2026-11-30: careers.opentext.com enterprise careers (Phenom-like);
+    no public board API. Phenom adapter skipped.'
 - name: Opslevel
   careers_url: https://jobs.ashbyhq.com/opslevel
   ats: ashby
@@ -1482,8 +1492,9 @@ companies:
 - name: Rogers
   careers_url: https://jobs.rogers.com/
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending (Workday)
+  enabled: false
+  notes: 'Disabled 2026-11-30: jobs.rogers.com appears SuccessFactors-backed; no public
+    guest API. SF adapter skipped.'
 - name: Safe Software
   careers_url: https://jobs.ashbyhq.com/safe
   ats: ashby
@@ -1553,8 +1564,8 @@ companies:
 - name: Showpass
   careers_url: https://www.showpass.com/careers/
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending
+  enabled: false
+  notes: 'Disabled 2026-11-30: Careers URL 404; no public ATS board verified.'
 - name: ShyftLabs
   domain: shyftlabs.io
   careers_url: https://jobs.lever.co/shyftlabs
@@ -1700,8 +1711,9 @@ companies:
 - name: Tealbook
   careers_url: https://tealbook.com/careers
   ats: unknown
-  enabled: true
-  notes: ATS autodetect pending
+  enabled: false
+  notes: 'Disabled 2026-11-30: Careers URL SSL/connect failure; no public ATS board
+    verified.'
 - name: Telesat
   careers_url: https://jobs.lever.co/telesat
   ats: lever
@@ -1717,7 +1729,10 @@ companies:
   workday_tenant: lifeworks
   workday_site: External
   enabled: true
-  notes: 'Phase 5: TELUS/LifeWorks verified CXS guest board 2026-10-29'
+  notes: 'Updated 2026-11-30: careers.telus.com is SAP SuccessFactors (hcm17.sapsf.com;
+    not publicly scrapable without auth). Only verified public CXS board remains lifeworks.wd3
+    / External (TELUS Health/LifeWorks; includes some tech roles e.g. LLM Generative
+    AI Developer). Phenom/SF adapter skipped.'
 - name: Tempo
   careers_url: https://jobs.ashbyhq.com/tempo-io
   ats: ashby
@@ -1764,8 +1779,9 @@ companies:
   careers_url: https://www.thoughtworks.com/careers
   ats: greenhouse
   board_token: thoughtworks
-  enabled: true
-  notes: 'Validated 2026-10-29: greenhouse/thoughtworks → 49 jobs (https://boards-api.greenhouse.io/v1/boards/thoughtworks/jobs)'
+  enabled: false
+  notes: 'Disabled 2026-11-30: Greenhouse/thoughtworks 404; thoughtworks.com/careers
+    has no public GH/Lever/Ashby token found.'
 - name: Toast
   domain: toasttab.com
   careers_url: https://careers.toasttab.com/
@@ -1888,8 +1904,9 @@ companies:
   careers_url: https://boards.greenhouse.io/vidyard
   ats: greenhouse
   board_token: vidyard
-  enabled: true
-  notes: 'Candidate: Greenhouse/vidyard (ON)'
+  enabled: false
+  notes: 'Disabled 2026-11-30: Greenhouse/vidyard 404; careers page 403 — no public
+    board found.'
 - name: Visier
   domain: visier.com
   careers_url: https://www.visier.com/company/careers/

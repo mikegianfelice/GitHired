@@ -121,6 +121,15 @@ class TestLinkValidation(unittest.TestCase):
     def test_rejects_generic_careers_hub(self):
         self.assertFalse(is_job_specific_apply_url("https://jobs.lever.co/wattpad"))
         self.assertFalse(is_job_specific_apply_url("https://boards.greenhouse.io/acme/jobs"))
+        # Employer-hosted Greenhouse links identify the posting via gh_jid.
+        self.assertTrue(
+            is_job_specific_apply_url(
+                "https://instacart.careers/job/?gh_jid=7514505002"
+            )
+        )
+        self.assertFalse(
+            is_job_specific_apply_url("https://instacart.careers/job/?gh_jid=abc")
+        )
         self.assertFalse(is_valid_apply_url("https://example.com/careers"))
 
     def test_rejects_affiliate(self):

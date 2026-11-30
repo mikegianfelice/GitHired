@@ -600,21 +600,30 @@ class WorkdayAdapter:
 
         try:
             # Heuristic: large Canadian banks/insurers — prefer serial pagination,
-            # higher list budget, and engineering searchText hint to reduce pages.
-            large_tenants = {"rbc", "td", "bmo", "manulife", "sunlife"}
+            # higher list budget, and multi-query searchText merge (developer +
+            # engineer) instead of a single keyword that drops whole families.
+            large_tenants = {"rbc", "td", "bmo", "manulife", "sunlife", "cibc"}
+            list_queries: list[str] | None = None
             if tenant.lower() in large_tenants:
                 self.list_page_concurrency = 1
                 if self.list_budget_s is None or self.list_budget_s < 1800:
                     self.list_budget_s = 1800.0
-                # Prefer a single inclusive keyword to avoid AND-narrowing.
-                # TD: run without searchText to avoid server-side filtering quirks.
+                # TD: empty searchText avoids server-side filtering quirks.
                 if tenant.lower() == "td":
                     self.search_text = ""
-                elif not (self.search_text or "").strip():
-                    self.search_text = "developer"
+                    list_queries = [""]
+                elif (self.search_text or "").strip():
+                    list_queries = [(self.search_text or "").strip()]
+                else:
+                    # Measured 2026-11-30 (CXS totals): RBC developer=28 engineer=114
+                    # data=356 empty=739; BMO developer=28 engineer=60. Merge the
+                    # engineering pair inside list budgets; full empty scans remain
+                    # available via explicit search_text="" + complete mode.
+                    list_queries = ["developer", "engineer"]
             log.info(
                 "workday start company=%s host=%s site=%s list_budget_s=%s "
-                "detail_budget_s=%s ttl_s=%.0f force_refresh=%s cache_entries=%s",
+                "detail_budget_s=%s ttl_s=%.0f force_refresh=%s cache_entries=%s "
+                "list_queries=%s",
                 company_name,
                 host,
                 site,
@@ -623,10 +632,66 @@ class WorkdayAdapter:
                 self.description_ttl_s,
                 self.force_refresh,
                 len(local_cache),
+                list_queries if list_queries is not None else [self.search_text or ""],
             )
-            listings, list_status, list_errors, list_meta = self._paginate_listings(
-                list_url, started_at=t0, company_name=company_name
-            )
+            listings = []
+            list_status: int | None = None
+            list_errors: list[str] = []
+            list_meta: dict[str, Any] = {
+                "pages": 0,
+                "pages_ok": 0,
+                "pages_failed": 0,
+                "complete": True,
+                "elapsed_s": 0.0,
+                "http_requests": 0,
+                "query_totals": {},
+            }
+            queries = list_queries if list_queries is not None else [self.search_text or ""]
+            seen_paths: set[str] = set()
+            for q in queries:
+                self.search_text = q
+                batch, status, errors, meta = self._paginate_listings(
+                    list_url, started_at=t0, company_name=company_name
+                )
+                list_status = status if status is not None else list_status
+                list_errors.extend(errors)
+                list_meta["pages"] = int(list_meta["pages"]) + int(meta.get("pages") or 0)
+                list_meta["pages_ok"] = int(list_meta["pages_ok"]) + int(
+                    meta.get("pages_ok") or 0
+                )
+                list_meta["pages_failed"] = int(list_meta["pages_failed"]) + int(
+                    meta.get("pages_failed") or 0
+                )
+                list_meta["http_requests"] = int(list_meta["http_requests"]) + int(
+                    meta.get("http_requests") or 0
+                )
+                list_meta["elapsed_s"] = float(meta.get("elapsed_s") or 0.0)
+                list_meta["complete"] = bool(list_meta["complete"]) and bool(
+                    meta.get("complete", False)
+                )
+                list_meta["query_totals"][q or "(empty)"] = {
+                    "unique_batch": len(batch),
+                    "total_reported": meta.get("total_reported"),
+                    "complete": meta.get("complete"),
+                }
+                for item in batch:
+                    path = str(item.get("externalPath") or "")
+                    key = path or str(
+                        item.get("bulletFields") or item.get("title") or id(item)
+                    )
+                    if key in seen_paths:
+                        continue
+                    seen_paths.add(key)
+                    listings.append(item)
+            if len(queries) > 1:
+                log.info(
+                    "workday multi-query company=%s queries=%s merged_unique=%s "
+                    "per_query=%s",
+                    company_name,
+                    queries,
+                    len(listings),
+                    list_meta.get("query_totals"),
+                )
             result.errors.extend(list_errors)
             result.list_pages = int(list_meta.get("pages") or 0)
             result.listing_complete = bool(list_meta.get("complete", False))

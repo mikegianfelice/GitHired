@@ -23,7 +23,7 @@ from jobseek.adapters.workday import (
 from jobseek.companies.registry import load_local_overrides, load_merged_companies
 from jobseek.config_loader import Settings, load_companies, load_search
 from jobseek.db.store import Database
-from jobseek.http_client import workday_http_client
+from jobseek.http_client import RateLimitedClient, workday_http_client
 from jobseek.logging_util import log_extra, setup_logging
 from jobseek.models import RawJob
 
@@ -79,7 +79,8 @@ def prioritize_enrichment(
             SELECT enrich_priority_fp FROM jobs
             WHERE removed_at IS NULL
               AND enrichment_status IN ('pending', 'stale', 'failed')
-              AND LOWER(COALESCE(ats_provider, '')) = 'workday'
+              AND LOWER(COALESCE(ats_provider, '')) IN
+                  ('workday', 'smartrecruiters', 'workable', 'rippling')
             LIMIT 1
             """
         ).fetchone()
@@ -90,7 +91,8 @@ def prioritize_enrichment(
             SELECT COUNT(*) AS n FROM jobs
             WHERE removed_at IS NULL
               AND enrichment_status IN ('pending', 'stale', 'failed')
-              AND LOWER(COALESCE(ats_provider, '')) = 'workday'
+              AND LOWER(COALESCE(ats_provider, '')) IN
+                  ('workday', 'smartrecruiters', 'workable', 'rippling')
               AND (enrich_priority_fp IS NULL OR enrich_priority_fp != ?)
             """,
             (fp,),
@@ -101,7 +103,8 @@ def prioritize_enrichment(
                 SELECT COUNT(*) AS n FROM jobs
                 WHERE removed_at IS NULL
                   AND enrichment_status IN ('pending', 'stale', 'failed')
-                  AND LOWER(COALESCE(ats_provider, '')) = 'workday'
+                  AND LOWER(COALESCE(ats_provider, '')) IN
+                      ('workday', 'smartrecruiters', 'workable', 'rippling')
                 """
             ).fetchone()
             return {
@@ -118,7 +121,8 @@ def prioritize_enrichment(
         FROM jobs
         WHERE removed_at IS NULL
           AND enrichment_status IN ('pending', 'stale', 'failed')
-          AND LOWER(COALESCE(ats_provider, '')) = 'workday'
+          AND LOWER(COALESCE(ats_provider, '')) IN
+              ('workday', 'smartrecruiters', 'workable', 'rippling')
         """
     ).fetchall()
     updates: list[tuple[int, int]] = []
@@ -219,6 +223,122 @@ def _enrich_workday_job(
             description=desc.strip(),
             posted_date=job_row.get("posted_date"),
             raw_payload={"listing": listing, "detail": detail},
+            description_complete=True,
+            description_fetched_at=datetime.now(timezone.utc).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            ),
+        ),
+        None,
+    )
+
+
+def _enrich_list_ats_job(
+    adapter: Any,
+    company: dict[str, Any],
+    job_row: dict[str, Any],
+    *,
+    ats: str,
+) -> tuple[RawJob | None, str | None]:
+    """Hydrate SmartRecruiters / Workable / Rippling details into a RawJob."""
+    from datetime import datetime, timezone
+
+    from jobseek.filters.salary import (
+        apply_salary_info_to_raw,
+        currency_hint_from_location,
+        extract_salary_from_text,
+        strip_html,
+    )
+
+    token = str(company.get("board_token") or company.get("site_slug") or "").strip()
+    job_id = str(job_row.get("ats_job_id") or "").strip()
+    if not token or not job_id:
+        return None, "missing board_token or ats_job_id"
+
+    detail: dict[str, Any] | None = None
+    err: str | None = None
+    if ats == "smartrecruiters":
+        detail, err = adapter.fetch_detail(token, job_id)
+    elif ats == "workable":
+        url = f"https://apply.workable.com/api/v2/accounts/{token}/jobs/{job_id}"
+        try:
+            resp = adapter.client.get(url)
+        except Exception as exc:  # noqa: BLE001
+            return None, str(exc)
+        if resp.status_code != 200:
+            return None, f"HTTP {resp.status_code}"
+        try:
+            payload = resp.json()
+        except Exception as exc:  # noqa: BLE001
+            return None, f"invalid JSON ({exc})"
+        detail = payload if isinstance(payload, dict) else None
+        if detail is None:
+            err = "unexpected detail payload"
+    else:  # rippling
+        url = f"https://ats.rippling.com/api/v2/board/{token}/jobs/{job_id}"
+        try:
+            resp = adapter.client.get(url)
+        except Exception as exc:  # noqa: BLE001
+            return None, str(exc)
+        if resp.status_code != 200:
+            return None, f"HTTP {resp.status_code}"
+        try:
+            payload = resp.json()
+        except Exception as exc:  # noqa: BLE001
+            return None, f"invalid JSON ({exc})"
+        detail = payload if isinstance(payload, dict) else None
+        if detail is None:
+            err = "unexpected detail payload"
+
+    if err or not detail:
+        return None, err or "empty detail"
+
+    if ats == "smartrecruiters":
+        from jobseek.adapters.smartrecruiters import _description_from_item, _location
+
+        desc = _description_from_item(detail)
+        loc = _location(detail) or job_row.get("location_raw")
+        title = str(detail.get("name") or job_row.get("title") or "").strip()
+    elif ats == "workable":
+        desc_raw = detail.get("description") or detail.get("full_description") or ""
+        if isinstance(desc_raw, dict):
+            desc_raw = desc_raw.get("text") or desc_raw.get("html") or ""
+        desc = strip_html(str(desc_raw))
+        loc = job_row.get("location_raw")
+        title = str(detail.get("title") or job_row.get("title") or "").strip()
+    else:
+        desc_raw = detail.get("description") or detail.get("jobDescription") or ""
+        desc = strip_html(str(desc_raw))
+        loc = job_row.get("location_raw")
+        title = str(detail.get("name") or detail.get("title") or job_row.get("title") or "").strip()
+
+    if not desc.strip():
+        return None, "detail missing description"
+    url = str(job_row.get("url") or job_row.get("apply_url") or "")
+    if not url:
+        return None, "missing job url"
+    hint = currency_hint_from_location(str(loc or ""))
+    salary_raw, smin, smax, scur = apply_salary_info_to_raw(
+        info=extract_salary_from_text(
+            desc, currency_hint=hint, location_hint=str(loc or "")
+        )
+    )
+    return (
+        RawJob(
+            company=str(company.get("name") or job_row.get("company") or token),
+            title=title or str(job_row.get("title") or "Untitled"),
+            url=url,
+            apply_url=str(job_row.get("apply_url") or url),
+            source=ats,
+            ats_provider=ats,
+            ats_job_id=job_id,
+            location_raw=str(loc or "") or None,
+            description=desc.strip(),
+            salary_raw=salary_raw,
+            salary_min=smin,
+            salary_max=smax,
+            salary_currency=scur,
+            posted_date=job_row.get("posted_date"),
+            raw_payload={"detail": detail},
             description_complete=True,
             description_fetched_at=datetime.now(timezone.utc).strftime(
                 "%Y-%m-%dT%H:%M:%SZ"
@@ -434,7 +554,8 @@ def run_enrich(
                 if _done(row, ok=False, error=f"company config missing: {company_name}"):
                     local["failed"] += 1
             return local
-        if (company.get("ats") or "").lower() != "workday":
+        ats = (company.get("ats") or rows[0].get("ats_provider") or "").lower()
+        if ats not in {"workday", "smartrecruiters", "workable", "rippling"}:
             for row in rows:
                 if row.get("description_complete"):
                     if _done(row, ok=True):
@@ -444,17 +565,31 @@ def run_enrich(
                         local["failed"] += 1
             return local
 
-        client = workday_http_client()
+        client = workday_http_client() if ats == "workday" else RateLimitedClient()
         with clients_lock:
             clients.append(client)
-        adapter = WorkdayAdapter(
-            client,
-            fetch_details=True,
-            description_ttl_s=desc_ttl,
-            force_refresh=force_refresh or mode_norm == "deep",
-            list_budget_s=30,
-            detail_budget_s=None,
-        )
+        adapter: Any
+        if ats == "workday":
+            adapter = WorkdayAdapter(
+                client,
+                fetch_details=True,
+                description_ttl_s=desc_ttl,
+                force_refresh=force_refresh or mode_norm == "deep",
+                list_budget_s=30,
+                detail_budget_s=None,
+            )
+        elif ats == "smartrecruiters":
+            from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
+
+            adapter = SmartRecruitersAdapter(client)
+        elif ats == "workable":
+            from jobseek.adapters.workable import WorkableAdapter
+
+            adapter = WorkableAdapter(client)
+        else:
+            from jobseek.adapters.rippling import RipplingAdapter
+
+            adapter = RipplingAdapter(client)
         for row in rows:
             if budget is not None and (time.monotonic() - t0) >= budget:
                 # Carry over: release to pending so the next run (persisted DB)
@@ -480,7 +615,10 @@ def run_enrich(
                     local["cache"] += 1
                 continue
             try:
-                enriched, err = _enrich_workday_job(adapter, company, row)
+                if ats == "workday":
+                    enriched, err = _enrich_workday_job(adapter, company, row)
+                else:
+                    enriched, err = _enrich_list_ats_job(adapter, company, row, ats=ats)
                 local["http"] += 1
                 if enriched is None:
                     if row.get("description_complete"):

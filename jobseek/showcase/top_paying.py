@@ -199,6 +199,16 @@ def is_job_specific_apply_url(url: str | None) -> bool:
     lower_path = path.casefold()
     parts = [p for p in path.split("/") if p]
 
+    # Greenhouse board hosts use /jobs/<id>. Employer-hosted careers pages
+    # (e.g. instacart.careers/job/?gh_jid=123) identify the posting via gh_jid.
+    # Check before generic hub rejection so /job/?gh_jid=… stays valid.
+    from urllib.parse import parse_qs
+
+    qs = parse_qs(parsed.query or "")
+    gh_vals = qs.get("gh_jid") or qs.get("GH_JID") or []
+    if gh_vals and str(gh_vals[0]).strip().isdigit():
+        return True
+
     # Board roots / generic hubs (no posting id)
     if lower_path in {
         "/careers",

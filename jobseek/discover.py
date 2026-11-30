@@ -18,6 +18,7 @@ from jobseek.adapters.lever import LeverAdapter
 from jobseek.adapters.linkedin_compliant import LinkedInSearchIndexAdapter
 from jobseek.adapters.rippling import RipplingAdapter
 from jobseek.adapters.rss import RssAdapter
+from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
 from jobseek.adapters.workable import WorkableAdapter
 from jobseek.adapters.freehire import FreehireAdapter, default_freehire_queries
 from jobseek.adapters.workday import WorkdayAdapter
@@ -38,6 +39,7 @@ ADAPTERS = {
     "rippling": RipplingAdapter,
     "gem": GemAdapter,
     "workday": WorkdayAdapter,
+    "smartrecruiters": SmartRecruitersAdapter,
 }
 
 _FETCHABLE_ATS = tuple(ADAPTERS.keys())
@@ -68,6 +70,7 @@ def _source_status(sources: dict[str, Any], settings: Settings) -> dict[str, Any
         "rss",
         "rippling",
         "workday",
+        "smartrecruiters",
         "gem",
         "career_pages",
     ):

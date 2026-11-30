@@ -28,8 +28,10 @@ def _hash_text(text: str | None) -> str:
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16]
 
 
-# Sources whose list APIs omit full descriptions — need the enrich stage.
-_ENRICH_REQUIRED_ATS = frozenset({"workday"})
+# Sources whose list APIs often omit full descriptions — need the enrich stage.
+_ENRICH_REQUIRED_ATS = frozenset(
+    {"workday", "smartrecruiters", "workable", "rippling"}
+)
 
 
 def enrichment_status_for_job(
