@@ -47,6 +47,25 @@ _HTTP_RETRY_ATTEMPTS = 4
 _HTTP_RETRY_BASE_S = 1.0
 _HTTP_RETRY_CAP_S = 20.0
 _PARALLEL_PAGE_PACE_S = (0.12, 0.35)
+# Serial / hot-tenant spacing between list pages (and before page 0).
+_SERIAL_PAGE_PACE_S = (1.5, 3.0)
+_HOT_PAGE_PACE_S = (2.0, 4.0)
+_HOT_CLIENT_INTERVAL_S = 0.75
+_THROTTLED_CLIENT_INTERVAL_S = 1.25
+# Boards that 429 under parallel CXS bursts even at modest size — start serial
+# with slower pacing rather than discovering the limit mid-board.
+_HOT_LIST_TENANTS = frozenset(
+    {
+        "intactfc",
+        "arcticwolf",
+        "canadiantirecorporation",
+        "lifeworks",
+        "interac",
+        "bb",  # BlackBerry
+        "desjardins",
+        "litera",
+    }
+)
 _RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 _LOCATION_COUNT = re.compile(r"^\s*\d+\s+locations?\s*$", re.I)
 _POSTED_AGO = re.compile(r"Posted\s+(\d+)\s+Days?\s+Ago", re.I)
@@ -107,12 +126,17 @@ def _http_with_retry(
     *,
     max_attempts: int = _HTTP_RETRY_ATTEMPTS,
     sleep_fn: Callable[[float], None] = time.sleep,
+    on_retryable: Callable[[int], None] | None = None,
 ) -> HttpResponse:
     """Run ``do_request`` with bounded retries on 429/5xx.
 
     Network/transport failures raised by the client are retried the same way.
     After exhaustion, the last HTTP response is returned (or the last error
     re-raised when no response was obtained).
+
+    ``on_retryable`` (if set) is invoked with the HTTP status each time a
+    retryable response is observed — including the final exhausted attempt —
+    so callers can adapt pacing without waiting for a hard failure.
     """
     attempts = max(1, int(max_attempts))
     last_exc: Exception | None = None
@@ -136,26 +160,34 @@ def _http_with_retry(
             sleep_fn(delay)
             continue
         last_resp = resp
-        if not _is_retryable_status(resp.status_code) or attempt >= attempts - 1:
-            return resp
-        retry_after = None
-        if hasattr(resp, "header"):
-            retry_after = resp.header("Retry-After")
-        elif getattr(resp, "headers", None):
-            retry_after = (resp.headers or {}).get("Retry-After") or (
-                resp.headers or {}
-            ).get("retry-after")
-        delay = _retry_delay_s(attempt, retry_after)
-        log.warning(
-            "workday %s HTTP %s attempt=%s/%s sleep_s=%.2f retry_after=%s",
-            label,
-            resp.status_code,
-            attempt + 1,
-            attempts,
-            delay,
-            retry_after,
-        )
-        sleep_fn(delay)
+        if _is_retryable_status(resp.status_code):
+            if on_retryable is not None:
+                try:
+                    on_retryable(resp.status_code)
+                except Exception:  # noqa: BLE001
+                    pass
+            if attempt >= attempts - 1:
+                return resp
+            retry_after = None
+            if hasattr(resp, "header"):
+                retry_after = resp.header("Retry-After")
+            elif getattr(resp, "headers", None):
+                retry_after = (resp.headers or {}).get("Retry-After") or (
+                    resp.headers or {}
+                ).get("retry-after")
+            delay = _retry_delay_s(attempt, retry_after)
+            log.warning(
+                "workday %s HTTP %s attempt=%s/%s sleep_s=%.2f retry_after=%s",
+                label,
+                resp.status_code,
+                attempt + 1,
+                attempts,
+                delay,
+                retry_after,
+            )
+            sleep_fn(delay)
+            continue
+        return resp
     if last_resp is not None:
         return last_resp
     raise RuntimeError(f"workday {label} failed with no response: {last_exc}")
@@ -519,6 +551,10 @@ class WorkdayAdapter:
         self._description_cache = dict(description_cache or {})
         # Optional query hint to reduce page counts on large tenants (e.g., banks)
         self.search_text = (search_text or "").strip()
+        # List pacing: parallel boards use a short jitter; hot/serial boards and
+        # post-429 adaptive throttle widen this range.
+        self._list_page_pace_s: tuple[float, float] = _PARALLEL_PAGE_PACE_S
+        self._list_throttle_level: int = 0
         # complete=True disables wall clocks (full list + hydration).
         if complete:
             self.list_budget_s: float | None = None
@@ -544,6 +580,45 @@ class WorkdayAdapter:
         """Deprecated for concurrent use — prefer ``fetch_company(..., description_cache=)``."""
         self._description_cache = dict(cache or {})
 
+    def _set_client_min_interval(self, floor_s: float) -> None:
+        """Raise the HTTP client's per-request floor when supported."""
+        current = float(getattr(self.client, "min_interval_s", 0.0) or 0.0)
+        if hasattr(self.client, "min_interval_s"):
+            self.client.min_interval_s = max(current, float(floor_s))
+
+    def _apply_serial_list_pacing(self, *, hot: bool = False) -> None:
+        """Force serial list pagination with polite spacing (hot boards start here)."""
+        self.list_page_concurrency = 1
+        self._list_page_pace_s = _HOT_PAGE_PACE_S if hot else _SERIAL_PAGE_PACE_S
+        self._set_client_min_interval(
+            _HOT_CLIENT_INTERVAL_S if hot else max(_HOT_CLIENT_INTERVAL_S * 0.75, 0.5)
+        )
+
+    def _on_list_rate_limit(self, *, status: int | None = None) -> None:
+        """Drop concurrency and slow pacing after a 429 (or similar) on list pages."""
+        self._list_throttle_level = min(5, int(self._list_throttle_level) + 1)
+        self.list_page_concurrency = 1
+        level = self._list_throttle_level
+        lo = min(8.0, _HOT_PAGE_PACE_S[0] * level)
+        hi = min(12.0, _HOT_PAGE_PACE_S[1] * level)
+        self._list_page_pace_s = (lo, hi)
+        self._set_client_min_interval(_THROTTLED_CLIENT_INTERVAL_S * max(1.0, level * 0.5))
+        log.info(
+            "workday list throttle escalate level=%s concurrency=1 pace=(%.2f,%.2f) "
+            "client_interval_s=%s status=%s",
+            level,
+            lo,
+            hi,
+            getattr(self.client, "min_interval_s", None),
+            status,
+        )
+
+    def _pace_list_page(self) -> None:
+        lo, hi = self._list_page_pace_s
+        if hi <= 0:
+            return
+        self._sleep_fn(random.uniform(max(0.0, lo), max(lo, hi)))
+
     def clone(
         self,
         *,
@@ -551,7 +626,7 @@ class WorkdayAdapter:
         description_cache: dict[str, dict[str, Any]] | None = None,
     ) -> "WorkdayAdapter":
         """Return an isolated adapter sharing config; optional private client/cache."""
-        return WorkdayAdapter(
+        cloned = WorkdayAdapter(
             client or self.client,
             page_size=self.page_size,
             fetch_details=self.fetch_details,
@@ -566,6 +641,9 @@ class WorkdayAdapter:
             complete=self.list_budget_s is None and self.detail_budget_s is None,
             description_cache=description_cache,
         )
+        cloned._list_page_pace_s = self._list_page_pace_s
+        cloned._list_throttle_level = self._list_throttle_level
+        return cloned
 
     def fetch_company(
         self,
@@ -603,13 +681,14 @@ class WorkdayAdapter:
             # higher list budget, and multi-query searchText merge (developer +
             # engineer) instead of a single keyword that drops whole families.
             large_tenants = {"rbc", "td", "bmo", "manulife", "sunlife", "cibc"}
+            tenant_l = tenant.lower()
             list_queries: list[str] | None = None
-            if tenant.lower() in large_tenants:
-                self.list_page_concurrency = 1
+            if tenant_l in large_tenants:
+                self._apply_serial_list_pacing(hot=True)
                 if self.list_budget_s is None or self.list_budget_s < 1800:
                     self.list_budget_s = 1800.0
                 # TD: empty searchText avoids server-side filtering quirks.
-                if tenant.lower() == "td":
+                if tenant_l == "td":
                     self.search_text = ""
                     list_queries = [""]
                 elif (self.search_text or "").strip():
@@ -620,10 +699,14 @@ class WorkdayAdapter:
                     # engineering pair inside list budgets; full empty scans remain
                     # available via explicit search_text="" + complete mode.
                     list_queries = ["developer", "engineer"]
+            elif tenant_l in _HOT_LIST_TENANTS:
+                # Intact-sized boards: start serial + slow pacing so page-0 is
+                # not zeroed by parallel CXS bursts / shared CDN 429s.
+                self._apply_serial_list_pacing(hot=True)
             log.info(
                 "workday start company=%s host=%s site=%s list_budget_s=%s "
                 "detail_budget_s=%s ttl_s=%.0f force_refresh=%s cache_entries=%s "
-                "list_queries=%s",
+                "list_queries=%s list_concurrency=%s throttle_level=%s",
                 company_name,
                 host,
                 site,
@@ -633,6 +716,8 @@ class WorkdayAdapter:
                 self.force_refresh,
                 len(local_cache),
                 list_queries if list_queries is not None else [self.search_text or ""],
+                self.list_page_concurrency,
+                self._list_throttle_level,
             )
             listings = []
             list_status: int | None = None
@@ -1022,11 +1107,13 @@ class WorkdayAdapter:
         """Return ``(offset, status, postings, total, error)`` for one CXS page.
 
         Retries 429/5xx and transient network errors with bounded exponential
-        backoff + jitter, honoring Retry-After when present.
+        backoff + jitter, honoring Retry-After when present. Any 429 also
+        escalates this adapter's list throttle (concurrency → 1, slower pace).
         """
-        if pace:
-            lo, hi = _PARALLEL_PAGE_PACE_S
-            self._sleep_fn(random.uniform(lo, hi))
+        # Pace when asked (parallel workers) or whenever we are already in a
+        # slowed serial/hot/throttled mode — including before offset 0.
+        if pace or self.list_page_concurrency <= 1 or self._list_throttle_level > 0:
+            self._pace_list_page()
         payload = {
             "appliedFacets": {},
             "limit": self.page_size,
@@ -1053,11 +1140,19 @@ class WorkdayAdapter:
                 },
             )
 
+        def _note_retryable(status: int) -> None:
+            if status == 429:
+                self._on_list_rate_limit(status=status)
+            elif self.list_page_concurrency > 1:
+                self.list_page_concurrency = 1
+                self._list_page_pace_s = _SERIAL_PAGE_PACE_S
+
         try:
             resp = _http_with_retry(
                 f"list offset={offset}",
                 _do,
                 sleep_fn=self._sleep_fn,
+                on_retryable=_note_retryable,
             )
         except Exception as exc:  # noqa: BLE001
             return offset, None, [], None, str(exc)
@@ -1243,8 +1338,7 @@ class WorkdayAdapter:
                         )
                         complete = False
                         break
-                    # Jitter to stay polite (empirically reduces 429s on large tenants)
-                    self._sleep_fn(random.uniform(2.0, 4.0))
+                    # Pacing lives in _fetch_list_page (serial/hot/throttle-aware).
                     _off, st, batch, _tot, err = self._fetch_list_page(list_url, offset)
                     _record_page(st, err)
                     if err:

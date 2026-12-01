@@ -21,18 +21,42 @@ from jobseek.http_client import RateLimitedClient
 from jobseek.models import RawJob
 
 
+def _format_rippling_loc(loc: dict[str, Any]) -> str | None:
+    """Format a Rippling list/detail location object without inventing fields."""
+    name = (loc.get("name") or "").strip() if isinstance(loc.get("name"), str) else ""
+    parts = [
+        loc.get("city"),
+        loc.get("state") or loc.get("stateCode"),
+        loc.get("country") or loc.get("countryCode"),
+    ]
+    composed = ", ".join(str(p).strip() for p in parts if p and str(p).strip())
+    out = name or composed
+    if not out and composed:
+        out = composed
+    if name and composed and composed.casefold() not in name.casefold():
+        # Prefer the richer structured string when name is sparse (e.g. "Canada").
+        if len(composed) > len(name):
+            out = composed
+    workplace = str(loc.get("workplaceType") or "").strip().upper()
+    if workplace == "REMOTE" and out and "remote" not in out.casefold():
+        out = f"{out} (Remote)"
+    elif workplace == "REMOTE" and not out:
+        out = "Remote"
+    return out or None
+
+
 def _location(job: dict[str, Any]) -> str | None:
     loc = job.get("location") or job.get("locations")
     if isinstance(loc, str):
-        return loc
+        return loc.strip() or None
     if isinstance(loc, list) and loc:
         first = loc[0]
         if isinstance(first, str):
-            return first
+            return first.strip() or None
         if isinstance(first, dict):
-            return first.get("name") or first.get("city")
+            return _format_rippling_loc(first)
     if isinstance(loc, dict):
-        return loc.get("name") or loc.get("city")
+        return _format_rippling_loc(loc)
     return None
 
 

@@ -18,16 +18,77 @@ _PAGE_LIMIT = 100
 _MAX_OFFSET = 5000
 
 
+_COUNTRY_LABELS = {
+    "ca": "Canada",
+    "can": "Canada",
+    "us": "United States",
+    "usa": "United States",
+    "gb": "United Kingdom",
+    "uk": "United Kingdom",
+}
+
+
+def _country_label(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    mapped = _COUNTRY_LABELS.get(text.casefold())
+    return mapped or text
+
+
+def _format_location_dict(loc: dict[str, Any]) -> str | None:
+    """Build a location string from a SmartRecruiters location object.
+
+    Public list payloads use singular ``location`` with ``fullLocation`` /
+    city / region / country / remote — not ``locations`` / ``jobAdLocations``.
+    Prefer employer-provided ``fullLocation`` when present; never invent cities.
+    """
+    full = loc.get("fullLocation")
+    if isinstance(full, str) and full.strip():
+        out = full.strip()
+    else:
+        parts = [
+            loc.get("city"),
+            loc.get("region") or loc.get("state"),
+            _country_label(loc.get("country") or loc.get("countryCode")),
+        ]
+        out = ", ".join(str(p).strip() for p in parts if p and str(p).strip())
+    if not out:
+        # Remote-only rows sometimes omit city/country.
+        if loc.get("remote") is True:
+            return "Remote"
+        return None
+    # Preserve remote/hybrid signals when not already in the text.
+    flags: list[str] = []
+    out_cf = out.casefold()
+    if loc.get("remote") is True and "remote" not in out_cf:
+        flags.append("Remote")
+    if loc.get("hybrid") is True and "hybrid" not in out_cf:
+        flags.append("Hybrid")
+    if flags:
+        out = f"{out} ({', '.join(flags)})"
+    return out
+
+
 def _location(item: dict[str, Any]) -> str | None:
+    """Extract location from list or detail payload (list-time geo for Canada filter)."""
+    singular = item.get("location")
+    if isinstance(singular, dict):
+        formatted = _format_location_dict(singular)
+        if formatted:
+            return formatted
+    if isinstance(singular, str) and singular.strip():
+        return singular.strip()
+
     locs = item.get("jobAdLocations") or item.get("locations")
     if isinstance(locs, list) and locs:
         first = locs[0]
         if isinstance(first, dict):
-            parts = [first.get("city"), first.get("region"), first.get("country")]
-            out = ", ".join(p for p in parts if p)
-            return out or None
-        if isinstance(first, str):
-            return first
+            return _format_location_dict(first)
+        if isinstance(first, str) and first.strip():
+            return first.strip()
     return None
 
 

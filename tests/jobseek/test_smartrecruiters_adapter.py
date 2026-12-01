@@ -70,6 +70,60 @@ class SmartRecruitersPaginationTests(unittest.TestCase):
         self.assertEqual(len(result.jobs), 2)
         self.assertEqual({j.ats_job_id for j in result.jobs}, {"p1", "p2"})
         self.assertTrue(result.jobs[0].description_complete)
+        self.assertIn("Toronto", result.jobs[0].location_raw or "")
+
+    def test_list_location_object_populates_location_raw(self):
+        """Public list API uses singular ``location`` (not locations[]); capture at list time."""
+        from jobseek.adapters.smartrecruiters import _location
+
+        # Recorded Assent/Ubisoft-style list row (2026-11-30).
+        item = {
+            "id": "744000164375759",
+            "name": "Senior Level Artist",
+            "url": "https://jobs.smartrecruiters.com/ubisoft2/744000164375759",
+            "location": {
+                "city": "Toronto",
+                "region": "ON",
+                "country": "ca",
+                "remote": False,
+                "hybrid": False,
+                "fullLocation": "Toronto, ON, Canada",
+            },
+        }
+        self.assertEqual(_location(item), "Toronto, ON, Canada")
+
+        page = {"totalFound": 1, "content": [item]}
+        client = _FakeClient([page])
+        adapter = SmartRecruitersAdapter(client=client)  # type: ignore[arg-type]
+        result = adapter.fetch_company(
+            {"name": "Ubisoft", "ats": "smartrecruiters", "board_token": "ubisoft2"}
+        )
+        self.assertEqual(len(result.jobs), 1)
+        self.assertEqual(result.jobs[0].location_raw, "Toronto, ON, Canada")
+
+    def test_list_location_country_code_and_remote_flag(self):
+        from jobseek.adapters.smartrecruiters import _location
+
+        item = {
+            "location": {
+                "city": "Montreal",
+                "region": "QC",
+                "country": "ca",
+                "remote": True,
+                "hybrid": False,
+            }
+        }
+        loc = _location(item)
+        self.assertIsNotNone(loc)
+        assert loc is not None
+        self.assertIn("Montreal", loc)
+        self.assertIn("Canada", loc)
+        self.assertIn("Remote", loc)
+
+    def test_location_absent_stays_none(self):
+        from jobseek.adapters.smartrecruiters import _location
+
+        self.assertIsNone(_location({"id": "x", "name": "Engineer"}))
 
     def test_detail_fetch(self):
         client = _FakeClient(

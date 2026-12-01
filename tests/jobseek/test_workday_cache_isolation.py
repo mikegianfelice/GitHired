@@ -247,6 +247,8 @@ class ParallelPaginationTests(unittest.TestCase):
             list_budget_s=60,
             detail_budget_s=1,
         )
+        # Large/hot tenants pace every list page; keep the unit test instant.
+        adapter._sleep_fn = lambda _s: None
         result = adapter.fetch_company(_company("RBC"))
         self.assertTrue(result.listing_complete)
         self.assertEqual(len(result.jobs), total)

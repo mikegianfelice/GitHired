@@ -12,6 +12,7 @@ from jobseek.adapters.detector import classify_host
 from jobseek.adapters.workday import (
     WorkdayAdapter,
     _DEFAULT_LIST_PAGE_CONCURRENCY,
+    _HOT_LIST_TENANTS,
     _retry_delay_s,
     normalize_workday_job,
     parse_workday_board,
@@ -106,6 +107,13 @@ COMPANY = {
     "name": "Intact",
     "ats": "workday",
     "board_token": "intactfc.wd3.myworkdayjobs.com/intactfc/intactfc",
+}
+
+# Non-hot tenant: default concurrency / parallel pacing (retry timing tests).
+COOL_COMPANY = {
+    "name": "CoolCo",
+    "ats": "workday",
+    "board_token": "coolco.wd5.myworkdayjobs.com/coolco/External",
 }
 
 
@@ -407,7 +415,7 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         sleeps: list[float] = []
         adapter = _adapter(client, fetch_details=False)
         adapter._sleep_fn = sleeps.append
-        result = adapter.fetch_company(COMPANY)
+        result = adapter.fetch_company(COOL_COMPANY)
         self.assertEqual(result.raw_status, 200)
         self.assertEqual(len(result.jobs), 1)
         self.assertEqual(len(client.post_calls), 2)
@@ -426,11 +434,41 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         sleeps: list[float] = []
         adapter = _adapter(client, fetch_details=False)
         adapter._sleep_fn = sleeps.append
-        result = adapter.fetch_company(COMPANY)
+        result = adapter.fetch_company(COOL_COMPANY)
         self.assertEqual(len(result.jobs), 1)
         self.assertEqual(sleeps[0], 7.0)
         # Helper itself prefers Retry-After over exponential base.
         self.assertEqual(_retry_delay_s(0, "7"), 7.0)
+
+    def test_hot_tenant_starts_serial_with_slow_pace(self):
+        self.assertIn("intactfc", _HOT_LIST_TENANTS)
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        client = _FakeClient(post_pages=[page], details={})
+        client.min_interval_s = 0.2
+        adapter = _adapter(client, fetch_details=False, list_page_concurrency=3)
+        self.assertEqual(adapter.list_page_concurrency, 3)
+        result = adapter.fetch_company(COMPANY)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertEqual(adapter.list_page_concurrency, 1)
+        self.assertGreaterEqual(adapter._list_page_pace_s[0], 1.5)
+        self.assertGreaterEqual(client.min_interval_s, 0.75)
+
+    def test_429_escalates_throttle_even_when_retry_succeeds(self):
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        client = _FakeClient(
+            post_pages=[
+                (429, {"error": "rate"}, {"Retry-After": "1"}),
+                page,
+            ],
+            details={},
+        )
+        client.min_interval_s = 0.2
+        adapter = _adapter(client, fetch_details=False, list_page_concurrency=2)
+        result = adapter.fetch_company(COOL_COMPANY)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertEqual(adapter.list_page_concurrency, 1)
+        self.assertGreaterEqual(adapter._list_throttle_level, 1)
+        self.assertGreaterEqual(client.min_interval_s, 0.75)
 
     def test_partial_list_keeps_jobs_marks_incomplete(self):
         # Page 0 OK (20 jobs); page at offset 20 permanently 429 after retries.
@@ -498,7 +536,8 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         self.assertEqual(len(result.jobs), 1)
         self.assertTrue(result.jobs[0].description)
         self.assertEqual(len(client.get_calls), 2)
-        self.assertEqual(sleeps[0], 2.0)
+        # Intact is a hot list tenant (pre-page pace may precede detail Retry-After).
+        self.assertIn(2.0, sleeps)
 
     def test_default_list_concurrency_is_two(self):
         self.assertEqual(_DEFAULT_LIST_PAGE_CONCURRENCY, 2)
