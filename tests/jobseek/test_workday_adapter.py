@@ -208,15 +208,21 @@ class WorkdayAdapterTests(unittest.TestCase):
         }
 
     def test_pagination_and_details(self):
+        # Intact uses developer+engineer multi-query; script both page-0 responses.
+        page1 = _load("workday_list_page1.json")
         client = _FakeClient(
-            post_pages=[_load("workday_list_page1.json"), _load("workday_list_page2.json")],
+            post_pages=[page1, page1],
             details=self._detail_map(),
         )
         adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(result.raw_status, 200)
         self.assertEqual(len(result.jobs), 3)
-        self.assertEqual(len(client.post_calls), 1)  # total=3 fits one page of 20
+        self.assertEqual(len(client.post_calls), 2)  # one page per query; total=3 fits page of 20
+        self.assertEqual(
+            {c["json_body"].get("searchText") for c in client.post_calls},
+            {"developer", "engineer"},
+        )
         self.assertEqual(len(client.get_calls), 3)
         ids = {j.ats_job_id for j in result.jobs}
         self.assertEqual(ids, {"R1001", "R1002", "R1003"})
@@ -261,11 +267,15 @@ class WorkdayAdapterTests(unittest.TestCase):
                     "startDate": "2026-10-01",
                 }
             }
-        client = _FakeClient(post_pages=[page1, page2, {"total": 25, "jobPostings": []}], details=details)
+        # Intact multi-query: developer paginates, engineer reuses same scripted pages.
+        client = _FakeClient(
+            post_pages=[page1, page2, page1, page2],
+            details=details,
+        )
         adapter = _adapter(client)
         result = adapter.fetch_company(COMPANY)
         self.assertEqual(len(result.jobs), 25)
-        self.assertGreaterEqual(len(client.post_calls), 2)
+        self.assertGreaterEqual(len(client.post_calls), 4)
 
     def test_empty_feed(self):
         client = _FakeClient(post_pages=[{"total": 0, "jobPostings": []}], details={})
@@ -443,7 +453,8 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
     def test_hot_tenant_starts_serial_with_slow_pace(self):
         self.assertIn("intactfc", _HOT_LIST_TENANTS)
         page = {"total": 1, "jobPostings": [self._listing(0)]}
-        client = _FakeClient(post_pages=[page], details={})
+        # Two queries (developer + engineer); sticky last page is fine after queue.
+        client = _FakeClient(post_pages=[page, page], details={})
         client.min_interval_s = 0.2
         adapter = _adapter(client, fetch_details=False, list_page_concurrency=3)
         self.assertEqual(adapter.list_page_concurrency, 3)
@@ -452,6 +463,10 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         self.assertEqual(adapter.list_page_concurrency, 1)
         self.assertGreaterEqual(adapter._list_page_pace_s[0], 1.5)
         self.assertGreaterEqual(client.min_interval_s, 0.75)
+        self.assertEqual(
+            {c["json_body"].get("searchText") for c in client.post_calls},
+            {"developer", "engineer"},
+        )
 
     def test_429_escalates_throttle_even_when_retry_succeeds(self):
         page = {"total": 1, "jobPostings": [self._listing(0)]}
@@ -472,6 +487,8 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
 
     def test_partial_list_keeps_jobs_marks_incomplete(self):
         # Page 0 OK (20 jobs); page at offset 20 permanently 429 after retries.
+        # Use a cool tenant so a single empty searchText drives pagination (Intact
+        # would issue developer+engineer and consume the script twice).
         page0 = {
             "total": 40,
             "jobPostings": [self._listing(i) for i in range(20)],
@@ -484,7 +501,7 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
             fetch_details=False,
             list_page_concurrency=1,  # serial so scripted order is deterministic
         )
-        result = adapter.fetch_company(COMPANY)
+        result = adapter.fetch_company(COOL_COMPANY)
         self.assertEqual(result.raw_status, 200)
         self.assertEqual(len(result.jobs), 20)
         self.assertFalse(result.listing_complete)
@@ -497,11 +514,11 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         incomplete_boards: list[str] = []
         listing_complete = result.listing_complete
         if listing_complete:
-            fetched_companies.add(COMPANY["name"])
+            fetched_companies.add(COOL_COMPANY["name"])
         else:
-            incomplete_boards.append(COMPANY["name"])
+            incomplete_boards.append(COOL_COMPANY["name"])
         self.assertEqual(fetched_companies, set())
-        self.assertEqual(incomplete_boards, [COMPANY["name"]])
+        self.assertEqual(incomplete_boards, [COOL_COMPANY["name"]])
 
     def test_all_pages_fail_marks_board_failed(self):
         client = _FakeClient(
@@ -509,7 +526,7 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
             details={},
         )
         adapter = _adapter(client, fetch_details=False)
-        result = adapter.fetch_company(COMPANY)
+        result = adapter.fetch_company(COOL_COMPANY)
         self.assertEqual(result.jobs, [])
         self.assertNotEqual(result.raw_status, 200)
         self.assertFalse(result.listing_complete)

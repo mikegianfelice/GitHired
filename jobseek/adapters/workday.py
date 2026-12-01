@@ -21,9 +21,11 @@ import logging
 import os
 import random
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Any, Callable
+from contextlib import contextmanager
+from typing import Any, Callable, Iterator
 
 from jobseek.adapters.base import AdapterResult
 from jobseek.http_client import HttpResponse, RateLimitedClient
@@ -66,10 +68,73 @@ _HOT_LIST_TENANTS = frozenset(
         "litera",
     }
 )
+# Hot boards whose empty searchText page-0 is mostly non-tech (Intact: R156363
+# only under developer/AI Developer). Reuse the large-tenant developer+engineer
+# pair — do not invent new search strings.
+_EMPTY_SEARCH_TECH_QUERY_TENANTS = frozenset({"intactfc"})
 _RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 _LOCATION_COUNT = re.compile(r"^\s*\d+\s+locations?\s*$", re.I)
 _POSTED_AGO = re.compile(r"Posted\s+(\d+)\s+Days?\s+Ago", re.I)
 log = logging.getLogger("jobseek.workday")
+
+# Process-wide serialization against the shared myworkdayjobs CDN.
+# Workflows may still set workday_company_concurrency: 2|3; these gates make
+# concurrent pool workers queue so at most one company list (and ideally one
+# HTTP call) runs at a time. Non-Workday ATS pools are unaffected.
+_WORKDAY_COMPANY_LIST_GATE = threading.Lock()
+_WORKDAY_HTTP_GATE = threading.RLock()
+_workday_company_list_inflight = 0
+_workday_company_list_inflight_lock = threading.Lock()
+_workday_http_inflight = 0
+_workday_http_inflight_lock = threading.Lock()
+
+
+def workday_company_list_inflight() -> int:
+    """Return how many Workday company lists currently hold the process gate."""
+    with _workday_company_list_inflight_lock:
+        return _workday_company_list_inflight
+
+
+def workday_http_inflight() -> int:
+    """Return how many Workday HTTP calls currently hold the process HTTP gate."""
+    with _workday_http_inflight_lock:
+        return _workday_http_inflight
+
+
+@contextmanager
+def _company_list_gate() -> Iterator[None]:
+    global _workday_company_list_inflight
+    with _WORKDAY_COMPANY_LIST_GATE:
+        with _workday_company_list_inflight_lock:
+            _workday_company_list_inflight += 1
+            current = _workday_company_list_inflight
+        if current > 1:
+            log.error(
+                "workday company list gate invariant broken: inflight=%s", current
+            )
+        try:
+            yield
+        finally:
+            with _workday_company_list_inflight_lock:
+                _workday_company_list_inflight = max(
+                    0, _workday_company_list_inflight - 1
+                )
+
+
+@contextmanager
+def _http_gate() -> Iterator[None]:
+    global _workday_http_inflight
+    with _WORKDAY_HTTP_GATE:
+        with _workday_http_inflight_lock:
+            _workday_http_inflight += 1
+            current = _workday_http_inflight
+        if current > 1:
+            log.error("workday HTTP gate invariant broken: inflight=%s", current)
+        try:
+            yield
+        finally:
+            with _workday_http_inflight_lock:
+                _workday_http_inflight = max(0, _workday_http_inflight - 1)
 
 
 def _env_list_page_concurrency(default: int = _DEFAULT_LIST_PAGE_CONCURRENCY) -> int:
@@ -674,8 +739,39 @@ class WorkdayAdapter:
         request_key = f"workday:{host}/{tenant}/{site}"
         result = AdapterResult(request_key=request_key)
         company_name = str(company.get("name") or site)
-        t0 = time.monotonic()
 
+        # Serialize company lists process-wide (even if discover pool workers=2/3).
+        # Start the company clock after the gate so queue wait does not burn
+        # list_budget_s / company_budget_s for tenants waiting behind another board.
+        with _company_list_gate():
+            t0 = time.monotonic()
+            return self._fetch_company_serialized(
+                company,
+                host=host,
+                tenant=tenant,
+                site=site,
+                list_url=list_url,
+                request_key=request_key,
+                result=result,
+                company_name=company_name,
+                t0=t0,
+                local_cache=local_cache,
+            )
+
+    def _fetch_company_serialized(
+        self,
+        company: dict,
+        *,
+        host: str,
+        tenant: str,
+        site: str,
+        list_url: str,
+        request_key: str,
+        result: AdapterResult,
+        company_name: str,
+        t0: float,
+        local_cache: dict[str, dict[str, Any]],
+    ) -> AdapterResult:
         try:
             # Heuristic: large Canadian banks/insurers — prefer serial pagination,
             # higher list budget, and multi-query searchText merge (developer +
@@ -703,6 +799,13 @@ class WorkdayAdapter:
                 # Intact-sized boards: start serial + slow pacing so page-0 is
                 # not zeroed by parallel CXS bursts / shared CDN 429s.
                 self._apply_serial_list_pacing(hot=True)
+                if tenant_l in _EMPTY_SEARCH_TECH_QUERY_TENANTS:
+                    # Intact empty page-0 is mostly non-tech; R156363 appears
+                    # under developer/engineer (same pair as large tenants).
+                    if (self.search_text or "").strip():
+                        list_queries = [(self.search_text or "").strip()]
+                    else:
+                        list_queries = ["developer", "engineer"]
             log.info(
                 "workday start company=%s host=%s site=%s list_budget_s=%s "
                 "detail_budget_s=%s ttl_s=%.0f force_refresh=%s cache_entries=%s "
@@ -1131,14 +1234,15 @@ class WorkdayAdapter:
             _site = ""
 
         def _do() -> HttpResponse:
-            return self.client.post(
-                list_url,
-                json_body=payload,
-                headers={
-                    "Accept": "application/json",
-                    "Content-Type": "application/json",
-                },
-            )
+            with _http_gate():
+                return self.client.post(
+                    list_url,
+                    json_body=payload,
+                    headers={
+                        "Accept": "application/json",
+                        "Content-Type": "application/json",
+                    },
+                )
 
         def _note_retryable(status: int) -> None:
             if status == 429:
@@ -1471,7 +1575,8 @@ class WorkdayAdapter:
         url = _cxs_job_url(host, tenant, site, path_id)
 
         def _do() -> HttpResponse:
-            return self.client.get(url)
+            with _http_gate():
+                return self.client.get(url)
 
         try:
             resp = _http_with_retry(

@@ -155,6 +155,9 @@ class CacheIsolationTests(unittest.TestCase):
             # Concurrent workers each call set_description_cache (old bug) AND
             # the new request-scoped path — request-scoped must win.
             adapter = shared.clone(client=client, description_cache=cache)
+            # Process-wide Workday list gate serializes companies; skip hot pacing
+            # sleeps so this cache-isolation race stays a unit test, not a soak.
+            adapter._sleep_fn = lambda _s: None
             # Simulate race: another thread overwrites shared adapter cache mid-flight.
             def _poison():
                 time.sleep(0.01)
