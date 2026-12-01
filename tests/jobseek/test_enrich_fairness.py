@@ -702,6 +702,19 @@ class EnrichBacklogCarryOverTests(unittest.TestCase):
             db.close()
 
 
+# Actions-like candidate prefs (Toronto / ON only) — first-slice Canada check
+# must still accept other Canadian cities for enrich fetch-first.
+ACTIONS_LIKE_SEARCH = {
+    **PUBLIC_SEARCH,
+    "location": {
+        **(PUBLIC_SEARCH.get("location") or {}),
+        "modes": ["remote_canada", "hybrid", "onsite", "remote_province"],
+        "cities": ["Toronto"],
+        "provinces": ["ON", "Ontario"],
+    },
+}
+
+
 class WorkdayTitleCanadaFirstSliceTests(unittest.TestCase):
     """Workday title+Canada incomplete jobs claim before other ATS."""
 
@@ -725,6 +738,40 @@ class WorkdayTitleCanadaFirstSliceTests(unittest.TestCase):
         self.assertTrue(is_workday_title_canada_first_slice(on_track_ca, PUBLIC_SEARCH))
         self.assertFalse(is_workday_title_canada_first_slice(missing_loc, PUBLIC_SEARCH))
         self.assertFalse(is_workday_title_canada_first_slice(off_track, PUBLIC_SEARCH))
+
+    def test_listing_canada_ignores_candidate_city_filter(self):
+        """Enrich first-slice: any Canadian listing, not Actions Toronto-only prefs."""
+        for loc in (
+            "Toronto, ON",
+            "Waterloo, ON, Canada",
+            "Ottawa, ON",
+            "Vancouver, BC",
+            "Montreal, QC",
+            "Calgary, AB",
+            "Remote, Canada; Office - CAN - Ontario, Waterloo",
+            "Remote - Canada",
+            "Ontario, Canada",
+        ):
+            job = {"title": "Software Developer", "location_raw": loc, "description": ""}
+            self.assertTrue(
+                listing_location_looks_canada(job, ACTIONS_LIKE_SEARCH),
+                msg=f"expected Canada-looking: {loc!r}",
+            )
+        for loc in (
+            "Remote, United States",
+            "Minneapolis, MN",
+            "",
+            "3 Locations",
+            "5 locations",
+            "Ontario, CA",  # California city/state — not Ontario, Canada
+            "CA",  # bare US state code — not Canada
+            "California",
+        ):
+            job = {"title": "Software Developer", "location_raw": loc, "description": ""}
+            self.assertFalse(
+                listing_location_looks_canada(job, ACTIONS_LIKE_SEARCH),
+                msg=f"expected not Canada-looking: {loc!r}",
+            )
 
     def test_first_slice_before_other_ats_and_round_robin(self):
         # High-priority SmartRecruiters rows must not crowd out Workday CA matches.

@@ -230,13 +230,22 @@ def compute_enrich_priority(
 
 
 def listing_location_looks_canada(job: dict[str, Any], search_cfg: dict[str, Any]) -> bool:
-    """True when list-time ``location_raw`` is Canada-looking (never invent geo).
+    """True when list-time ``location_raw`` is any Canadian listing (never invent geo).
+
+    Used only for the enrich first-slice queue — **not** the publish path.
+    Does **not** apply the candidate city/province filter from
+    ``classify_canada_eligibility`` / Actions ``--city Toronto --province ON``,
+    so Waterloo/Ottawa/Vancouver/etc. still qualify for fetch-first.
 
     Missing / blank location does **not** qualify. Multi-location stubs
     (``N Locations``) are not Canada-looking until detail resolves them.
-    Uses ``classify_canada_eligibility`` plus the same listing signals as
-    ``_location_boost`` (Canada word, configured cities/provinces, CA helpers).
+    Bare ``CA`` is not Canada (US state code). ``Ontario, CA`` is treated as
+    California via structured US city/state patterns, while ``Ontario, Canada``
+    / ``Toronto, ON`` remain Canadian.
     """
+    # search_cfg retained for call-site compatibility; candidate city/province
+    # prefs must not narrow this enrich-only listing check.
+    _ = search_cfg
     loc = str(job.get("location_raw") or "").strip()
     if not loc:
         return False
@@ -244,36 +253,35 @@ def listing_location_looks_canada(job: dict[str, Any], search_cfg: dict[str, Any
         return False
     try:
         from jobseek.filters.location import (
-            classify_canada_eligibility,
+            _US_CITY_STATE,
+            _US_GEO,
+            _US_LOCATION_HINT,
             find_any_canadian_cities,
             find_any_canadian_province,
         )
-
-        elig, _verdict, _reasons, _evidence = classify_canada_eligibility(job, search_cfg)
     except Exception:  # noqa: BLE001
-        elig = "UNCERTAIN"
-        find_any_canadian_cities = None  # type: ignore[assignment]
-        find_any_canadian_province = None  # type: ignore[assignment]
-    if elig == "ELIGIBLE":
-        return True
-    if elig == "INELIGIBLE":
         return False
+
     loc_cf = loc.casefold()
-    if "canada" in loc_cf or "canadian" in loc_cf:
+    has_canada_word = "canada" in loc_cf or "canadian" in loc_cf
+    # Reject clear US / US city-state when the listing does not also say Canada.
+    # Catches "Ontario, CA" (California) and "Remote, United States" without
+    # treating bare province name "Ontario" or "Toronto, ON" as US.
+    if not has_canada_word and (
+        _US_CITY_STATE.search(loc) or _US_GEO.search(loc)
+    ):
+        return False
+    if has_canada_word:
         return True
-    loc_cfg = search_cfg.get("location") or {}
-    for city in loc_cfg.get("cities") or []:
-        token = str(city).casefold().strip()
-        if len(token) >= 3 and token in loc_cf:
-            return True
-    for prov in loc_cfg.get("provinces") or []:
-        token = str(prov).casefold().strip()
-        if len(token) >= 2 and token in loc_cf:
-            return True
-    if find_any_canadian_cities is not None and find_any_canadian_cities(loc):
+    if find_any_canadian_cities(loc):
         return True
-    if find_any_canadian_province is not None and find_any_canadian_province(loc):
+    # Province codes (ON/BC/…) and full names (Ontario, …). Bare "CA" is not a
+    # Canadian province code and must not qualify via US_LOCATION_HINT alone.
+    if find_any_canadian_province(loc):
         return True
+    # Remaining US-hint-only strings (e.g. bare "CA", "California") with no CA city/province.
+    if _US_LOCATION_HINT.search(loc):
+        return False
     return False
 
 
