@@ -55,7 +55,12 @@ before(async () => {
 const fixture = JSON.parse(
   readFileSync(join(__dirname, "fixtures/eval_snapshot_16d8cffe62f809d4.json"), "utf8"),
 );
-const liveSnap = JSON.parse(readFileSync(join(root, "data/jobs.snapshot.json"), "utf8"));
+// Ranking evals pin to the b47b699 547-job holdout. Production
+// api/data/jobs.snapshot.json remains the live dataset and must not be the
+// source of expected order for these tests.
+const FROZEN_547_PATH = join(__dirname, "fixtures/jobs_snapshot_547_b47b699.json");
+const liveSnap = JSON.parse(readFileSync(FROZEN_547_PATH, "utf8"));
+const productionSnapPath = join(root, "data/jobs.snapshot.json");
 
 function snap(jobs = fixture.jobs) {
   return {
@@ -72,6 +77,23 @@ function snap(jobs = fixture.jobs) {
 function liveJob(id) {
   return liveSnap.jobs.find((j) => j.id === id);
 }
+
+test("eval holdout is frozen 547-job fixture; production match modules stay under test", () => {
+  assert.equal(liveSnap.jobs.length, 547);
+  assert.equal(liveSnap.dataset_id, "16d8cffe62f809d4");
+  assert.equal(liveSnap.generated_at, "2026-11-29T21:16:23Z");
+  // Production ranking entrypoints are what before() bundled — not a vendored eval copy.
+  const prodContextual = readFileSync(join(root, "src/match_contextual.ts"), "utf8");
+  const prodMatch = readFileSync(join(root, "src/match.ts"), "utf8");
+  assert.ok(prodContextual.includes("export function matchProfileWithMode"));
+  assert.ok(prodMatch.includes("export function matchProfile"));
+  assert.ok(typeof matchProfileWithMode === "function");
+  assert.ok(RANKER_VERSIONS.legacy);
+  // Live dataset path remains distinct from the frozen holdout file.
+  const prod = JSON.parse(readFileSync(productionSnapPath, "utf8"));
+  assert.ok(Array.isArray(prod.jobs));
+  assert.ok(prod.jobs.length >= 200);
+});
 
 const auditProfile = {
   skills: [
