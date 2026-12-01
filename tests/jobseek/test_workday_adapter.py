@@ -13,6 +13,10 @@ from jobseek.adapters.workday import (
     WorkdayAdapter,
     _DEFAULT_LIST_PAGE_CONCURRENCY,
     _HOT_LIST_TENANTS,
+    _HTTP_429_BACKOFF_S,
+    _HTTP_RETRY_AFTER_CAP_S,
+    _RETRY_BUDGET_RESERVE_S,
+    _clamp_retry_sleep_s,
     _retry_delay_s,
     normalize_workday_job,
     parse_workday_board,
@@ -566,6 +570,112 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"WORKDAY_LIST_PAGE_CONCURRENCY": "1"}):
             adapter = WorkdayAdapter(fetch_details=False)
             self.assertEqual(adapter.list_page_concurrency, 1)
+
+    def test_bare_429_uses_long_backoff_not_1_2_4(self):
+        # No Retry-After → 15 / 30 / 60 (+ light jitter), not legacy 1 / 2 / 4.
+        fail = (429, {"error": "rate"}, {})
+        client = _FakeClient(post_pages=[fail], details={})
+        sleeps: list[float] = []
+        adapter = _adapter(client, fetch_details=False)
+        adapter._list_page_pace_s = (0.0, 0.0)
+        adapter._sleep_fn = sleeps.append
+        result = adapter.fetch_company(COOL_COMPANY)
+        self.assertEqual(result.jobs, [])
+        self.assertEqual(result.raw_status, 429)
+        self.assertEqual(result.timing.get("list_rate_limited"), 1.0)
+        self.assertEqual(len(sleeps), 3)
+        for i, sleep_s in enumerate(sleeps):
+            base = _HTTP_429_BACKOFF_S[i]
+            self.assertGreaterEqual(sleep_s, base)
+            self.assertLess(sleep_s, base + 3.5)
+            self.assertNotAlmostEqual(sleep_s, float(2**i), places=1)
+        # Helper schedule itself (no jitter assertion beyond bounds).
+        self.assertGreaterEqual(_retry_delay_s(0, None, status=429), 15.0)
+        self.assertGreaterEqual(_retry_delay_s(1, None, status=429), 30.0)
+        self.assertGreaterEqual(_retry_delay_s(2, None, status=429), 60.0)
+
+    def test_retry_after_45_waited_not_capped_at_20(self):
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        client = _FakeClient(
+            post_pages=[
+                (429, {"error": "rate"}, {"Retry-After": "45"}),
+                page,
+            ],
+            details={},
+        )
+        sleeps: list[float] = []
+        adapter = _adapter(client, fetch_details=False)
+        adapter._list_page_pace_s = (0.0, 0.0)
+        adapter._sleep_fn = sleeps.append
+        result = adapter.fetch_company(COOL_COMPANY)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertEqual(sleeps[0], 45.0)
+        self.assertEqual(_retry_delay_s(0, "45", status=429), 45.0)
+        self.assertGreater(_HTTP_RETRY_AFTER_CAP_S, 45.0)
+
+    def test_retry_sleep_clamped_to_remaining_list_budget(self):
+        # remaining = deadline - now - reserve = 90 - 80 - 2 = 8
+        clamped = _clamp_retry_sleep_s(
+            45.0,
+            deadline_monotonic=90.0,
+            monotonic_fn=lambda: 80.0,
+        )
+        self.assertEqual(clamped, 8.0)
+        self.assertEqual(_RETRY_BUDGET_RESERVE_S, 2.0)
+        # Exhausted budget → no further sleep / retry.
+        self.assertEqual(
+            _clamp_retry_sleep_s(
+                15.0,
+                deadline_monotonic=90.0,
+                monotonic_fn=lambda: 89.0,
+            ),
+            0.0,
+        )
+
+        class _Clock:
+            def __init__(self) -> None:
+                self.t = 0.0
+                self.sleeps: list[float] = []
+
+            def monotonic(self) -> float:
+                return self.t
+
+            def sleep(self, s: float) -> None:
+                self.sleeps.append(s)
+                self.t += s
+
+        clock = _Clock()
+        fail = (429, {"error": "rate"}, {"Retry-After": "45"})
+        client = _FakeClient(post_pages=[fail], details={})
+        adapter = _adapter(client, fetch_details=False, list_budget_s=90)
+        adapter._list_page_pace_s = (0.0, 0.0)
+        adapter._sleep_fn = clock.sleep
+        adapter._monotonic_fn = clock.monotonic
+        result = adapter.fetch_company(COOL_COMPANY)
+        self.assertEqual(result.jobs, [])
+        self.assertEqual(result.raw_status, 429)
+        # First Retry-After 45 fits; second would be 45 but remaining after
+        # first sleep (45) + reserve leaves 90-45-2=43 → wait 43; third clamps
+        # further; eventually budget stops retries before 1+2+4-style waste.
+        self.assertTrue(clock.sleeps)
+        self.assertEqual(clock.sleeps[0], 45.0)
+        self.assertTrue(all(s <= 45.0 for s in clock.sleeps))
+        self.assertLessEqual(sum(clock.sleeps) + _RETRY_BUDGET_RESERVE_S, 90.0 + 1e-6)
+
+    def test_page0_429_skips_next_searchtext_query(self):
+        fail = (429, {"error": "rate"}, {})
+        client = _FakeClient(post_pages=[fail], details={})
+        adapter = _adapter(client, fetch_details=False, list_budget_s=90)
+        adapter._list_page_pace_s = (0.0, 0.0)
+        adapter._sleep_fn = lambda _s: None
+        result = adapter.fetch_company(COMPANY)
+        texts = [c["json_body"].get("searchText") for c in client.post_calls]
+        self.assertTrue(texts)
+        self.assertTrue(all(t == "developer" for t in texts), msg=texts)
+        self.assertNotIn("engineer", texts)
+        self.assertEqual(result.jobs, [])
+        self.assertEqual(result.raw_status, 429)
+        self.assertEqual(result.timing.get("list_rate_limited"), 1.0)
 
 
 class WorkdayGeoTests(unittest.TestCase):

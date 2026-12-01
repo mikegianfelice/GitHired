@@ -47,7 +47,14 @@ _DEFAULT_DESCRIPTION_TTL_S = 7 * 24 * 3600  # 7 days
 # Bounded adapter-level retries for list pages and detail fetches.
 _HTTP_RETRY_ATTEMPTS = 4
 _HTTP_RETRY_BASE_S = 1.0
+# Cap for 5xx / network exponential backoff (not Retry-After, not bare 429).
 _HTTP_RETRY_CAP_S = 20.0
+# Honor Retry-After headers up to this (e.g. 45s must actually wait).
+_HTTP_RETRY_AFTER_CAP_S = 90.0
+# Bare 429 (no Retry-After): long spacing between attempts of the same page.
+_HTTP_429_BACKOFF_S = (15.0, 30.0, 60.0)
+# Leave this much list/detail budget so one more request can still run.
+_RETRY_BUDGET_RESERVE_S = 2.0
 _PARALLEL_PAGE_PACE_S = (0.12, 0.35)
 # Serial / hot-tenant spacing between list pages (and before page 0).
 _SERIAL_PAGE_PACE_S = (1.5, 3.0)
@@ -168,17 +175,47 @@ def _parse_retry_after_s(value: str | None) -> float | None:
         return None
 
 
-def _retry_delay_s(attempt: int, retry_after: str | None = None) -> float:
-    """Bounded exponential backoff with jitter; prefer Retry-After when present.
+def _retry_delay_s(
+    attempt: int,
+    retry_after: str | None = None,
+    *,
+    status: int | None = None,
+) -> float:
+    """Backoff for Workday HTTP retries (``attempt`` is 0-based).
 
-    ``attempt`` is 0-based (first retry after attempt 0 failed).
+    Prefer ``Retry-After`` when present (capped at ``_HTTP_RETRY_AFTER_CAP_S`` so
+    a 45s header is actually waited). Bare 429 uses a long schedule
+    (15s → 30s → 60s + light jitter). Other retryable failures keep short
+    exponential backoff capped at ``_HTTP_RETRY_CAP_S``.
     """
     ra = _parse_retry_after_s(retry_after)
     if ra is not None:
-        return min(max(0.0, ra), _HTTP_RETRY_CAP_S)
+        return min(max(0.0, ra), _HTTP_RETRY_AFTER_CAP_S)
+    if status == 429:
+        idx = min(max(0, int(attempt)), len(_HTTP_429_BACKOFF_S) - 1)
+        base = float(_HTTP_429_BACKOFF_S[idx])
+        jitter = random.uniform(0.0, min(3.0, base * 0.1))
+        return base + jitter
     base = _HTTP_RETRY_BASE_S * (2**attempt)
     jitter = random.uniform(0.0, min(1.0, base * 0.25))
     return min(base + jitter, _HTTP_RETRY_CAP_S)
+
+
+def _clamp_retry_sleep_s(
+    delay: float,
+    *,
+    deadline_monotonic: float | None,
+    monotonic_fn: Callable[[], float] = time.monotonic,
+) -> float:
+    """Clamp sleep to remaining budget, reserving time for one more request."""
+    if delay <= 0:
+        return 0.0
+    if deadline_monotonic is None:
+        return float(delay)
+    remaining = float(deadline_monotonic) - float(monotonic_fn()) - _RETRY_BUDGET_RESERVE_S
+    if remaining <= 0:
+        return 0.0
+    return min(float(delay), remaining)
 
 
 def _is_retryable_status(status: int) -> bool:
@@ -192,6 +229,8 @@ def _http_with_retry(
     max_attempts: int = _HTTP_RETRY_ATTEMPTS,
     sleep_fn: Callable[[float], None] = time.sleep,
     on_retryable: Callable[[int], None] | None = None,
+    deadline_monotonic: float | None = None,
+    monotonic_fn: Callable[[], float] = time.monotonic,
 ) -> HttpResponse:
     """Run ``do_request`` with bounded retries on 429/5xx.
 
@@ -202,6 +241,9 @@ def _http_with_retry(
     ``on_retryable`` (if set) is invoked with the HTTP status each time a
     retryable response is observed — including the final exhausted attempt —
     so callers can adapt pacing without waiting for a hard failure.
+
+    ``deadline_monotonic`` (optional) clamps sleeps so retries never consume
+    the entire list/detail budget; a zero clamp stops further retries.
     """
     attempts = max(1, int(max_attempts))
     last_exc: Exception | None = None
@@ -213,7 +255,13 @@ def _http_with_retry(
             last_exc = exc
             if attempt >= attempts - 1:
                 raise
-            delay = _retry_delay_s(attempt)
+            delay = _clamp_retry_sleep_s(
+                _retry_delay_s(attempt),
+                deadline_monotonic=deadline_monotonic,
+                monotonic_fn=monotonic_fn,
+            )
+            if delay <= 0:
+                raise
             log.warning(
                 "workday %s network error attempt=%s/%s sleep_s=%.2f err=%s",
                 label,
@@ -240,7 +288,11 @@ def _http_with_retry(
                 retry_after = (resp.headers or {}).get("Retry-After") or (
                     resp.headers or {}
                 ).get("retry-after")
-            delay = _retry_delay_s(attempt, retry_after)
+            delay = _clamp_retry_sleep_s(
+                _retry_delay_s(attempt, retry_after, status=resp.status_code),
+                deadline_monotonic=deadline_monotonic,
+                monotonic_fn=monotonic_fn,
+            )
             log.warning(
                 "workday %s HTTP %s attempt=%s/%s sleep_s=%.2f retry_after=%s",
                 label,
@@ -250,6 +302,8 @@ def _http_with_retry(
                 delay,
                 retry_after,
             )
+            if delay <= 0:
+                return resp
             sleep_fn(delay)
             continue
         return resp
@@ -612,6 +666,10 @@ class WorkdayAdapter:
         self.description_ttl_s = float(description_ttl_s)
         # Injected in tests to assert backoff without wall-clock sleeps.
         self._sleep_fn: Callable[[float], None] = time.sleep
+        self._monotonic_fn: Callable[[], float] = time.monotonic
+        # Set for the duration of a company fetch so retries clamp to budgets.
+        self._list_deadline_monotonic: float | None = None
+        self._detail_deadline_monotonic: float | None = None
         self.force_refresh = bool(force_refresh)
         self._description_cache = dict(description_cache or {})
         # Optional query hint to reduce page counts on large tenants (e.g., banks)
@@ -744,7 +802,7 @@ class WorkdayAdapter:
         # Start the company clock after the gate so queue wait does not burn
         # list_budget_s / company_budget_s for tenants waiting behind another board.
         with _company_list_gate():
-            t0 = time.monotonic()
+            t0 = self._monotonic_fn()
             return self._fetch_company_serialized(
                 company,
                 host=host,
@@ -822,6 +880,17 @@ class WorkdayAdapter:
                 self.list_page_concurrency,
                 self._list_throttle_level,
             )
+            # Retry sleeps clamp to remaining list/detail budget (+ reserve).
+            self._list_deadline_monotonic = (
+                float(t0) + float(self.list_budget_s)
+                if self.list_budget_s is not None
+                else None
+            )
+            self._detail_deadline_monotonic = (
+                float(t0) + float(self.detail_budget_s)
+                if self.detail_budget_s is not None
+                else None
+            )
             listings = []
             list_status: int | None = None
             list_errors: list[str] = []
@@ -833,10 +902,11 @@ class WorkdayAdapter:
                 "elapsed_s": 0.0,
                 "http_requests": 0,
                 "query_totals": {},
+                "skipped_queries": [],
             }
             queries = list_queries if list_queries is not None else [self.search_text or ""]
             seen_paths: set[str] = set()
-            for q in queries:
+            for qi, q in enumerate(queries):
                 self.search_text = q
                 batch, status, errors, meta = self._paginate_listings(
                     list_url, started_at=t0, company_name=company_name
@@ -861,6 +931,8 @@ class WorkdayAdapter:
                     "unique_batch": len(batch),
                     "total_reported": meta.get("total_reported"),
                     "complete": meta.get("complete"),
+                    "pages_ok": meta.get("pages_ok"),
+                    "status": status,
                 }
                 for item in batch:
                     path = str(item.get("externalPath") or "")
@@ -871,14 +943,34 @@ class WorkdayAdapter:
                         continue
                     seen_paths.add(key)
                     listings.append(item)
+                # Multi-query: if this query's page 0 never listed (still 429 after
+                # retries) and returned 0 jobs, do not start the next searchText
+                # in this pass — later company retry can try again after cooldown.
+                if (
+                    int(meta.get("pages_ok") or 0) == 0
+                    and not batch
+                    and status == 429
+                    and qi + 1 < len(queries)
+                ):
+                    skipped = list(queries[qi + 1 :])
+                    list_meta["skipped_queries"] = skipped
+                    log.warning(
+                        "workday skip remaining list queries company=%s after "
+                        "searchText=%r page0 HTTP 429 with 0 jobs; skipped=%s",
+                        company_name,
+                        q,
+                        skipped,
+                    )
+                    break
             if len(queries) > 1:
                 log.info(
                     "workday multi-query company=%s queries=%s merged_unique=%s "
-                    "per_query=%s",
+                    "per_query=%s skipped=%s",
                     company_name,
                     queries,
                     len(listings),
                     list_meta.get("query_totals"),
+                    list_meta.get("skipped_queries") or [],
                 )
             result.errors.extend(list_errors)
             result.list_pages = int(list_meta.get("pages") or 0)
@@ -886,12 +978,17 @@ class WorkdayAdapter:
             result.timing["list_s"] = float(list_meta.get("elapsed_s") or 0.0)
             pages_ok = int(list_meta.get("pages_ok") or 0)
             pages_failed = int(list_meta.get("pages_failed") or 0)
+            result.timing["list_pages_ok"] = float(pages_ok)
+            result.timing["list_pages_failed"] = float(pages_failed)
             # Soft-ok for discover: any successful page yields jobs and must not
             # discard them. Only treat the board as failed when zero pages worked.
             if pages_ok == 0 and not listings:
                 result.raw_status = list_status if list_status else 0
                 result.listing_complete = False
                 result.hydration_complete = False
+                result.timing["list_rate_limited"] = (
+                    1.0 if list_status == 429 else 0.0
+                )
                 return result
             # Downstream soft_ok requires raw_status == 200 when jobs exist.
             result.raw_status = 200
@@ -918,7 +1015,7 @@ class WorkdayAdapter:
                 result.listing_complete,
                 pages_ok,
                 pages_failed,
-                time.monotonic() - t0,
+                self._monotonic_fn() - t0,
             )
 
             details_by_path, hydrate_meta = self._hydrate_details(
@@ -927,7 +1024,7 @@ class WorkdayAdapter:
                 site,
                 listings,
                 company_name=company_name,
-                started_at=time.monotonic(),
+                started_at=self._monotonic_fn(),
                 description_cache=local_cache,
             )
             result.details_cached = int(hydrate_meta.get("cached") or 0)
@@ -1015,9 +1112,9 @@ class WorkdayAdapter:
                 detail_failures,
                 result.listing_complete,
                 result.hydration_complete,
-                time.monotonic() - t0,
+                self._monotonic_fn() - t0,
             )
-            result.timing["total_s"] = time.monotonic() - t0
+            result.timing["total_s"] = self._monotonic_fn() - t0
             return result
         except Exception as exc:  # noqa: BLE001
             result.errors.append(f"workday {company_name}: {exc}")
@@ -1026,7 +1123,7 @@ class WorkdayAdapter:
             log.warning(
                 "workday exception company=%s elapsed_s=%.1f err=%s",
                 company_name,
-                time.monotonic() - t0,
+                self._monotonic_fn() - t0,
                 exc,
             )
             return result
@@ -1128,14 +1225,14 @@ class WorkdayAdapter:
         path_ids = geo_first + new_ids + incomplete_ids + stale_ids
         meta["requested"] = len(path_ids)
         if not path_ids:
-            meta["elapsed_s"] = time.monotonic() - (started_at or time.monotonic())
+            meta["elapsed_s"] = self._monotonic_fn() - (started_at or self._monotonic_fn())
             return out, meta
 
-        t0 = started_at if started_at is not None else time.monotonic()
+        t0 = started_at if started_at is not None else self._monotonic_fn()
         budget = self.detail_budget_s
 
         def _over_budget() -> bool:
-            return budget is not None and (time.monotonic() - t0) >= budget
+            return budget is not None and (self._monotonic_fn() - t0) >= budget
 
         def _record(path_id: str, pair: tuple[dict[str, Any] | None, str | None]) -> None:
             out[path_id] = pair
@@ -1196,12 +1293,12 @@ class WorkdayAdapter:
                         len(path_ids),
                         meta["cached"],
                         meta["geo_reuse"],
-                        time.monotonic() - t0,
+                        self._monotonic_fn() - t0,
                     )
 
         if meta["budget_hit"] or meta["failures"]:
             meta["complete"] = meta["complete"] and not meta["budget_hit"]
-        meta["elapsed_s"] = time.monotonic() - t0
+        meta["elapsed_s"] = self._monotonic_fn() - t0
         return out, meta
 
     def _fetch_list_page(
@@ -1257,6 +1354,8 @@ class WorkdayAdapter:
                 _do,
                 sleep_fn=self._sleep_fn,
                 on_retryable=_note_retryable,
+                deadline_monotonic=self._list_deadline_monotonic,
+                monotonic_fn=self._monotonic_fn,
             )
         except Exception as exc:  # noqa: BLE001
             return offset, None, [], None, str(exc)
@@ -1330,14 +1429,14 @@ class WorkdayAdapter:
         pages_ok = 0
         pages_failed = 0
         http_requests = 0
-        t0 = started_at if started_at is not None else time.monotonic()
+        t0 = started_at if started_at is not None else self._monotonic_fn()
         complete = False
         total: int | None = None
 
         def _over_budget() -> bool:
             return (
                 self.list_budget_s is not None
-                and (time.monotonic() - t0) >= self.list_budget_s
+                and (self._monotonic_fn() - t0) >= self.list_budget_s
             )
 
         def _absorb(batch: list[dict[str, Any]]) -> None:
@@ -1376,7 +1475,7 @@ class WorkdayAdapter:
                 "pages_ok": 0,
                 "pages_failed": 0,
                 "complete": False,
-                "elapsed_s": time.monotonic() - t0,
+                "elapsed_s": self._monotonic_fn() - t0,
                 "total_reported": None,
                 "http_requests": 0,
             }
@@ -1392,7 +1491,7 @@ class WorkdayAdapter:
                 "pages_ok": pages_ok,
                 "pages_failed": pages_failed,
                 "complete": False,
-                "elapsed_s": time.monotonic() - t0,
+                "elapsed_s": self._monotonic_fn() - t0,
                 "total_reported": total0,
                 "http_requests": http_requests,
             }
@@ -1517,7 +1616,7 @@ class WorkdayAdapter:
                     complete,
                     pages_ok,
                     pages_failed,
-                    time.monotonic() - t0,
+                    self._monotonic_fn() - t0,
                 )
         elif not complete:
             # Unknown total — fall back to sequential walk.
@@ -1562,7 +1661,7 @@ class WorkdayAdapter:
             "pages_ok": pages_ok,
             "pages_failed": pages_failed,
             "complete": complete and pages_failed == 0,
-            "elapsed_s": time.monotonic() - t0,
+            "elapsed_s": self._monotonic_fn() - t0,
             "total_reported": total,
             "http_requests": http_requests,
             "unique_jobs": len(listings),
@@ -1583,6 +1682,8 @@ class WorkdayAdapter:
                 f"detail path={path_id}",
                 _do,
                 sleep_fn=self._sleep_fn,
+                deadline_monotonic=self._detail_deadline_monotonic,
+                monotonic_fn=self._monotonic_fn,
             )
         except Exception as exc:  # noqa: BLE001
             return None, str(exc)

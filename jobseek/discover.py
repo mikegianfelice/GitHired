@@ -314,6 +314,10 @@ def run_discover(
 
         progress_lock = threading.Lock()
         boards_done = 0
+        # Workday boards that listed 0 pages due to 429 — retry once after the
+        # rest of the Workday queue (releases the process list gate first).
+        wd_later_retry: list[dict[str, Any]] = []
+        wd_later_retry_names: set[str] = set()
         from jobseek.filters.tracks import title_matches_selected_tracks
 
         def _note_listing(job: Any) -> None:
@@ -350,6 +354,8 @@ def run_discover(
                 "elapsed_s": 0.0,
                 "list_s": 0.0,
                 "detail_s": 0.0,
+                "raw_status": None,
+                "list_rate_limited": False,
             }
             adapter = adapter_instances.get(ats)
             if not adapter and ats != "workday":
@@ -402,6 +408,17 @@ def run_discover(
             local["details_cached"] = int(getattr(result, "details_cached", 0) or 0)
             local["details_fetched"] = int(getattr(result, "details_fetched", 0) or 0)
             local["details_requested"] = int(getattr(result, "details_requested", 0) or 0)
+            local["raw_status"] = result.raw_status
+            timing_flags = getattr(result, "timing", None) or {}
+            rate_limited_flag = bool(float(timing_flags.get("list_rate_limited") or 0.0))
+            if not rate_limited_flag and result.raw_status == 429 and not result.jobs:
+                rate_limited_flag = True
+            if not rate_limited_flag and not result.jobs:
+                rate_limited_flag = any(
+                    "HTTP 429" in str(e) or str(e).endswith(" 429") or " 429:" in str(e)
+                    for e in (result.errors or [])
+                )
+            local["list_rate_limited"] = rate_limited_flag
             if result.raw_status is not None:
                 db.store_raw(
                     source=ats,
@@ -455,102 +472,168 @@ def run_discover(
         non_wd = [c for c in fetchable if (c.get("ats") or "").lower() != "workday"]
         wd_only = [c for c in fetchable if (c.get("ats") or "").lower() == "workday"]
 
-        def _run_pool(batch: list[dict[str, Any]], workers: int) -> None:
+        def _apply_board_local(
+            local: dict[str, Any],
+            company: dict[str, Any],
+            *,
+            later_retry: bool = False,
+        ) -> None:
+            """Merge one company fetch into the discover summary (caller holds no lock)."""
             nonlocal boards_attempted, boards_ok, boards_done
+            with progress_lock:
+                ats = local["ats"]
+                company_name = local["company"]
+                if later_retry:
+                    # Replace prior first-pass stats for this company; do not
+                    # re-count boards_attempted / boards_done / ats boards.
+                    summary["by_company"] = [
+                        e
+                        for e in summary["by_company"]
+                        if not (
+                            e.get("company") == company_name and e.get("ats") == ats
+                        )
+                    ]
+                    prior_failure = [
+                        f
+                        for f in summary["board_failures"]
+                        if f.get("company") == company_name and f.get("ats") == ats
+                    ]
+                    summary["board_failures"] = [
+                        f
+                        for f in summary["board_failures"]
+                        if not (
+                            f.get("company") == company_name and f.get("ats") == ats
+                        )
+                    ]
+                    was_failed = bool(prior_failure)
+                    # Drop prior incomplete marker if retry succeeds with complete list.
+                    summary["incomplete_boards"] = [
+                        n
+                        for n in summary["incomplete_boards"]
+                        if n != company_name
+                    ]
+                else:
+                    boards_attempted += 1
+                    boards_done += 1
+                    was_failed = False
+
+                summary["fetched"] += local["jobs_new"] + local["jobs_updated"]
+                summary["new"] += local["jobs_new"]
+                summary["updated"] += local["jobs_updated"]
+                summary["http"]["workday_details_cached"] += local["details_cached"]
+                summary["http"]["workday_details_fetched"] += local["details_fetched"]
+                summary["http"]["workday_details_requested"] += local[
+                    "details_requested"
+                ]
+                entry = {
+                    "company": company_name,
+                    "ats": ats,
+                    "ok": local["ok"],
+                    "elapsed_s": local.get("elapsed_s"),
+                    "list_s": local.get("list_s"),
+                    "detail_s": local.get("detail_s"),
+                    "new": local["jobs_new"],
+                    "updated": local["jobs_updated"],
+                    "details_cached": local["details_cached"],
+                    "details_fetched": local["details_fetched"],
+                    "details_requested": local["details_requested"],
+                }
+                if later_retry:
+                    entry["later_retry"] = True
+                summary["by_company"].append(entry)
+                ats_bucket = summary["by_ats"].setdefault(
+                    ats,
+                    {
+                        "boards": 0,
+                        "ok": 0,
+                        "elapsed_s": 0.0,
+                        "jobs": 0,
+                        "details_cached": 0,
+                        "details_fetched": 0,
+                    },
+                )
+                if not later_retry:
+                    ats_bucket["boards"] += 1
+                if local["ok"]:
+                    if later_retry and was_failed:
+                        ats_bucket["ok"] += 1
+                        boards_ok += 1
+                        if company_name not in summary["boards_ok"]:
+                            summary["boards_ok"].append(company_name)
+                    elif not later_retry:
+                        ats_bucket["ok"] += 1
+                        boards_ok += 1
+                        summary["boards_ok"].append(company_name)
+                ats_bucket["elapsed_s"] = round(
+                    ats_bucket["elapsed_s"] + float(local.get("elapsed_s") or 0),
+                    2,
+                )
+                ats_bucket["jobs"] += local["jobs_new"] + local["jobs_updated"]
+                ats_bucket["details_cached"] += local["details_cached"]
+                ats_bucket["details_fetched"] += local["details_fetched"]
+                for w in local["warnings"]:
+                    if later_retry:
+                        summary["warnings"].append(f"later-retry: {w}")
+                    else:
+                        summary["warnings"].append(w)
+                if local["ok"]:
+                    # Only mark removals when listing pagination completed.
+                    if local["listing_complete"] and ats in fetched_companies:
+                        fetched_companies[ats].add(company_name)
+                    elif not local["listing_complete"]:
+                        if company_name not in summary["incomplete_boards"]:
+                            summary["incomplete_boards"].append(company_name)
+                    if ats in seen_by_source:
+                        seen_by_source[ats].update(local["job_ids"])
+                else:
+                    failure = {
+                        "company": company_name,
+                        "ats": ats,
+                        "detail": "; ".join(local["errors"]) or "failed",
+                    }
+                    if later_retry:
+                        failure["later_retry"] = True
+                    summary["board_failures"].append(failure)
+                    db.add_run_event(run_id, "warning", failure["detail"], failure)
+                logger.info(
+                    "discover board %s/%s company=%s ats=%s ok=%s "
+                    "new=%s updated=%s cached=%s fetched=%s "
+                    "list_s=%.1f detail_s=%.1f wall_s=%.1f later_retry=%s",
+                    boards_done,
+                    total_boards,
+                    company_name,
+                    ats,
+                    local["ok"],
+                    local["jobs_new"],
+                    local["jobs_updated"],
+                    local["details_cached"],
+                    local["details_fetched"],
+                    float(local.get("list_s") or 0),
+                    float(local.get("detail_s") or 0),
+                    float(local.get("elapsed_s") or 0),
+                    later_retry,
+                )
+                # Queue Workday page-0 rate-limit failures for one later retry.
+                if (
+                    not later_retry
+                    and ats == "workday"
+                    and not local["ok"]
+                    and not local["job_ids"]
+                    and local.get("list_rate_limited")
+                ):
+                    if company_name not in wd_later_retry_names:
+                        wd_later_retry_names.add(company_name)
+                        wd_later_retry.append(company)
+
+        def _run_pool(batch: list[dict[str, Any]], workers: int) -> None:
             if not batch:
                 return
             with ThreadPoolExecutor(max_workers=max(1, min(workers, len(batch)))) as pool:
                 futures = {pool.submit(_process_company, c): c for c in batch}
                 for fut in as_completed(futures):
+                    company = futures[fut]
                     local = fut.result()
-                    with progress_lock:
-                        boards_attempted += 1
-                        boards_done += 1
-                        ats = local["ats"]
-                        company_name = local["company"]
-                        summary["fetched"] += local["jobs_new"] + local["jobs_updated"]
-                        summary["new"] += local["jobs_new"]
-                        summary["updated"] += local["jobs_updated"]
-                        summary["http"]["workday_details_cached"] += local["details_cached"]
-                        summary["http"]["workday_details_fetched"] += local["details_fetched"]
-                        summary["http"]["workday_details_requested"] += local[
-                            "details_requested"
-                        ]
-                        summary["by_company"].append(
-                            {
-                                "company": company_name,
-                                "ats": ats,
-                                "ok": local["ok"],
-                                "elapsed_s": local.get("elapsed_s"),
-                                "list_s": local.get("list_s"),
-                                "detail_s": local.get("detail_s"),
-                                "new": local["jobs_new"],
-                                "updated": local["jobs_updated"],
-                                "details_cached": local["details_cached"],
-                                "details_fetched": local["details_fetched"],
-                                "details_requested": local["details_requested"],
-                            }
-                        )
-                        ats_bucket = summary["by_ats"].setdefault(
-                            ats,
-                            {
-                                "boards": 0,
-                                "ok": 0,
-                                "elapsed_s": 0.0,
-                                "jobs": 0,
-                                "details_cached": 0,
-                                "details_fetched": 0,
-                            },
-                        )
-                        ats_bucket["boards"] += 1
-                        if local["ok"]:
-                            ats_bucket["ok"] += 1
-                        ats_bucket["elapsed_s"] = round(
-                            ats_bucket["elapsed_s"] + float(local.get("elapsed_s") or 0),
-                            2,
-                        )
-                        ats_bucket["jobs"] += local["jobs_new"] + local["jobs_updated"]
-                        ats_bucket["details_cached"] += local["details_cached"]
-                        ats_bucket["details_fetched"] += local["details_fetched"]
-                        for w in local["warnings"]:
-                            summary["warnings"].append(w)
-                        if local["ok"]:
-                            boards_ok += 1
-                            summary["boards_ok"].append(company_name)
-                            # Only mark removals when listing pagination completed.
-                            if local["listing_complete"] and ats in fetched_companies:
-                                fetched_companies[ats].add(company_name)
-                            elif not local["listing_complete"]:
-                                summary["incomplete_boards"].append(company_name)
-                            if ats in seen_by_source:
-                                seen_by_source[ats].update(local["job_ids"])
-                        else:
-                            failure = {
-                                "company": company_name,
-                                "ats": ats,
-                                "detail": "; ".join(local["errors"]) or "failed",
-                            }
-                            summary["board_failures"].append(failure)
-                            db.add_run_event(
-                                run_id, "warning", failure["detail"], failure
-                            )
-                        logger.info(
-                            "discover board %s/%s company=%s ats=%s ok=%s "
-                            "new=%s updated=%s cached=%s fetched=%s "
-                            "list_s=%.1f detail_s=%.1f wall_s=%.1f",
-                            boards_done,
-                            total_boards,
-                            company_name,
-                            ats,
-                            local["ok"],
-                            local["jobs_new"],
-                            local["jobs_updated"],
-                            local["details_cached"],
-                            local["details_fetched"],
-                            float(local.get("list_s") or 0),
-                            float(local.get("detail_s") or 0),
-                            float(local.get("elapsed_s") or 0),
-                        )
+                    _apply_board_local(local, company, later_retry=False)
 
         # Overlap non-Workday and Workday pools for wall-clock (each keeps its
         # own concurrency cap and Workday uses isolated HTTP clients).
@@ -562,6 +645,32 @@ def run_discover(
             nw_fut.result()
             summary["timing"]["non_workday_s"] = round(time.monotonic() - nw_t0, 1)
             wd_fut.result()
+
+            # One later retry per Workday board that got 0 successful list pages
+            # from 429. Cooldown first so CDN pressure cools; then retry serially
+            # under the existing process list/HTTP gates (fetch_company holds them).
+            if wd_later_retry:
+                import random
+
+                cooldown_s = random.uniform(30.0, 60.0)
+                logger.info(
+                    "discover workday later-retry cooldown_s=%.1f companies=%s",
+                    cooldown_s,
+                    [c.get("name") for c in wd_later_retry],
+                )
+                time.sleep(cooldown_s)
+                summary["timing"]["workday_later_retry_cooldown_s"] = round(cooldown_s, 1)
+                summary["workday_later_retry"] = [
+                    str(c.get("name") or "") for c in wd_later_retry
+                ]
+                for company in wd_later_retry:
+                    logger.info(
+                        "discover workday later-retry start company=%s",
+                        company.get("name"),
+                    )
+                    local = _process_company(company)
+                    _apply_board_local(local, company, later_retry=True)
+
             summary["timing"]["workday_s"] = round(time.monotonic() - wd_t0, 1)
 
         # LinkedIn search-index (compliant) — warnings must not fail the run
