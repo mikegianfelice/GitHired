@@ -10,9 +10,16 @@ from tempfile import TemporaryDirectory
 
 from jobseek.db.store import Database
 from jobseek.enrich import prioritize_enrichment
-from jobseek.enrich_priority import compute_enrich_priority, fair_select_for_enrichment
+from jobseek.enrich_priority import (
+    compute_enrich_priority,
+    fair_select_for_enrichment,
+    is_workday_title_canada_first_slice,
+    listing_location_looks_canada,
+    select_enrichment_claim_batch,
+)
 from jobseek.filters.hard import apply_hard_filters
 from jobseek.models import RawJob
+from jobseek.public_shortlist.export import PUBLIC_SEARCH, select_public_jobs
 
 
 SEARCH = {
@@ -693,6 +700,255 @@ class EnrichBacklogCarryOverTests(unittest.TestCase):
             self.assertIn("queue_after_pending", qvb)
             self.assertEqual(summary.get("batch_limit"), 2)
             db.close()
+
+
+class WorkdayTitleCanadaFirstSliceTests(unittest.TestCase):
+    """Workday title+Canada incomplete jobs claim before other ATS."""
+
+    def test_helpers_require_location_and_track(self):
+        on_track_ca = {
+            "ats_provider": "workday",
+            "title": "Software Developer",
+            "location_raw": "Toronto, ON",
+            "description_complete": 0,
+        }
+        missing_loc = {
+            **on_track_ca,
+            "location_raw": "",
+        }
+        off_track = {
+            **on_track_ca,
+            "title": "Branch Customer Service Representative",
+        }
+        self.assertTrue(listing_location_looks_canada(on_track_ca, PUBLIC_SEARCH))
+        self.assertFalse(listing_location_looks_canada(missing_loc, PUBLIC_SEARCH))
+        self.assertTrue(is_workday_title_canada_first_slice(on_track_ca, PUBLIC_SEARCH))
+        self.assertFalse(is_workday_title_canada_first_slice(missing_loc, PUBLIC_SEARCH))
+        self.assertFalse(is_workday_title_canada_first_slice(off_track, PUBLIC_SEARCH))
+
+    def test_first_slice_before_other_ats_and_round_robin(self):
+        # High-priority SmartRecruiters rows must not crowd out Workday CA matches.
+        rows = []
+        for i in range(40):
+            rows.append(
+                {
+                    "id": 1000 + i,
+                    "company": "ServiceNow",
+                    "title": "Software Developer",
+                    "location_raw": "Toronto, ON",
+                    "ats_provider": "smartrecruiters",
+                    "description_complete": 0,
+                    "enrich_priority": 900,
+                    "first_seen": _now(),
+                }
+            )
+        for i in range(30):
+            rows.append(
+                {
+                    "id": 2000 + i,
+                    "company": "Arctic Wolf",
+                    "title": "Software Developer",
+                    "location_raw": "Waterloo, ON, Canada",
+                    "ats_provider": "workday",
+                    "description_complete": 0,
+                    "enrich_priority": 600,
+                    "first_seen": _now(),
+                }
+            )
+        for i in range(10):
+            rows.append(
+                {
+                    "id": 3000 + i,
+                    "company": "Intact",
+                    "title": "AI Developer Specialist",
+                    "location_raw": "Toronto, ON",
+                    "ats_provider": "workday",
+                    "description_complete": 0,
+                    "enrich_priority": 600,
+                    "first_seen": _now(),
+                }
+            )
+        # Off-track Workday + missing location Workday must stay out of first slice.
+        rows.append(
+            {
+                "id": 4001,
+                "company": "Intact",
+                "title": "Personal Banker",
+                "location_raw": "Toronto, ON",
+                "ats_provider": "workday",
+                "description_complete": 0,
+                "enrich_priority": 1,
+                "first_seen": _now(),
+            }
+        )
+        rows.append(
+            {
+                "id": 4002,
+                "company": "Intact",
+                "title": "Software Developer",
+                "location_raw": "",
+                "ats_provider": "workday",
+                "description_complete": 0,
+                "enrich_priority": 600,
+                "first_seen": _now(),
+            }
+        )
+        selected = select_enrichment_claim_batch(
+            rows,
+            limit=20,
+            max_per_company=20,
+            min_priority=400,
+            search_cfg=PUBLIC_SEARCH,
+        )
+        self.assertEqual(len(selected), 20)
+        companies = [r["company"] for r in selected]
+        # First slice is Workday-only until WD title+Canada pool is exhausted /
+        # capped — Intact must appear (not starved by Arctic Wolf or ServiceNow).
+        self.assertIn("Intact", companies)
+        self.assertIn("Arctic Wolf", companies)
+        # Round-robin: Intact should not be zero while AW takes all 20.
+        intact_n = companies.count("Intact")
+        aw_n = companies.count("Arctic Wolf")
+        self.assertGreaterEqual(intact_n, 1)
+        self.assertGreaterEqual(aw_n, 1)
+        # ServiceNow only fills after Workday title+Canada slice.
+        first_wd = []
+        for r in selected:
+            if r["ats_provider"] != "workday":
+                break
+            first_wd.append(r)
+        self.assertTrue(first_wd)
+        self.assertTrue(all(r["ats_provider"] == "workday" for r in first_wd))
+        self.assertNotIn(4001, [r["id"] for r in selected])  # off-track
+        self.assertNotIn(4002, [r["id"] for r in selected])  # missing location
+
+    def test_remainder_uses_fair_select_for_other_ats(self):
+        rows = [
+            {
+                "id": 1,
+                "company": "Intact",
+                "title": "Software Developer",
+                "location_raw": "Toronto, ON",
+                "ats_provider": "workday",
+                "description_complete": 0,
+                "enrich_priority": 600,
+                "first_seen": _now(),
+            },
+            {
+                "id": 2,
+                "company": "ServiceNow",
+                "title": "Software Developer",
+                "location_raw": "Toronto, ON",
+                "ats_provider": "smartrecruiters",
+                "description_complete": 0,
+                "enrich_priority": 800,
+                "first_seen": _now(),
+            },
+            {
+                "id": 3,
+                "company": "Paidiem",
+                "title": "Data Engineer",
+                "location_raw": "Toronto, ON",
+                "ats_provider": "smartrecruiters",
+                "description_complete": 0,
+                "enrich_priority": 800,
+                "first_seen": _now(),
+            },
+        ]
+        selected = select_enrichment_claim_batch(
+            rows,
+            limit=3,
+            max_per_company=5,
+            min_priority=400,
+            search_cfg=PUBLIC_SEARCH,
+        )
+        self.assertEqual(selected[0]["id"], 1)
+        self.assertEqual(selected[0]["company"], "Intact")
+        self.assertEqual({r["id"] for r in selected[1:]}, {2, 3})
+
+    def test_claim_db_prefers_workday_ca_over_sr(self):
+        with TemporaryDirectory() as tmp:
+            db = Database(Path(tmp) / "t.db")
+            # SmartRecruiters high volume.
+            for i in range(30):
+                db.upsert_job(
+                    RawJob(
+                        company="ServiceNow",
+                        title="Software Developer",
+                        url=f"https://jobs.smartrecruiters.com/x/{i}",
+                        source="smartrecruiters",
+                        ats_provider="smartrecruiters",
+                        ats_job_id=f"SR{i}",
+                        location_raw="Toronto, ON",
+                        description="Software Developer",
+                        description_complete=False,
+                    )
+                )
+            for i in range(5):
+                db.upsert_job(
+                    _stub(
+                        "Intact",
+                        "AI Developer Specialist",
+                        jid=f"R156{i}",
+                        location="Toronto, ON",
+                    )
+                )
+            for i in range(25):
+                db.upsert_job(
+                    _stub(
+                        "Arctic Wolf",
+                        "Software Developer",
+                        jid=f"AW{i}",
+                        location="Waterloo, ON, Canada",
+                    )
+                )
+            prioritize_enrichment(db, search=PUBLIC_SEARCH, profile=PROFILE, force=True)
+            claimed = db.claim_enrichment_jobs(
+                limit=20,
+                worker_id="w-slice",
+                lease_s=60,
+                max_per_company=20,
+                min_priority=400,
+                search_cfg=PUBLIC_SEARCH,
+            )
+            self.assertEqual(len(claimed), 20)
+            companies = [r["company"] for r in claimed]
+            self.assertIn("Intact", companies)
+            # Leading claims should be Workday title+Canada (not ServiceNow-first).
+            leading = companies[:10]
+            self.assertTrue(
+                all(c in ("Intact", "Arctic Wolf") for c in leading),
+                msg=f"expected Workday-first leading claims, got {leading}",
+            )
+            db.close()
+
+    def test_require_complete_still_drops_incomplete(self):
+        now = _now()
+        rows = [
+            {
+                "company": "Intact",
+                "title": "AI Developer Specialist",
+                "location_raw": "Toronto, ON",
+                "description": "",
+                "description_complete": 0,
+                "apply_url": (
+                    "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                    "Toronto/AI-Developer-Specialist_R156363"
+                ),
+                "url": (
+                    "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                    "Toronto/AI-Developer-Specialist_R156363"
+                ),
+                "last_seen": now,
+                "posted_date": now,
+                "removed_at": None,
+            }
+        ]
+        self.assertEqual(select_public_jobs(rows, require_complete=True), [])
+        rows[0]["description"] = "Build AI developer tooling for Intact. " * 5
+        rows[0]["description_complete"] = 1
+        pub = select_public_jobs(rows, require_complete=True)
+        self.assertEqual(len(pub), 1)
 
 
 if __name__ == "__main__":

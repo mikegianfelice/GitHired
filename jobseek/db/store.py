@@ -307,7 +307,13 @@ class Database:
                     ),
                 )
                 if cur.rowcount == 1:
-                    return int(cur.lastrowid), True
+                    new_id = int(cur.lastrowid)
+                    self._stamp_workday_enrich_priority(
+                        new_id,
+                        job=job,
+                        description_complete=incoming_complete,
+                    )
+                    return new_id, True
                 existing_id = self.find_existing_job_id(identity)
                 if existing_id is None:
                     row = self._conn.execute(
@@ -321,7 +327,7 @@ class Database:
                         )
                     existing_id = int(row["id"])
 
-            return self._update_existing_job(
+            updated_id = self._update_existing_job(
                 existing_id,
                 job=job,
                 identity=identity,
@@ -329,7 +335,61 @@ class Database:
                 incoming_complete=incoming_complete,
                 incoming_desc=incoming_desc,
                 stub_desc=stub_desc,
-            ), False
+            )
+            self._stamp_workday_enrich_priority(
+                updated_id,
+                job=job,
+                description_complete=incoming_complete,
+            )
+            return updated_id, False
+
+    def _stamp_workday_enrich_priority(
+        self,
+        job_id: int,
+        *,
+        job: RawJob,
+        description_complete: bool,
+    ) -> None:
+        """Recalculate enrich_priority for newly listed Workday rows (listing metadata).
+
+        Keeps Intact-class title+Canada matches from sitting at the default 0
+        priority until the next full prioritize_enrichment scan.
+        """
+        ats = (job.ats_provider or job.source or "").strip().lower()
+        if ats != "workday":
+            return
+        try:
+            from jobseek.config_loader import load_profile, load_search
+            from jobseek.enrich_priority import (
+                compute_enrich_priority,
+                priority_fingerprint,
+            )
+
+            search = load_search()
+            profile = load_profile()
+            row = {
+                "company": job.company,
+                "title": job.title,
+                "location_raw": job.location_raw,
+                "salary_raw": job.salary_raw,
+                "salary_min": job.salary_min,
+                "salary_max": job.salary_max,
+                "posted_date": job.posted_date,
+                "description_complete": 1 if description_complete else 0,
+                "ats_provider": "workday",
+            }
+            pri = compute_enrich_priority(row, search, profile)
+            fp = priority_fingerprint(search, profile)
+            self._conn.execute(
+                """
+                UPDATE jobs SET enrich_priority = ?, enrich_priority_fp = ?
+                WHERE id = ?
+                """,
+                (int(pri), fp, int(job_id)),
+            )
+        except Exception:  # noqa: BLE001
+            # Upsert must not fail if search/profile config is incomplete.
+            return
 
     def _update_existing_job(
         self,
@@ -638,6 +698,7 @@ class Database:
         job_ids: list[int] | None = None,
         max_per_company: int | None = None,
         min_priority: int = 0,
+        search_cfg: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Atomically claim pending/stale/failed jobs for enrichment (lease).
 
@@ -645,11 +706,18 @@ class Database:
         pre-selected fair batch (priority + employer diversity applied by caller).
         ``min_priority`` excludes clearly irrelevant rows so batches are not
         padded with off-track titles.
+
+        When ``search_cfg`` is provided, Workday title+Canada incomplete rows are
+        selected first (round-robin across Workday companies), then the remainder
+        uses the existing fair_select path.
         """
         import uuid
         from datetime import timedelta
 
-        from jobseek.enrich_priority import fair_select_for_enrichment
+        from jobseek.enrich_priority import (
+            fair_select_for_enrichment,
+            select_enrichment_claim_batch,
+        )
 
         now = datetime.now(timezone.utc)
         now_s = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -681,11 +749,38 @@ class Database:
             if job_ids is not None:
                 id_list = [int(x) for x in job_ids][: max(int(limit), 0)]
             else:
-                # Over-fetch then fair-select so one employer cannot monopolize.
+                # Over-fetch then select. Include listing fields so the Workday
+                # title+Canada first slice can run before general fair_select.
+                # Workday first-slice candidates are fetched without min_priority
+                # so newly listed Intact-class rows are not crowded out.
                 pool_n = max(int(limit) * 8, int(limit) + 50)
+                wd_pool_n = max(int(limit) * 4, int(limit) + 20)
+                wd_rows = self._conn.execute(
+                    """
+                    SELECT id, company, title, location_raw, ats_provider,
+                           description_complete, enrich_priority, first_seen
+                    FROM jobs
+                    WHERE removed_at IS NULL
+                      AND LOWER(COALESCE(ats_provider, '')) = 'workday'
+                      AND enrichment_status IN ('pending', 'stale', 'failed')
+                      AND COALESCE(description_complete, 0) = 0
+                      AND (
+                        enrich_next_retry_at IS NULL
+                        OR enrich_next_retry_at <= ?
+                      )
+                      AND (
+                        enrich_lease_until IS NULL
+                        OR enrich_lease_until < ?
+                      )
+                    ORDER BY enrich_priority DESC, first_seen DESC, id DESC
+                    LIMIT ?
+                    """,
+                    (now_s, now_s, wd_pool_n),
+                ).fetchall()
                 rows = self._conn.execute(
                     f"""
-                    SELECT id, company, enrich_priority, first_seen
+                    SELECT id, company, title, location_raw, ats_provider,
+                           description_complete, enrich_priority, first_seen
                     FROM jobs
                     WHERE removed_at IS NULL
                       AND LOWER(COALESCE(ats_provider, '')) IN ({ph})
@@ -704,13 +799,33 @@ class Database:
                     """,
                     (*providers, min_pri, now_s, now_s, pool_n),
                 ).fetchall()
-                candidates = [dict(r) for r in rows]
-                selected = fair_select_for_enrichment(
-                    candidates,
-                    limit=int(limit),
-                    max_per_company=max_per_company,
-                    min_priority=min_pri,
+                by_id: dict[int, dict[str, Any]] = {}
+                for r in list(wd_rows) + list(rows):
+                    d = dict(r)
+                    by_id[int(d["id"])] = d
+                candidates = list(by_id.values())
+                candidates.sort(
+                    key=lambda r: (
+                        -(int(r.get("enrich_priority") or 0)),
+                        str(r.get("first_seen") or ""),
+                        -int(r.get("id") or 0),
+                    )
                 )
+                if search_cfg is not None:
+                    selected = select_enrichment_claim_batch(
+                        candidates,
+                        limit=int(limit),
+                        max_per_company=max_per_company,
+                        min_priority=min_pri,
+                        search_cfg=search_cfg,
+                    )
+                else:
+                    selected = fair_select_for_enrichment(
+                        candidates,
+                        limit=int(limit),
+                        max_per_company=max_per_company,
+                        min_priority=min_pri,
+                    )
                 id_list = [int(r["id"]) for r in selected]
 
             for jid in id_list:

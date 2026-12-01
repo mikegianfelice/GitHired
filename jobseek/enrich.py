@@ -480,6 +480,7 @@ def run_enrich(
         lease_s=max(90.0, float(budget) / max(worker_n, 1) + 60.0),
         max_per_company=max_per_company,
         min_priority=min_priority,
+        search_cfg=search,
     )
     summary["claimed"] = len(claimed)
     summary["queue_vs_batch"]["claimed"] = len(claimed)

@@ -229,6 +229,68 @@ def compute_enrich_priority(
     return max(1, int(score))
 
 
+def listing_location_looks_canada(job: dict[str, Any], search_cfg: dict[str, Any]) -> bool:
+    """True when list-time ``location_raw`` is Canada-looking (never invent geo).
+
+    Missing / blank location does **not** qualify. Multi-location stubs
+    (``N Locations``) are not Canada-looking until detail resolves them.
+    Uses ``classify_canada_eligibility`` plus the same listing signals as
+    ``_location_boost`` (Canada word, configured cities/provinces, CA helpers).
+    """
+    loc = str(job.get("location_raw") or "").strip()
+    if not loc:
+        return False
+    if re.match(r"^\d+\s+locations?$", loc, re.I):
+        return False
+    try:
+        from jobseek.filters.location import (
+            classify_canada_eligibility,
+            find_any_canadian_cities,
+            find_any_canadian_province,
+        )
+
+        elig, _verdict, _reasons, _evidence = classify_canada_eligibility(job, search_cfg)
+    except Exception:  # noqa: BLE001
+        elig = "UNCERTAIN"
+        find_any_canadian_cities = None  # type: ignore[assignment]
+        find_any_canadian_province = None  # type: ignore[assignment]
+    if elig == "ELIGIBLE":
+        return True
+    if elig == "INELIGIBLE":
+        return False
+    loc_cf = loc.casefold()
+    if "canada" in loc_cf or "canadian" in loc_cf:
+        return True
+    loc_cfg = search_cfg.get("location") or {}
+    for city in loc_cfg.get("cities") or []:
+        token = str(city).casefold().strip()
+        if len(token) >= 3 and token in loc_cf:
+            return True
+    for prov in loc_cfg.get("provinces") or []:
+        token = str(prov).casefold().strip()
+        if len(token) >= 2 and token in loc_cf:
+            return True
+    if find_any_canadian_cities is not None and find_any_canadian_cities(loc):
+        return True
+    if find_any_canadian_province is not None and find_any_canadian_province(loc):
+        return True
+    return False
+
+
+def is_workday_title_canada_first_slice(
+    job: dict[str, Any], search_cfg: dict[str, Any]
+) -> bool:
+    """Workday incomplete row with public-track title + Canada-looking list geo."""
+    if str(job.get("ats_provider") or "").strip().lower() != "workday":
+        return False
+    if int(job.get("description_complete") or 0):
+        return False
+    title = str(job.get("title") or "")
+    if not title_matches_selected_tracks(title, search_cfg):
+        return False
+    return listing_location_looks_canada(job, search_cfg)
+
+
 def fair_select_for_enrichment(
     ranked_rows: list[dict[str, Any]],
     *,
@@ -284,3 +346,58 @@ def fair_select_for_enrichment(
                 continue
             break
     return out
+
+
+def select_enrichment_claim_batch(
+    ranked_rows: list[dict[str, Any]],
+    *,
+    limit: int,
+    max_per_company: int | None = None,
+    min_priority: int = 0,
+    search_cfg: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Claim order: Workday title+Canada first (RR), then existing fair_select.
+
+    First slice ignores ``min_priority`` (title match is the relevance gate) so
+    newly listed Intact-class rows are not starved by other ATS with higher
+    general priority. Remainder uses ``fair_select_for_enrichment`` with
+    ``min_priority`` and excludes already-selected ids. Does not pad with
+    off-track titles.
+    """
+    if limit <= 0 or not ranked_rows:
+        return []
+    cfg = search_cfg or {}
+    if max_per_company is None:
+        max_per_company = max(3, (limit + 4) // 5)
+
+    wd_candidates = [
+        r for r in ranked_rows if is_workday_title_canada_first_slice(r, cfg)
+    ]
+    # Priority within company for stable RR (caller usually sorted already).
+    wd_candidates.sort(
+        key=lambda r: (
+            -(int(r.get("enrich_priority") or 0)),
+            str(r.get("first_seen") or ""),
+            -int(r.get("id") or 0),
+        )
+    )
+    first = fair_select_for_enrichment(
+        wd_candidates,
+        limit=limit,
+        max_per_company=max_per_company,
+        min_priority=0,
+    )
+    selected_ids = {int(r["id"]) for r in first if r.get("id") is not None}
+    remaining = limit - len(first)
+    if remaining <= 0:
+        return first
+    rest_pool = [
+        r for r in ranked_rows if int(r.get("id") or 0) not in selected_ids
+    ]
+    rest = fair_select_for_enrichment(
+        rest_pool,
+        limit=remaining,
+        max_per_company=max_per_company,
+        min_priority=min_priority,
+    )
+    return first + rest
