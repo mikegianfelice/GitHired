@@ -82,6 +82,12 @@ _EMPTY_SEARCH_TECH_QUERY_TENANTS = frozenset({"intactfc"})
 _RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 _LOCATION_COUNT = re.compile(r"^\s*\d+\s+locations?\s*$", re.I)
 _POSTED_AGO = re.compile(r"Posted\s+(\d+)\s+Days?\s+Ago", re.I)
+# Chrome 131 Win10 desktop UA — Cloudflare managed challenges reject the older
+# Linux Chrome/119 shape that RateLimitedClient / workday_http_client default to.
+_WORKDAY_CHROME_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 log = logging.getLogger("jobseek.workday")
 
 # Process-wide serialization against the shared myworkdayjobs CDN.
@@ -222,6 +228,60 @@ def _is_retryable_status(status: int) -> bool:
     return status in _RETRYABLE_STATUS
 
 
+def _response_header(resp: HttpResponse, name: str) -> str | None:
+    """Case-insensitive header lookup across HttpResponse shapes."""
+    if hasattr(resp, "header"):
+        try:
+            value = resp.header(name)
+        except Exception:  # noqa: BLE001
+            value = None
+        if value is not None:
+            return value
+    headers = getattr(resp, "headers", None) or {}
+    target = name.lower()
+    for key, value in headers.items():
+        if str(key).lower() == target:
+            return value
+    return None
+
+
+def _cxs_browser_headers(
+    host: str,
+    site: str,
+    *,
+    method: str = "GET",
+    path_id: str | None = None,
+) -> dict[str, str]:
+    """Browser-like headers for Workday CXS list POST / detail GET.
+
+    Shared by list and detail so Cloudflare managed challenges see a coherent
+    Chrome desktop careers-site Origin/Referer pair (not the bare JSON client).
+    """
+    host_clean = (
+        (host or "")
+        .strip()
+        .removeprefix("https://")
+        .removeprefix("http://")
+        .rstrip("/")
+    )
+    site_clean = (site or "").strip().strip("/")
+    origin = f"https://{host_clean}"
+    if path_id:
+        referer = f"{origin}/{site_clean}/job/{path_id.lstrip('/')}"
+    else:
+        referer = f"{origin}/{site_clean}"
+    headers = {
+        "User-Agent": _WORKDAY_CHROME_UA,
+        "Accept": "application/json",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Origin": origin,
+        "Referer": referer,
+    }
+    if method.upper() == "POST":
+        headers["Content-Type"] = "application/json"
+    return headers
+
+
 def _http_with_retry(
     label: str,
     do_request: Callable[[], HttpResponse],
@@ -281,26 +341,28 @@ def _http_with_retry(
                     pass
             if attempt >= attempts - 1:
                 return resp
-            retry_after = None
-            if hasattr(resp, "header"):
-                retry_after = resp.header("Retry-After")
-            elif getattr(resp, "headers", None):
-                retry_after = (resp.headers or {}).get("Retry-After") or (
-                    resp.headers or {}
-                ).get("retry-after")
+            retry_after = _response_header(resp, "Retry-After")
             delay = _clamp_retry_sleep_s(
                 _retry_delay_s(attempt, retry_after, status=resp.status_code),
                 deadline_monotonic=deadline_monotonic,
                 monotonic_fn=monotonic_fn,
             )
+            # Cloudflare managed challenges surface as 429 with cf-mitigated.
+            cf_mitigated = (
+                _response_header(resp, "cf-mitigated")
+                if resp.status_code == 429
+                else None
+            )
             log.warning(
-                "workday %s HTTP %s attempt=%s/%s sleep_s=%.2f retry_after=%s",
+                "workday %s HTTP %s attempt=%s/%s sleep_s=%.2f "
+                "retry_after=%s cf_mitigated=%s",
                 label,
                 resp.status_code,
                 attempt + 1,
                 attempts,
                 delay,
                 retry_after,
+                cf_mitigated,
             )
             if delay <= 0:
                 return resp
@@ -1320,13 +1382,15 @@ class WorkdayAdapter:
             "offset": offset,
             "searchText": self.search_text or "",
         }
-        # Extract tenant/site for targeted debug logging (e.g., TD quirk).
+        # Extract host/tenant/site for headers + targeted debug logging.
         try:
             # https://{host}/wday/cxs/{tenant}/{site}/jobs
+            _host = list_url.split("://", 1)[1].split("/", 1)[0]
             parts = list_url.split("/wday/cxs/", 1)[1].split("/", 2)
             _tenant = parts[0].lower()
             _site = parts[1]
         except Exception:
+            _host = ""
             _tenant = ""
             _site = ""
 
@@ -1335,10 +1399,9 @@ class WorkdayAdapter:
                 return self.client.post(
                     list_url,
                     json_body=payload,
-                    headers={
-                        "Accept": "application/json",
-                        "Content-Type": "application/json",
-                    },
+                    headers=_cxs_browser_headers(
+                        _host, _site, method="POST"
+                    ),
                 )
 
         def _note_retryable(status: int) -> None:
@@ -1675,7 +1738,12 @@ class WorkdayAdapter:
 
         def _do() -> HttpResponse:
             with _http_gate():
-                return self.client.get(url)
+                return self.client.get(
+                    url,
+                    headers=_cxs_browser_headers(
+                        host, site, method="GET", path_id=path_id
+                    ),
+                )
 
         try:
             resp = _http_with_retry(

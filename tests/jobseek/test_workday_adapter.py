@@ -16,7 +16,9 @@ from jobseek.adapters.workday import (
     _HTTP_429_BACKOFF_S,
     _HTTP_RETRY_AFTER_CAP_S,
     _RETRY_BUDGET_RESERVE_S,
+    _WORKDAY_CHROME_UA,
     _clamp_retry_sleep_s,
+    _cxs_browser_headers,
     _retry_delay_s,
     normalize_workday_job,
     parse_workday_board,
@@ -64,7 +66,9 @@ class _FakeClient:
         self._last_post = None
 
     def post(self, url, *, json_body=None, headers=None):
-        self.post_calls.append({"url": url, "json_body": json_body})
+        self.post_calls.append(
+            {"url": url, "json_body": json_body, "headers": dict(headers or {})}
+        )
         if self.post_pages:
             payload = self.post_pages.pop(0)
             self._last_post = payload
@@ -83,7 +87,7 @@ class _FakeClient:
         return None
 
     def get(self, url, *, params=None, headers=None):
-        self.get_calls.append(url)
+        self.get_calls.append({"url": url, "headers": dict(headers or {})})
         key = self._lookup_detail(url)
         if key is None:
             return HttpResponse(404, '{"error":"missing"}', url)
@@ -676,6 +680,80 @@ class WorkdayRetryAndPartialListTests(unittest.TestCase):
         self.assertEqual(result.jobs, [])
         self.assertEqual(result.raw_status, 429)
         self.assertEqual(result.timing.get("list_rate_limited"), 1.0)
+
+    def test_cxs_list_and_detail_send_browser_headers(self):
+        page = {"total": 1, "jobPostings": [self._listing(0)]}
+        detail_url = (
+            "https://coolco.wd5.myworkdayjobs.com/wday/cxs/coolco/External/job/"
+            "Engineer-0_R0"
+        )
+        client = _FakeClient(
+            post_pages=[page],
+            details={detail_url: self._detail(0)},
+        )
+        adapter = _adapter(client, fetch_details=True, detail_concurrency=1)
+        adapter._list_page_pace_s = (0.0, 0.0)
+        result = adapter.fetch_company(COOL_COMPANY)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertTrue(client.post_calls)
+        self.assertTrue(client.get_calls)
+
+        list_headers = client.post_calls[0]["headers"]
+        self.assertEqual(list_headers.get("User-Agent"), _WORKDAY_CHROME_UA)
+        self.assertIn("Windows NT 10.0", list_headers.get("User-Agent") or "")
+        self.assertIn("Chrome/131.0.0.0", list_headers.get("User-Agent") or "")
+        self.assertEqual(list_headers.get("Accept"), "application/json")
+        self.assertEqual(list_headers.get("Accept-Language"), "en-US,en;q=0.9")
+        self.assertEqual(
+            list_headers.get("Origin"), "https://coolco.wd5.myworkdayjobs.com"
+        )
+        self.assertEqual(
+            list_headers.get("Referer"),
+            "https://coolco.wd5.myworkdayjobs.com/External",
+        )
+        self.assertEqual(list_headers.get("Content-Type"), "application/json")
+
+        detail_headers = client.get_calls[0]["headers"]
+        self.assertEqual(detail_headers.get("User-Agent"), _WORKDAY_CHROME_UA)
+        self.assertEqual(detail_headers.get("Accept"), "application/json")
+        self.assertEqual(detail_headers.get("Accept-Language"), "en-US,en;q=0.9")
+        self.assertEqual(
+            detail_headers.get("Origin"), "https://coolco.wd5.myworkdayjobs.com"
+        )
+        self.assertEqual(
+            detail_headers.get("Referer"),
+            "https://coolco.wd5.myworkdayjobs.com/External/job/Engineer-0_R0",
+        )
+        self.assertNotIn("Content-Type", detail_headers)
+
+        expected_list = _cxs_browser_headers(
+            "coolco.wd5.myworkdayjobs.com", "External", method="POST"
+        )
+        self.assertEqual(list_headers, expected_list)
+        expected_detail = _cxs_browser_headers(
+            "coolco.wd5.myworkdayjobs.com",
+            "External",
+            method="GET",
+            path_id="Engineer-0_R0",
+        )
+        self.assertEqual(detail_headers, expected_detail)
+
+    def test_429_warning_logs_cf_mitigated_when_present(self):
+        fail = (
+            429,
+            {"error": "rate"},
+            {"cf-mitigated": "challenge", "server": "cloudflare"},
+        )
+        client = _FakeClient(post_pages=[fail], details={})
+        adapter = _adapter(client, fetch_details=False)
+        adapter._list_page_pace_s = (0.0, 0.0)
+        adapter._sleep_fn = lambda _s: None
+        with self.assertLogs("jobseek.workday", level="WARNING") as cm:
+            result = adapter.fetch_company(COOL_COMPANY)
+        self.assertEqual(result.raw_status, 429)
+        joined = "\n".join(cm.output)
+        self.assertIn("cf_mitigated=challenge", joined)
+        self.assertIn("HTTP 429", joined)
 
 
 class WorkdayGeoTests(unittest.TestCase):
