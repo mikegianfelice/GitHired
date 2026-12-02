@@ -41,6 +41,14 @@ _DEFAULT_DETAIL_CONCURRENCY = 4
 _DEFAULT_LIST_PAGE_CONCURRENCY = 2
 _DEFAULT_LIST_BUDGET_S = 180.0
 _DEFAULT_DETAIL_BUDGET_S = 120.0
+# Large Canadian bank/insurer tenants raise the per-board list budget to this
+# when the configured budget is lower (or unset). Kept deliberately short so a
+# Cloudflare-challenged pagination walk cannot burn most of a 90-minute job.
+# Applied on every fetch_company pass (including discover's later-retry).
+_LARGE_TENANT_LIST_BUDGET_S = 180.0
+_LARGE_LIST_TENANTS = frozenset(
+    {"rbc", "td", "bmo", "manulife", "sunlife", "cibc"}
+)
 # Legacy alias: company_budget_s maps to detail budget when list budget unset.
 _DEFAULT_COMPANY_BUDGET_S = _DEFAULT_DETAIL_BUDGET_S
 _DEFAULT_DESCRIPTION_TTL_S = 7 * 24 * 3600  # 7 days
@@ -894,15 +902,18 @@ class WorkdayAdapter:
     ) -> AdapterResult:
         try:
             # Heuristic: large Canadian banks/insurers — prefer serial pagination,
-            # higher list budget, and multi-query searchText merge (developer +
-            # engineer) instead of a single keyword that drops whole families.
-            large_tenants = {"rbc", "td", "bmo", "manulife", "sunlife", "cibc"}
+            # a bounded list-budget floor, and multi-query searchText merge
+            # (developer + engineer) instead of a single keyword that drops
+            # whole families.
             tenant_l = tenant.lower()
             list_queries: list[str] | None = None
-            if tenant_l in large_tenants:
+            if tenant_l in _LARGE_LIST_TENANTS:
                 self._apply_serial_list_pacing(hot=True)
-                if self.list_budget_s is None or self.list_budget_s < 1800:
-                    self.list_budget_s = 1800.0
+                if (
+                    self.list_budget_s is None
+                    or self.list_budget_s < _LARGE_TENANT_LIST_BUDGET_S
+                ):
+                    self.list_budget_s = float(_LARGE_TENANT_LIST_BUDGET_S)
                 # TD: empty searchText avoids server-side filtering quirks.
                 if tenant_l == "td":
                     self.search_text = ""
