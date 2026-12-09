@@ -143,5 +143,35 @@ jobs:
           from discovered listings with employer-advertised salaries.
           EOF
           )"
+          # Keep persist-credentials: false on checkout; authenticate only this push.
           git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push origin HEAD:"${GITHUB_REF_NAME}"
+          # Setup/discover leave tracked config (and similar) dirty; only the
+          # showcase paths above are committed. Autostash so rebase can proceed
+          # without discarding the showcase commit. Never force-push.
+          README_BLOB="$(git rev-parse HEAD:README.md)"
+          SNAP_BLOB="$(git rev-parse HEAD:docs/showcase/top_paying_snapshot.json)"
+          SVG_BLOB="$(git rev-parse HEAD:assets/showcase/top-paying-jobs.svg)"
+          attempt=1
+          max_attempts=3
+          while true; do
+            if ! git pull --rebase --autostash origin "${GITHUB_REF_NAME}"; then
+              echo "::error::Rebase onto origin/${GITHUB_REF_NAME} failed; aborting."
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            fi
+            if [ "$(git rev-parse HEAD:README.md)" != "$README_BLOB" ] \
+              || [ "$(git rev-parse HEAD:docs/showcase/top_paying_snapshot.json)" != "$SNAP_BLOB" ] \
+              || [ "$(git rev-parse HEAD:assets/showcase/top-paying-jobs.svg)" != "$SVG_BLOB" ]; then
+              echo "::error::Showcase outputs lost during rebase; refusing to push."
+              exit 1
+            fi
+            if git push origin HEAD:"${GITHUB_REF_NAME}"; then
+              break
+            fi
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "::error::Push rejected after ${max_attempts} rebase attempts; refusing to force-push."
+              exit 1
+            fi
+            echo "Push rejected (remote advanced); rebase-and-retry $((attempt + 1))/${max_attempts}"
+            attempt=$((attempt + 1))
+          done
