@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "dataset_id": "dbcd96cc3490dbe2",
-  "generated_at": "2026-12-16T06:51:40Z",
+  "dataset_id": "15c7a7dc4f417205",
+  "generated_at": "2026-12-16T22:12:21Z",
   "source": "githired-api-snapshot",
   "limit": 10000,
-  "count": 688,
+  "count": 685,
   "usd_to_cad": 1.35,
   "repo_url": "https://github.com/mikegianfelice/GitHired",
   "website_url": "https://githired.ca",
@@ -27,10 +27,10 @@
     "remote_scope": "canada | province | americas | global | local | unspecified — global requires explicit worldwide/anywhere wording; bare Remote stays out"
   },
   "stats": {
-    "total_jobs": 688,
+    "total_jobs": 685,
     "total_companies": 143,
-    "remote_jobs": 319,
-    "jobs_with_advertised_salary": 465
+    "remote_jobs": 315,
+    "jobs_with_advertised_salary": 466
   },
   "companies": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "name": "Okta",
-      "active_jobs": 30
+      "active_jobs": 29
     },
     {
       "name": "Supabase",
@@ -55,7 +55,7 @@
     },
     {
       "name": "RBC",
-      "active_jobs": 17
+      "active_jobs": 18
     },
     {
       "name": "Instacart",
@@ -67,27 +67,27 @@
     },
     {
       "name": "Waabi",
-      "active_jobs": 15
+      "active_jobs": 14
     },
     {
-      "name": "Samsara",
-      "active_jobs": 14
+      "name": "GitLab",
+      "active_jobs": 13
     },
     {
       "name": "Intact",
       "active_jobs": 13
     },
     {
-      "name": "TD",
+      "name": "PointClickCare",
       "active_jobs": 13
     },
     {
-      "name": "GitLab",
-      "active_jobs": 12
+      "name": "Samsara",
+      "active_jobs": 13
     },
     {
-      "name": "PointClickCare",
-      "active_jobs": 12
+      "name": "TD",
+      "active_jobs": 13
     },
     {
       "name": "Questrade",
@@ -118,6 +118,10 @@
       "active_jobs": 9
     },
     {
+      "name": "Asana",
+      "active_jobs": 9
+    },
+    {
       "name": "Grafana Labs",
       "active_jobs": 9
     },
@@ -126,15 +130,7 @@
       "active_jobs": 9
     },
     {
-      "name": "Asana",
-      "active_jobs": 8
-    },
-    {
       "name": "Brex",
-      "active_jobs": 8
-    },
-    {
-      "name": "Camunda",
       "active_jobs": 8
     },
     {
@@ -148,6 +144,10 @@
     {
       "name": "ShyftLabs",
       "active_jobs": 8
+    },
+    {
+      "name": "Camunda",
+      "active_jobs": 7
     },
     {
       "name": "DoorDash Canada",
@@ -174,6 +174,10 @@
       "active_jobs": 6
     },
     {
+      "name": "Jobber",
+      "active_jobs": 6
+    },
+    {
       "name": "MongoDB",
       "active_jobs": 6
     },
@@ -195,10 +199,6 @@
     },
     {
       "name": "Faire",
-      "active_jobs": 5
-    },
-    {
-      "name": "Jobber",
       "active_jobs": 5
     },
     {
@@ -230,11 +230,11 @@
       "active_jobs": 4
     },
     {
-      "name": "Elastic",
+      "name": "Harvey",
       "active_jobs": 4
     },
     {
-      "name": "Harvey",
+      "name": "Jane App",
       "active_jobs": 4
     },
     {
@@ -278,11 +278,11 @@
       "active_jobs": 3
     },
     {
-      "name": "Fivetran",
+      "name": "Elastic",
       "active_jobs": 3
     },
     {
-      "name": "Jane App",
+      "name": "Fivetran",
       "active_jobs": 3
     },
     {
@@ -302,10 +302,6 @@
       "active_jobs": 3
     },
     {
-      "name": "Miovision",
-      "active_jobs": 3
-    },
-    {
       "name": "Owner.com",
       "active_jobs": 3
     },
@@ -315,10 +311,6 @@
     },
     {
       "name": "Tempo",
-      "active_jobs": 3
-    },
-    {
-      "name": "Top Hat",
       "active_jobs": 3
     },
     {
@@ -378,6 +370,10 @@
       "active_jobs": 2
     },
     {
+      "name": "Miovision",
+      "active_jobs": 2
+    },
+    {
       "name": "Novara",
       "active_jobs": 2
     },
@@ -410,10 +406,6 @@
       "active_jobs": 2
     },
     {
-      "name": "Redis",
-      "active_jobs": 2
-    },
-    {
       "name": "Roblox",
       "active_jobs": 2
     },
@@ -438,11 +430,11 @@
       "active_jobs": 2
     },
     {
-      "name": "Twilio",
+      "name": "Top Hat",
       "active_jobs": 2
     },
     {
-      "name": "Vanta",
+      "name": "Twilio",
       "active_jobs": 2
     },
     {
@@ -546,6 +538,10 @@
       "active_jobs": 1
     },
     {
+      "name": "Redis",
+      "active_jobs": 1
+    },
+    {
       "name": "Replicant",
       "active_jobs": 1
     },
@@ -579,6 +575,10 @@
     },
     {
       "name": "Thinkific",
+      "active_jobs": 1
+    },
+    {
+      "name": "Vanta",
       "active_jobs": 1
     },
     {
@@ -1069,7 +1069,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-11",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Go",
         "Linux",
@@ -1101,7 +1101,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-11",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Go",
         "Rust"
@@ -1132,7 +1132,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -1340,7 +1340,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-11",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -1794,7 +1794,7 @@
       "first_seen": "2026-11-29",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "AWS",
@@ -2552,7 +2552,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "SQL",
@@ -2589,7 +2589,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -2711,6 +2711,39 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "4e03edd9ff61ef3a",
+      "title": "Senior Engineering Manager, GitLab Delivery",
+      "company": "GitLab",
+      "location": "Remote, Canada; Remote, United States",
+      "province": null,
+      "work_arrangement": "remote",
+      "remote_scope": "canada",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": 168000.0,
+      "salary_max": 238000.0,
+      "salary_currency": "USD",
+      "salary_available": true,
+      "salary_max_cad": 321300.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://job-boards.greenhouse.io/gitlab/jobs/8965446002",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-16",
+      "discovered_today": true,
+      "posted_date": "2026-12-16",
+      "technologies": [
+        "Helm",
+        "EKS",
+        "Linux",
+        "Security"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "b5b9cd656704941b",
       "title": "Director of Engineering, Detection & Response",
       "company": "Blackpoint Cyber",
@@ -2799,7 +2832,7 @@
       "first_seen": "2026-12-15",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Machine Learning"
       ],
@@ -3700,7 +3733,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "Kotlin",
@@ -3981,7 +4014,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -4009,7 +4042,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -4037,7 +4070,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -4072,7 +4105,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -4143,7 +4176,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -4179,7 +4212,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "SQL",
@@ -4216,7 +4249,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -4434,7 +4467,7 @@
       "first_seen": "2026-12-08",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "TypeScript",
         "JavaScript",
@@ -4765,6 +4798,38 @@
         "AWS",
         "Machine Learning",
         "Security"
+      ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "d7da8a2bbae92737",
+      "title": "Senior Developer - Marketplace",
+      "company": "Jane App",
+      "location": "Canada (Remote)",
+      "province": null,
+      "work_arrangement": "remote",
+      "remote_scope": "canada",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": 128000.0,
+      "salary_max": 200000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 200000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://jobs.ashbyhq.com/jane/402669cb-86c9-4ece-9665-d056d44a4c02/application",
+      "verified": true,
+      "first_seen": "2026-12-11",
+      "last_verified": "2026-12-16",
+      "discovered_today": false,
+      "posted_date": "2026-12-10",
+      "technologies": [
+        "Ruby",
+        "AWS",
+        "React"
       ],
       "source": "ashby",
       "description_complete": true,
@@ -5103,7 +5168,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-11",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "Go",
@@ -5483,7 +5548,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -5518,7 +5583,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-11",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "Go",
@@ -5556,7 +5621,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Machine Learning",
         "LLM"
@@ -6366,7 +6431,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "SQL",
@@ -6404,7 +6469,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-05",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -6680,7 +6745,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [
         "TypeScript",
         "Go",
@@ -6836,43 +6901,6 @@
         "Security"
       ],
       "source": "greenhouse",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
-      "id": "b91ac42d44b6b0c0",
-      "title": "Senior Full Stack Software Developer",
-      "company": "Miovision",
-      "location": "Canada Remote",
-      "province": null,
-      "work_arrangement": "remote",
-      "remote_scope": "canada",
-      "seniority": "senior",
-      "track": "software_engineering",
-      "salary_min": 130000.0,
-      "salary_max": 160000.0,
-      "salary_currency": "CAD",
-      "salary_available": true,
-      "salary_max_cad": 160000.0,
-      "salary_period": "annual",
-      "salary_kind": "advertised_base",
-      "apply_url": "https://jobs.ashbyhq.com/miovision/70f6942f-17f8-400b-a68f-6e26c6189d06/application",
-      "verified": true,
-      "first_seen": "2026-11-26",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-09-10",
-      "technologies": [
-        "Python",
-        "TypeScript",
-        "Kotlin",
-        "Redis",
-        "Kafka",
-        "Snowflake",
-        "Docker",
-        "AWS"
-      ],
-      "source": "ashby",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -7147,7 +7175,7 @@
       "first_seen": "2026-12-15",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Machine Learning"
       ],
@@ -7302,49 +7330,6 @@
       "description_excerpt_truncated": true
     },
     {
-      "id": "4898e8f424cbbd74",
-      "title": "Data Engineer",
-      "company": "Samsara",
-      "location": "Remote - Canada",
-      "province": null,
-      "work_arrangement": "remote",
-      "remote_scope": "canada",
-      "seniority": null,
-      "track": "data_engineering",
-      "salary_min": 126225.0,
-      "salary_max": 148500.0,
-      "salary_currency": "CAD",
-      "salary_available": true,
-      "salary_max_cad": 148500.0,
-      "salary_period": "annual",
-      "salary_kind": "advertised_base",
-      "apply_url": "https://www.samsara.com/company/careers/roles/8250423?gh_jid=8250423",
-      "verified": true,
-      "first_seen": "2026-11-26",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-12-15",
-      "technologies": [
-        "Python",
-        "Go",
-        "Java",
-        "Scala",
-        "SQL",
-        "Spark",
-        "Airflow",
-        "Databricks",
-        "Delta Lake",
-        "Unity Catalog",
-        "Docker",
-        "Kubernetes",
-        "Terraform",
-        "AWS"
-      ],
-      "source": "greenhouse",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
       "id": "ab7116d4204b6cdc",
       "title": "Software Engineer, Embedded Finance",
       "company": "Toast",
@@ -7470,7 +7455,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-02",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -7577,7 +7562,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-09",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "SQL",
@@ -9017,44 +9002,6 @@
       "description_excerpt_truncated": true
     },
     {
-      "id": "90aaefe46b58b9da",
-      "title": "Platform Engineer (Vancouver)",
-      "company": "Redis",
-      "location": "Canada (Remote)",
-      "province": null,
-      "work_arrangement": "remote",
-      "remote_scope": "canada",
-      "seniority": null,
-      "track": "platform_engineering",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": null,
-      "salary_available": false,
-      "salary_max_cad": null,
-      "salary_period": null,
-      "salary_kind": "undisclosed",
-      "apply_url": "https://jobs.ashbyhq.com/Redis/7d601cb6-4a3d-4d36-ac44-5d0ef8e88e8a/application",
-      "verified": true,
-      "first_seen": "2026-12-01",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-11-30",
-      "technologies": [
-        "Python",
-        "Go",
-        "Rust",
-        "Java",
-        "Redis",
-        "Kubernetes",
-        "Terraform",
-        "GitHub Actions",
-        "CI/CD"
-      ],
-      "source": "ashby",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
       "id": "e3d0d829b1c9bd82",
       "title": "Senior Software Engineer in Test",
       "company": "Replicant",
@@ -9233,7 +9180,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-11",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Docker",
         "Kubernetes",
@@ -9435,37 +9382,6 @@
       "description_excerpt_truncated": true
     },
     {
-      "id": "02ef56a98671efd8",
-      "title": "Software Engineer - Data Insights",
-      "company": "Top Hat",
-      "location": "Canada (Remote)",
-      "province": null,
-      "work_arrangement": "remote",
-      "remote_scope": "canada",
-      "seniority": null,
-      "track": "software_engineering",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": null,
-      "salary_available": false,
-      "salary_max_cad": null,
-      "salary_period": null,
-      "salary_kind": "undisclosed",
-      "apply_url": "https://jobs.ashbyhq.com/top-hat/e8d43056-b380-4658-a54e-79e8e507a999/application",
-      "verified": true,
-      "first_seen": "2026-11-26",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-09-01",
-      "technologies": [
-        "Spark",
-        "React"
-      ],
-      "source": "ashby",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
       "id": "490244434e2d1c1d",
       "title": "Senior Software Engineer, AI Developer Experience",
       "company": "Vanta",
@@ -9488,34 +9404,6 @@
       "last_verified": "2026-12-16",
       "discovered_today": false,
       "posted_date": "2026-10-26",
-      "technologies": [],
-      "source": "ashby",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
-      "id": "cf5181ae7b1d24b6",
-      "title": "Staff Software Engineer, Program Structure & Trust",
-      "company": "Vanta",
-      "location": "Remote - Canada",
-      "province": null,
-      "work_arrangement": "remote",
-      "remote_scope": "canada",
-      "seniority": "staff",
-      "track": "software_engineering",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": null,
-      "salary_available": false,
-      "salary_max_cad": null,
-      "salary_period": null,
-      "salary_kind": "undisclosed",
-      "apply_url": "https://jobs.ashbyhq.com/vanta/e8ed04e4-28ab-4108-95da-6282e9d6bf86/application",
-      "verified": true,
-      "first_seen": "2026-11-26",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-10-05",
       "technologies": [],
       "source": "ashby",
       "description_complete": true,
@@ -10526,7 +10414,7 @@
       "description_excerpt_truncated": true
     },
     {
-      "id": "35838caf59fa686a",
+      "id": "e88b25976980fdf5",
       "title": "Senior Research Programmer, Epic Developer Assistant",
       "company": "Epic Games",
       "location": "Vancouver,British Columbia,Canada",
@@ -10542,12 +10430,12 @@
       "salary_max_cad": 289846.0,
       "salary_period": "annual",
       "salary_kind": "advertised_base",
-      "apply_url": "https://epicgames.com/careers/jobs/6208474004?gh_jid=6208474004",
+      "apply_url": "https://epicgames.com/careers/jobs/6296056004?gh_jid=6296056004",
       "verified": true,
-      "first_seen": "2026-12-01",
+      "first_seen": "2026-12-16",
       "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-12-08",
+      "discovered_today": true,
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "LLM",
@@ -10635,7 +10523,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -10663,7 +10551,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -10691,7 +10579,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Java",
         "Kotlin",
@@ -10726,7 +10614,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "Go",
@@ -11339,7 +11227,7 @@
       "first_seen": "2026-12-08",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "LLM",
         "RAG"
@@ -11370,7 +11258,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Swift"
       ],
@@ -11471,40 +11359,6 @@
         "Go",
         "Java",
         "Spark"
-      ],
-      "source": "greenhouse",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
-      "id": "3ce604ac92717d35",
-      "title": "Staff Site Reliability Engineer",
-      "company": "Okta",
-      "location": "Toronto, ON, Canada",
-      "province": "ON",
-      "work_arrangement": "hybrid",
-      "remote_scope": "local",
-      "seniority": "staff",
-      "track": "devops_sre",
-      "salary_min": 168000.0,
-      "salary_max": 231000.0,
-      "salary_currency": "CAD",
-      "salary_available": true,
-      "salary_max_cad": 231000.0,
-      "salary_period": "annual",
-      "salary_kind": "advertised_base",
-      "apply_url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8403862",
-      "verified": true,
-      "first_seen": "2026-12-01",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-12-11",
-      "technologies": [
-        "Kubernetes",
-        "Terraform",
-        "AWS",
-        "CI/CD",
-        "Machine Learning"
       ],
       "source": "greenhouse",
       "description_complete": true,
@@ -12236,6 +12090,47 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "fa391462be432057",
+      "title": "Principal AI Engineer",
+      "company": "PointClickCare",
+      "location": "Mississauga, Canada",
+      "province": "ON",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": "principal",
+      "track": "ai_engineering",
+      "salary_min": 170000.0,
+      "salary_max": 213000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 213000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://jobs.lever.co/pointclickcare/d27ec0dd-570d-4626-9962-2db3fc56b991/apply",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-16",
+      "discovered_today": true,
+      "posted_date": null,
+      "technologies": [
+        "Python",
+        "Java",
+        "SQL",
+        "SQL Server",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Azure",
+        "LLM",
+        "LangChain",
+        "RAG"
+      ],
+      "source": "lever",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "8b546f9bce568610",
       "title": "Engineering Manager II, International - Americas Growth",
       "company": "Toast",
@@ -12328,7 +12223,7 @@
       "first_seen": "2026-12-15",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "RAG"
       ],
@@ -12358,7 +12253,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-09",
+      "posted_date": "2026-12-16",
       "technologies": [
         "TypeScript",
         "Scala",
@@ -12390,7 +12285,35 @@
       "first_seen": "2026-12-10",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-09",
+      "posted_date": "2026-12-16",
+      "technologies": [],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "518fc6a2e3627fbd",
+      "title": "Senior Software Engineer, Product",
+      "company": "Asana",
+      "location": "Vancouver, BC",
+      "province": "BC",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": 176000.0,
+      "salary_max": 200000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 200000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://www.asana.com/jobs/apply/8496458?gh_jid=8496458",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-16",
+      "discovered_today": true,
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -13156,7 +13079,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Swift"
       ],
@@ -14033,7 +13956,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-11-16",
+      "posted_date": "2026-12-16",
       "technologies": [
         "SQL",
         "dbt",
@@ -14811,6 +14734,41 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "0a72b19b810e3db2",
+      "title": "Staff Security Software Engineer",
+      "company": "Jobber",
+      "location": "Edmonton (Hybrid)",
+      "province": "AB",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "staff",
+      "track": "software_engineering",
+      "salary_min": 169235.0,
+      "salary_max": 169235.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 169235.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://jobs.ashbyhq.com/jobber/571309e6-9c10-4816-bc74-e56b0af28640/application",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-16",
+      "discovered_today": true,
+      "posted_date": "2026-12-16",
+      "technologies": [
+        "TypeScript",
+        "Ruby",
+        "AWS",
+        "React",
+        "GraphQL",
+        "Security"
+      ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "2247400a72708874",
       "title": "Staff Software Engineer",
       "company": "Jobber",
@@ -15309,7 +15267,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-03",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -15464,7 +15422,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-10-23",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -15832,7 +15790,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "Java",
@@ -16021,7 +15979,7 @@
       "apply_url": "https://bb.wd3.myworkdayjobs.com/BlackBerry/job/Ottawa-Ontario/QNX-Senior-Software-Developer-in-Test--12-Month-Contract--Maternity-Leave-Coverage-_20260293-1",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-15",
+      "last_verified": "2026-12-16",
       "discovered_today": false,
       "posted_date": "2026-12-04",
       "technologies": [
@@ -16773,7 +16731,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-10-30",
+      "posted_date": "2026-12-16",
       "technologies": [],
       "source": "greenhouse",
       "description_complete": true,
@@ -17929,7 +17887,7 @@
       "first_seen": "2026-11-26",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-10-15",
+      "posted_date": "2026-12-16",
       "technologies": [
         "SQL",
         "Airflow",
@@ -20258,7 +20216,7 @@
       "first_seen": "2026-12-15",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-14",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "TypeScript",
@@ -21116,7 +21074,7 @@
       "first_seen": "2026-12-02",
       "last_verified": "2026-12-16",
       "discovered_today": false,
-      "posted_date": "2026-12-12",
+      "posted_date": "2026-12-16",
       "technologies": [
         "Python",
         "AWS",
@@ -21960,6 +21918,47 @@
         "React",
         "Node",
         "MCP"
+      ],
+      "source": "workday",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "0ecad9dbe238f19a",
+      "title": "Senior Full Stack Developer - AI & Developer Productivity",
+      "company": "RBC",
+      "location": "TORONTO, Ontario, Canada",
+      "province": "ON",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/TORONTO-Ontario-Canada/Senior-Full-Stack-Developer---AI---Developer-Productivity_R-0000194686-1",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-16",
+      "discovered_today": true,
+      "posted_date": "2026-12-14",
+      "technologies": [
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "Redis",
+        "Kafka",
+        "Docker",
+        "Kubernetes",
+        "CI/CD",
+        "Node",
+        "GraphQL",
+        "LLM",
+        "Security"
       ],
       "source": "workday",
       "description_complete": true,
@@ -23230,36 +23229,6 @@
       "description_excerpt_truncated": true
     },
     {
-      "id": "47b365abf782bc5b",
-      "title": "Research Engineer, Sensor Signal Processing",
-      "company": "Waabi",
-      "location": "Toronto, ON, Canada",
-      "province": "ON",
-      "work_arrangement": "unspecified",
-      "remote_scope": "unspecified",
-      "seniority": null,
-      "track": "software_engineering",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": null,
-      "salary_available": false,
-      "salary_max_cad": null,
-      "salary_period": null,
-      "salary_kind": "undisclosed",
-      "apply_url": "https://jobs.lever.co/waabi/4a22f57b-cd17-4533-a22b-e927acef834e/apply",
-      "verified": true,
-      "first_seen": "2026-12-01",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": null,
-      "technologies": [
-        "Python"
-      ],
-      "source": "lever",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
       "id": "369fbcb57c0aef85",
       "title": "Research Engineer, World Models",
       "company": "Waabi",
@@ -23602,42 +23571,6 @@
       "description_excerpt_truncated": true
     },
     {
-      "id": "06e61cefd4811597",
-      "title": "Principal AI Engineer - Context - Agents and Context",
-      "company": "Elastic",
-      "location": "Canada",
-      "province": null,
-      "work_arrangement": "hybrid",
-      "remote_scope": "local",
-      "seniority": "principal",
-      "track": "ai_engineering",
-      "salary_min": 154000.0,
-      "salary_max": 243600.0,
-      "salary_currency": "CAD",
-      "salary_available": true,
-      "salary_max_cad": 243600.0,
-      "salary_period": "annual",
-      "salary_kind": "advertised_base",
-      "apply_url": "https://jobs.elastic.co/jobs?gh_jid=8223688&gh_jid=8223688",
-      "verified": true,
-      "first_seen": "2026-12-01",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-12-08",
-      "technologies": [
-        "Python",
-        "TypeScript",
-        "Elasticsearch",
-        "LLM",
-        "LangChain",
-        "LangGraph",
-        "MCP"
-      ],
-      "source": "greenhouse",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
       "id": "2bce72094b5a5218",
       "title": "Senior Software Engineer, Control Planes",
       "company": "Kong",
@@ -23925,40 +23858,6 @@
       "technologies": [
         "Java",
         "React"
-      ],
-      "source": "ashby",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
-      "id": "a3fa045d03b6b3b4",
-      "title": "Software Engineer - Engineering Operations",
-      "company": "Camunda",
-      "location": "Remote",
-      "province": null,
-      "work_arrangement": "remote",
-      "remote_scope": "global",
-      "seniority": null,
-      "track": "software_engineering",
-      "salary_min": null,
-      "salary_max": null,
-      "salary_currency": null,
-      "salary_available": false,
-      "salary_max_cad": null,
-      "salary_period": null,
-      "salary_kind": "undisclosed",
-      "apply_url": "https://jobs.ashbyhq.com/camunda/327f13d9-6054-46e5-96cd-bd757554f478/application",
-      "verified": true,
-      "first_seen": "2026-11-26",
-      "last_verified": "2026-12-16",
-      "discovered_today": false,
-      "posted_date": "2026-10-05",
-      "technologies": [
-        "Python",
-        "Java",
-        "Docker",
-        "GitHub Actions",
-        "CI/CD"
       ],
       "source": "ashby",
       "description_complete": true,
