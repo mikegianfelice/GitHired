@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "dataset_id": "4c8fe37415122ab1",
-  "generated_at": "2026-12-22T20:30:04Z",
+  "dataset_id": "92f90de5c58a861b",
+  "generated_at": "2026-12-22T22:37:22Z",
   "source": "githired-api-snapshot",
   "limit": 10000,
-  "count": 718,
+  "count": 738,
   "usd_to_cad": 1.35,
   "repo_url": "https://github.com/mikegianfelice/GitHired",
   "website_url": "https://githired.ca",
@@ -27,10 +27,10 @@
     "remote_scope": "canada | province | americas | global | local | unspecified — global requires explicit worldwide/anywhere wording; bare Remote stays out"
   },
   "stats": {
-    "total_jobs": 718,
+    "total_jobs": 738,
     "total_companies": 140,
-    "remote_jobs": 312,
-    "jobs_with_advertised_salary": 478
+    "remote_jobs": 315,
+    "jobs_with_advertised_salary": 491
   },
   "companies": [
     {
@@ -51,11 +51,19 @@
     },
     {
       "name": "BMO",
-      "active_jobs": 17
+      "active_jobs": 20
+    },
+    {
+      "name": "Intact",
+      "active_jobs": 19
     },
     {
       "name": "Lyft",
       "active_jobs": 17
+    },
+    {
+      "name": "Questrade",
+      "active_jobs": 15
     },
     {
       "name": "TD",
@@ -78,10 +86,6 @@
       "active_jobs": 13
     },
     {
-      "name": "Intact",
-      "active_jobs": 13
-    },
-    {
       "name": "PointClickCare",
       "active_jobs": 13
     },
@@ -91,10 +95,6 @@
     },
     {
       "name": "GitLab",
-      "active_jobs": 12
-    },
-    {
-      "name": "Questrade",
       "active_jobs": 12
     },
     {
@@ -182,6 +182,10 @@
       "active_jobs": 6
     },
     {
+      "name": "Lightspeed",
+      "active_jobs": 6
+    },
+    {
       "name": "MongoDB",
       "active_jobs": 6
     },
@@ -214,10 +218,6 @@
       "active_jobs": 5
     },
     {
-      "name": "Sentry",
-      "active_jobs": 5
-    },
-    {
       "name": "Solink",
       "active_jobs": 5
     },
@@ -238,6 +238,10 @@
       "active_jobs": 4
     },
     {
+      "name": "Benevity",
+      "active_jobs": 4
+    },
+    {
       "name": "Harvey",
       "active_jobs": 4
     },
@@ -254,7 +258,7 @@
       "active_jobs": 4
     },
     {
-      "name": "Lightspeed",
+      "name": "Sentry",
       "active_jobs": 4
     },
     {
@@ -294,6 +298,10 @@
       "active_jobs": 3
     },
     {
+      "name": "Epic Games",
+      "active_jobs": 3
+    },
+    {
       "name": "Fivetran",
       "active_jobs": 3
     },
@@ -314,6 +322,10 @@
       "active_jobs": 3
     },
     {
+      "name": "Procurify",
+      "active_jobs": 3
+    },
+    {
       "name": "Shearwater",
       "active_jobs": 3
     },
@@ -323,6 +335,10 @@
     },
     {
       "name": "Tempo",
+      "active_jobs": 3
+    },
+    {
+      "name": "Top Hat",
       "active_jobs": 3
     },
     {
@@ -338,19 +354,11 @@
       "active_jobs": 2
     },
     {
-      "name": "Benevity",
-      "active_jobs": 2
-    },
-    {
       "name": "Boson AI",
       "active_jobs": 2
     },
     {
       "name": "Dominion Dynamics",
-      "active_jobs": 2
-    },
-    {
-      "name": "Epic Games",
       "active_jobs": 2
     },
     {
@@ -402,10 +410,6 @@
       "active_jobs": 2
     },
     {
-      "name": "Procurify",
-      "active_jobs": 2
-    },
-    {
       "name": "Quandri",
       "active_jobs": 2
     },
@@ -438,7 +442,11 @@
       "active_jobs": 2
     },
     {
-      "name": "Top Hat",
+      "name": "Twilio",
+      "active_jobs": 2
+    },
+    {
+      "name": "Versaterm",
       "active_jobs": 2
     },
     {
@@ -566,15 +574,7 @@
       "active_jobs": 1
     },
     {
-      "name": "Twilio",
-      "active_jobs": 1
-    },
-    {
       "name": "Venn",
-      "active_jobs": 1
-    },
-    {
-      "name": "Versaterm",
       "active_jobs": 1
     },
     {
@@ -2079,6 +2079,41 @@
       "apply_url": "https://job-boards.greenhouse.io/twilio/jobs/8258589",
       "verified": true,
       "first_seen": "2026-11-29",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-21",
+      "technologies": [
+        "Python",
+        "AWS",
+        "GCP",
+        "Azure",
+        "Machine Learning",
+        "LLM"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "5349eceacb29eaa6",
+      "title": "Staff Machine Learning Engineer",
+      "company": "Twilio",
+      "location": "Remote - Ontario, Canada (DNU)",
+      "province": "ON",
+      "work_arrangement": "remote",
+      "remote_scope": "canada",
+      "seniority": "staff",
+      "track": "ml_engineering",
+      "salary_min": 198560.0,
+      "salary_max": 248200.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 248200.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://job-boards.greenhouse.io/twilio/jobs/8258581",
+      "verified": true,
+      "first_seen": "2026-12-01",
       "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-21",
@@ -8790,6 +8825,43 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "9460dd6062875c5c",
+      "title": "Senior Full Stack Engineer",
+      "company": "Procurify",
+      "location": "Canada Remote",
+      "province": null,
+      "work_arrangement": "remote",
+      "remote_scope": "canada",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://jobs.ashbyhq.com/procurify/c70c74d9-3621-4ba4-9a8a-c84ad5f58b29/application",
+      "verified": true,
+      "first_seen": "2026-12-08",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-08",
+      "technologies": [
+        "Python",
+        "TypeScript",
+        "MySQL",
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "CI/CD",
+        "React"
+      ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "bebb22bc13e1007a",
       "title": "Principal Data Engineer",
       "company": "RAVL",
@@ -9174,6 +9246,34 @@
         "Java",
         "React"
       ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "c9390d70751a6a1a",
+      "title": "Manager, Software Engineering",
+      "company": "Top Hat",
+      "location": "Canada (Remote)",
+      "province": null,
+      "work_arrangement": "remote",
+      "remote_scope": "canada",
+      "seniority": "lead",
+      "track": "software_engineering",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://jobs.ashbyhq.com/top-hat/e02a846d-8801-4b32-9f5e-2b9c7dd4b537/application",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-11-19",
+      "technologies": [],
       "source": "ashby",
       "description_complete": true,
       "description_excerpt_truncated": true
@@ -11045,41 +11145,6 @@
       "compensation_note": "salary_* fields are employer-advertised annual base only; total_compensation_* is a separate employer-stated total band when present."
     },
     {
-      "id": "179eec69d464f7c9",
-      "title": "Forward Deployed Engineer",
-      "company": "Sentry",
-      "location": "Toronto, Ontario, Canada (Hybrid)",
-      "province": "ON",
-      "work_arrangement": "hybrid",
-      "remote_scope": "local",
-      "seniority": null,
-      "track": "forward_deployed",
-      "salary_min": 210000.0,
-      "salary_max": 250000.0,
-      "salary_currency": "CAD",
-      "salary_available": true,
-      "salary_max_cad": 250000.0,
-      "salary_period": "annual",
-      "salary_kind": "advertised_base",
-      "apply_url": "https://jobs.ashbyhq.com/sentry/26d9789b-7546-4091-83de-c7f3410f616a/application",
-      "verified": true,
-      "first_seen": "2026-11-26",
-      "last_verified": "2026-12-22",
-      "discovered_today": false,
-      "posted_date": "2026-11-19",
-      "technologies": [
-        "Python",
-        "JavaScript",
-        "Java",
-        "Ruby",
-        "React",
-        "Node"
-      ],
-      "source": "ashby",
-      "description_complete": true,
-      "description_excerpt_truncated": true
-    },
-    {
       "id": "15e89aae5f635e3f",
       "title": "AVP, Developer Experience & Shared Technology Services",
       "company": "Manulife",
@@ -11099,7 +11164,7 @@
       "apply_url": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs/job/Waterloo-Ontario/AVP--Developer-Experience---Shared-Technology-Services_JR26120571",
       "verified": true,
       "first_seen": "2026-12-18",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-17",
       "technologies": [
@@ -12630,7 +12695,7 @@
       "id": "61b41383cf59f76e",
       "title": "Director, Software Engineering, Mobile",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN; Laval, Quebec, CAN",
+      "location": "Montréal, QC, Canada; Laval, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -12646,7 +12711,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Director--Software-Engineering--Mobile_R156948",
       "verified": true,
       "first_seen": "2026-12-11",
-      "last_verified": "2026-12-15",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-04",
       "technologies": [
@@ -12654,7 +12719,7 @@
         "Swift",
         "CI/CD"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -12662,7 +12727,7 @@
       "id": "5ba9cc3c14c738a1",
       "title": "Principal, Software Engineering – InsurTech Finance Core Systems",
       "company": "Intact",
-      "location": "Toronto, Ontario, CAN; Montréal, Quebec, CAN",
+      "location": "Toronto, ON, Canada; Montréal, QC, Canada",
       "province": "ON",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -12678,7 +12743,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Toronto-Ontario-CAN/Principal--Software-Engineering---InsurTech-Finance-Core-Systems_R155638",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-18",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-09-14",
       "technologies": [
@@ -12688,7 +12753,7 @@
         "Snowflake",
         "Node"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -12696,7 +12761,7 @@
       "id": "56aa61449f2fa311",
       "title": "Principal, Software Engineering – Shared Services",
       "company": "Intact",
-      "location": "Toronto, 700 University Avenue",
+      "location": "Toronto, ON, Canada; Montréal, QC, Canada",
       "province": "ON",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -12712,13 +12777,13 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Toronto-700-University-Avenue/Principal--Software-Engineering---Shared-Services_R156133",
       "verified": true,
       "first_seen": "2026-12-11",
-      "last_verified": "2026-12-15",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-10-22",
       "technologies": [
         "Java"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -14113,7 +14178,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Director--Quantitative-Developer--C--_R260029587",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-19",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-10-28",
       "technologies": [],
@@ -14737,6 +14802,43 @@
         "GCP",
         "GitHub Actions",
         "CI/CD"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "e8c85008ea4d3b7a",
+      "title": "AI Native Senior Software Engineer",
+      "company": "Versaterm",
+      "location": "Ottawa, Ontario, Canada",
+      "province": "ON",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": 140000.0,
+      "salary_max": 170000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 170000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://job-boards.greenhouse.io/versaterm/jobs/5462821008",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-20",
+      "technologies": [
+        "Python",
+        "JavaScript",
+        "SQL",
+        "Kubernetes",
+        "Terraform",
+        "CI/CD",
+        "Machine Learning",
+        "MCP"
       ],
       "source": "greenhouse",
       "description_complete": true,
@@ -16166,7 +16268,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/IBM-MDM-Lead-Developer_R260023402",
       "verified": true,
       "first_seen": "2026-12-05",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-03",
       "technologies": [
@@ -16196,7 +16298,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Lead-Application-Developer-NET-Angular-AWS-_R260027640",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-19",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-25",
       "technologies": [
@@ -16249,6 +16351,44 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "0894e97c8f15c2bd",
+      "title": "Senior Data Engineer",
+      "company": "BMO",
+      "location": "Toronto, ON, CAN",
+      "province": "ON",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": "senior",
+      "track": "data_engineering",
+      "salary_min": 70000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 150000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Senior-Data-Engineer_R260029791",
+      "verified": true,
+      "first_seen": "2026-12-02",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-11-10",
+      "technologies": [
+        "Python",
+        "Scala",
+        "SQL",
+        "Spark",
+        "Hadoop",
+        "SSIS",
+        "AWS",
+        "Azure",
+        "RAG"
+      ],
+      "source": "workday",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "a299cda79dc6a082",
       "title": "Senior GenAI Software Developer",
       "company": "BMO",
@@ -16268,7 +16408,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Senior-GenAI-Software-Developer_R260026161-1",
       "verified": true,
       "first_seen": "2026-12-12",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-10",
       "technologies": [
@@ -16304,7 +16444,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Senior-Platform-Engineer--AI---Fabrics_R260028371",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-19",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-10-05",
       "technologies": [
@@ -16519,7 +16659,7 @@
       "id": "673624506a1184c7",
       "title": "Senior AI Developer",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN",
+      "location": "Montréal, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -16535,7 +16675,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Dveloppeur-se--IA-principal-e-_R156898",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-26",
       "technologies": [
@@ -16551,7 +16691,87 @@
         "Machine Learning",
         "RAG"
       ],
-      "source": "workday",
+      "source": "paradox",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "2b8831e7a2ae22da",
+      "title": "Senior AI Developer",
+      "company": "Intact",
+      "location": "Toronto, ON, Canada",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "ai_engineering",
+      "salary_min": 118700.0,
+      "salary_max": 145100.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 145100.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Toronto-Ontario-CAN/Senior-AI-Developer_R156843",
+      "verified": true,
+      "first_seen": "2026-12-04",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-01",
+      "technologies": [
+        "Python",
+        "TypeScript",
+        "SQL",
+        "PostgreSQL",
+        "Docker",
+        "Terraform",
+        "AWS",
+        "Azure",
+        "React",
+        "LLM",
+        "RAG"
+      ],
+      "source": "paradox",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "9814cee3a8ca24be",
+      "title": "Senior AI Developer",
+      "company": "Intact",
+      "location": "Toronto, ON, Canada",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "ai_engineering",
+      "salary_min": 118700.0,
+      "salary_max": 145100.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 145100.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Toronto-Ontario-CAN/Senior-AI-Developer_R157089",
+      "verified": true,
+      "first_seen": "2026-12-04",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-04",
+      "technologies": [
+        "Python",
+        "TypeScript",
+        "Kafka",
+        "Docker",
+        "Terraform",
+        "AWS",
+        "CI/CD",
+        "Grafana",
+        "React",
+        "Machine Learning",
+        "RAG"
+      ],
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -16601,10 +16821,55 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "4f05841c27a90153",
+      "title": "Senior Full stack AI Developer (Python & Angular/React)",
+      "company": "Intact",
+      "location": "Montréal, Quebec, CAN",
+      "province": "QC",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "ai_engineering",
+      "salary_min": 118700.0,
+      "salary_max": 145100.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 145100.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Senior-Full-stack-AI-Developer--Python---Angular-React-_R156425",
+      "verified": true,
+      "first_seen": "2026-12-04",
+      "last_verified": "2026-12-17",
+      "discovered_today": false,
+      "posted_date": "2026-11-02",
+      "technologies": [
+        "Python",
+        "SQL",
+        "BigQuery",
+        "Databricks",
+        "Snowflake",
+        "Delta Lake",
+        "Unity Catalog",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "S3",
+        "CI/CD",
+        "React",
+        "RAG",
+        "MCP"
+      ],
+      "source": "workday",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "4247bab9f6b616c8",
       "title": "Software Developer Specialist (Software Development CL & SL)",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN",
+      "location": "Montréal, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -16620,7 +16885,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Dveloppeur-euse--logiciel-spcialiste--Dveloppement-logiciel-AE---LS-_R156465",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-11",
       "technologies": [
@@ -16633,7 +16898,40 @@
         "Elasticsearch",
         "AWS"
       ],
-      "source": "workday",
+      "source": "paradox",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "501e896bce5c7c5c",
+      "title": "Specialist SQL Developer",
+      "company": "Intact",
+      "location": "Montréal, QC, Canada; St-Hyacinthe, QC, Canada; Laval, QC, Canada; Toronto, ON, Canada (Hybrid)",
+      "province": "QC",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": null,
+      "track": "software_engineering",
+      "salary_min": 118700.0,
+      "salary_max": 145100.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 145100.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Specialist-SQL-Developer_R157334",
+      "verified": true,
+      "first_seen": "2026-12-19",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-18",
+      "technologies": [
+        "Python",
+        "SQL",
+        "Snowflake",
+        "Power BI"
+      ],
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -16736,6 +17034,49 @@
         "CI/CD",
         "React",
         "Node"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "0f8552aec3dbfa77",
+      "title": "Senior Data Engineer",
+      "company": "Questrade",
+      "location": "Toronto, Ontario, Canada",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "data_engineering",
+      "salary_min": 123000.0,
+      "salary_max": 143000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 143000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://job-boards.greenhouse.io/questrade/jobs/4502952009",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-03",
+      "technologies": [
+        "Python",
+        "SQL",
+        "SQL Server",
+        "PostgreSQL",
+        "BigQuery",
+        "Spark",
+        "Kafka",
+        "Airflow",
+        "dbt",
+        "Databricks",
+        "Kubernetes",
+        "Terraform",
+        "GCP",
+        "CI/CD"
       ],
       "source": "greenhouse",
       "description_complete": true,
@@ -17408,6 +17749,39 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "feab4b1632165714",
+      "title": "Senior Software Engineer",
+      "company": "Questrade",
+      "location": "Toronto, Ontario, Canada",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": 100000.0,
+      "salary_max": 130000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 130000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://job-boards.greenhouse.io/questrade/jobs/4485530009",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-03",
+      "technologies": [
+        "TypeScript",
+        "MongoDB",
+        "GCP",
+        "CI/CD"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "c9065ad651bfb263",
       "title": "Sr. Data Engineer",
       "company": "RBC",
@@ -17864,7 +18238,7 @@
       "id": "f39e5811de54de2a",
       "title": "Backend Java Software Developer Senior",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN; Laval, Quebec, CAN",
+      "location": "Montréal, QC, Canada; Laval, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -17880,7 +18254,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Backend-Java-Software-Developer-Senior_R156592",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-24",
       "technologies": [
@@ -17888,7 +18262,7 @@
         "Jenkins",
         "CI/CD"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -17896,7 +18270,7 @@
       "id": "62466b017131372e",
       "title": "Senior Data Developer",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN",
+      "location": "Montréal, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -17912,7 +18286,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Senior-Data-Developer_R155823",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-16",
       "technologies": [
@@ -17930,7 +18304,7 @@
         "AWS",
         "CI/CD"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -17938,7 +18312,7 @@
       "id": "6f80db2e72cc6b6f",
       "title": "Senior Software Developer (Software Development CL & SL)",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN",
+      "location": "Montréal, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -17954,14 +18328,14 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Dveloppeur-euse--logiciel-principal-e---Dveloppement-logiciel-AE---LS-_R156466",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-11",
       "technologies": [
         "Java",
         "AWS"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -17969,8 +18343,8 @@
       "id": "7d107f1e4449cb5c",
       "title": "Senior Software Developer, Data Security Project",
       "company": "Intact",
-      "location": "Toronto, 700 University Avenue; Montréal, 2020 Robert-Bourassa",
-      "province": "QC",
+      "location": "Toronto, ON, Canada; Montréal, QC, Canada",
+      "province": "ON",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
       "seniority": "senior",
@@ -17985,7 +18359,7 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Toronto-700-University-Avenue/Dveloppeur-se--logiciel-principal-e---Scurit-des-donnes-_R154457",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-09-28",
       "technologies": [
@@ -17997,7 +18371,40 @@
         "AWS",
         "GitHub Actions"
       ],
-      "source": "workday",
+      "source": "paradox",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "f7342b768abe43c4",
+      "title": "Senior SQL developer",
+      "company": "Intact",
+      "location": "Montréal, QC, Canada; St-Hyacinthe, QC, Canada; Laval, QC, Canada; Toronto, ON, Canada (Hybrid)",
+      "province": "QC",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": 101800.0,
+      "salary_max": 124400.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 124400.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Senior-SQL-developer_R157335",
+      "verified": true,
+      "first_seen": "2026-12-19",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-18",
+      "technologies": [
+        "Python",
+        "SQL",
+        "Snowflake",
+        "Power BI"
+      ],
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -18139,7 +18546,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Associate--AI-Engineer_R260032553",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-19",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-25",
       "technologies": [
@@ -18185,7 +18592,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/AWS-Developer_R260034623",
       "verified": true,
       "first_seen": "2026-12-19",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-18",
       "technologies": [
@@ -18196,6 +18603,45 @@
         "AWS Lambda",
         "CI/CD",
         "Node"
+      ],
+      "source": "workday",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "2f74ac9da3115863",
+      "title": "Data Engineer",
+      "company": "BMO",
+      "location": "Toronto, ON, CAN",
+      "province": "ON",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": null,
+      "track": "data_engineering",
+      "salary_min": 55500.0,
+      "salary_max": 120000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 120000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Data-Engineer_R260033941-1",
+      "verified": true,
+      "first_seen": "2026-12-17",
+      "last_verified": "2026-12-20",
+      "discovered_today": false,
+      "posted_date": "2026-12-16",
+      "technologies": [
+        "Python",
+        "Scala",
+        "SQL",
+        "PySpark",
+        "Spark",
+        "Hadoop",
+        "SSIS",
+        "AWS",
+        "Azure",
+        "RAG"
       ],
       "source": "workday",
       "description_complete": true,
@@ -18258,9 +18704,48 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Developer---Data--AI--Platform---Support_R260031252",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-19",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-20",
+      "technologies": [
+        "Python",
+        "Scala",
+        "SQL",
+        "PySpark",
+        "Spark",
+        "Hadoop",
+        "SSIS",
+        "AWS",
+        "Azure",
+        "RAG"
+      ],
+      "source": "workday",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "bc66a1a30875adcc",
+      "title": "Developer - Data, AI, Platform & Support",
+      "company": "BMO",
+      "location": "Toronto, ON, CAN",
+      "province": "ON",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": null,
+      "track": "software_engineering",
+      "salary_min": 55500.0,
+      "salary_max": 120000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 120000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Developer---Data--AI--Platform---Support_R260024870",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-15",
       "technologies": [
         "Python",
         "Scala",
@@ -18297,7 +18782,7 @@
       "apply_url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Software-Application-Developer---Loan-Servicing---AI-Enablement_R260032217",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-19",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-23",
       "technologies": [
@@ -18358,10 +18843,51 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "bf1aad94d180a6d4",
+      "title": "Software Engineer",
+      "company": "Questrade",
+      "location": "Toronto, Ontario, Canada",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": null,
+      "track": "software_engineering",
+      "salary_min": 80000.0,
+      "salary_max": 120000.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 120000.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://job-boards.greenhouse.io/questrade/jobs/4488185009",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-03",
+      "technologies": [
+        "TypeScript",
+        "JavaScript",
+        "Kafka",
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "GCP",
+        "Azure",
+        "CI/CD",
+        "React",
+        "Node",
+        "Security"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "96d3e5930b60637a",
       "title": "AI Developer",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN",
+      "location": "Montréal, QC, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -18377,14 +18903,45 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Dveloppeur-se--IA_R156897",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-26",
       "technologies": [
         "Python",
         "Machine Learning"
       ],
-      "source": "workday",
+      "source": "paradox",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "ec6d39c622fc5ae5",
+      "title": "AI Developer",
+      "company": "Intact",
+      "location": "Toronto, ON, Canada",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": null,
+      "track": "ai_engineering",
+      "salary_min": 94200.0,
+      "salary_max": 115200.0,
+      "salary_currency": "CAD",
+      "salary_available": true,
+      "salary_max_cad": 115200.0,
+      "salary_period": "annual",
+      "salary_kind": "advertised_base",
+      "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Toronto-Ontario-CAN/AI-Developer_R157074",
+      "verified": true,
+      "first_seen": "2026-12-04",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-04",
+      "technologies": [
+        "Python",
+        "Machine Learning"
+      ],
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -19342,7 +19899,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-22",
       "discovered_today": false,
-      "posted_date": "2026-11-16",
+      "posted_date": "2026-12-22",
       "technologies": [
         "Python",
         "JavaScript",
@@ -19377,7 +19934,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-22",
       "discovered_today": false,
-      "posted_date": "2026-11-17",
+      "posted_date": "2026-12-22",
       "technologies": [
         "Python",
         "JavaScript",
@@ -19412,7 +19969,7 @@
       "first_seen": "2026-12-18",
       "last_verified": "2026-12-22",
       "discovered_today": false,
-      "posted_date": "2026-12-18",
+      "posted_date": "2026-12-22",
       "technologies": [
         "Python",
         "SQL",
@@ -19449,7 +20006,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-22",
       "discovered_today": false,
-      "posted_date": "2026-11-16",
+      "posted_date": "2026-12-22",
       "technologies": [
         "Python",
         "JavaScript",
@@ -19485,7 +20042,7 @@
       "first_seen": "2026-12-01",
       "last_verified": "2026-12-22",
       "discovered_today": false,
-      "posted_date": "2026-11-10",
+      "posted_date": "2026-12-22",
       "technologies": [
         "Python",
         "Go",
@@ -19539,6 +20096,82 @@
         "LLM"
       ],
       "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "24d78fc38822d599",
+      "title": "Senior Staff Developer",
+      "company": "Benevity",
+      "location": "Calgary, Alberta (Hybrid)",
+      "province": "AB",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://jobs.ashbyhq.com/benevity/f0a1ea85-a039-4743-ac35-091d3a50f95a/application",
+      "verified": true,
+      "first_seen": "2026-12-03",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-02",
+      "technologies": [
+        "Python",
+        "Java",
+        "AWS",
+        "GCP",
+        "Azure",
+        "GitHub Actions",
+        "Jenkins",
+        "CI/CD",
+        "Security"
+      ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "a0591d7fb46c6250",
+      "title": "Senior Staff Developer - 6 Month Term",
+      "company": "Benevity",
+      "location": "Calgary, Alberta (Hybrid)",
+      "province": "AB",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://jobs.ashbyhq.com/benevity/3518ab36-4b45-436d-8b00-08cab8d33f22/application",
+      "verified": true,
+      "first_seen": "2026-12-03",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-02",
+      "technologies": [
+        "Python",
+        "Java",
+        "AWS",
+        "GCP",
+        "Azure",
+        "GitHub Actions",
+        "Jenkins",
+        "CI/CD",
+        "Security"
+      ],
+      "source": "ashby",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -19721,7 +20354,7 @@
       "apply_url": "https://cibc.wd3.myworkdayjobs.com/search/job/Toronto-ON/Senior-Application-Consultant--Azure-Developer_2624434",
       "verified": true,
       "first_seen": "2026-12-02",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-25",
       "technologies": [
@@ -20604,6 +21237,38 @@
       "description_excerpt_truncated": true
     },
     {
+      "id": "9fb78a146b187d55",
+      "title": "Senior Research Programmer, Epic Developer Assistant",
+      "company": "Epic Games",
+      "location": "Montreal,Quebec,Canada",
+      "province": "QC",
+      "work_arrangement": "unspecified",
+      "remote_scope": "unspecified",
+      "seniority": "senior",
+      "track": "software_engineering",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://epicgames.com/careers/jobs/6295555004?gh_jid=6295555004",
+      "verified": true,
+      "first_seen": "2026-12-16",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-12-17",
+      "technologies": [
+        "Python",
+        "LLM",
+        "RAG"
+      ],
+      "source": "greenhouse",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
       "id": "e46d1a020d420d7a",
       "title": "Lead Software Engineer – Java (Contract)",
       "company": "EQ Bank",
@@ -20710,7 +21375,7 @@
       "id": "35783d8171d11e38",
       "title": "Senior Back-End Email Developer (Salesforce Marketing Cloud)",
       "company": "Intact",
-      "location": "Montréal, Quebec, CAN; Toronto, 700 University Avenue",
+      "location": "Montréal, QC, Canada; Toronto, ON, Canada",
       "province": "QC",
       "work_arrangement": "hybrid",
       "remote_scope": "local",
@@ -20726,14 +21391,14 @@
       "apply_url": "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/Montral-Quebec-CAN/Dveloppeur-euse--principal-e--en-dveloppement-de-courriels-dorsaux--Salesforce-Marketing-Cloud-_R156507",
       "verified": true,
       "first_seen": "2026-12-04",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-13",
       "technologies": [
         "JavaScript",
         "SQL"
       ],
-      "source": "workday",
+      "source": "paradox",
       "description_complete": true,
       "description_excerpt_truncated": true
     },
@@ -20887,6 +21552,82 @@
         "AWS",
         "GCP",
         "CI/CD"
+      ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "3733fe3be80b9a38",
+      "title": "Manager, Site Reliability Engineering",
+      "company": "Lightspeed",
+      "location": "Toronto (Hybrid)",
+      "province": "ON",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "lead",
+      "track": "devops_sre",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://jobs.ashbyhq.com/lightspeedhq/9b1c9899-2ebc-46e3-b44e-75babdcfdd3a/application",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-09-15",
+      "technologies": [
+        "AWS",
+        "GCP",
+        "CI/CD"
+      ],
+      "source": "ashby",
+      "description_complete": true,
+      "description_excerpt_truncated": true
+    },
+    {
+      "id": "90285e840b533b4a",
+      "title": "Senior Site Reliability Engineer",
+      "company": "Lightspeed",
+      "location": "Montreal (Hybrid)",
+      "province": "QC",
+      "work_arrangement": "hybrid",
+      "remote_scope": "local",
+      "seniority": "senior",
+      "track": "devops_sre",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_available": false,
+      "salary_max_cad": null,
+      "salary_period": null,
+      "salary_kind": "undisclosed",
+      "apply_url": "https://jobs.ashbyhq.com/lightspeedhq/5f8e1f0b-f5bc-43b3-8c0c-46c54391691c/application",
+      "verified": true,
+      "first_seen": "2026-12-01",
+      "last_verified": "2026-12-22",
+      "discovered_today": false,
+      "posted_date": "2026-11-23",
+      "technologies": [
+        "Python",
+        "Go",
+        "Java",
+        "Ruby",
+        "Docker",
+        "Kubernetes",
+        "Helm",
+        "Terraform",
+        "AWS",
+        "GCP",
+        "Azure",
+        "EKS",
+        "Jenkins",
+        "CI/CD",
+        "Linux"
       ],
       "source": "ashby",
       "description_complete": true,
@@ -22039,7 +22780,7 @@
       "apply_url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/TORONTO-Ontario-Canada/Full-Stack-Developer_R-0000193354-1",
       "verified": true,
       "first_seen": "2026-12-12",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-11",
       "technologies": [
@@ -22429,7 +23170,7 @@
       "apply_url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/TORONTO-Ontario-Canada/Principal-AI-Engineer--AI-DLC-Platform_R-0000190660",
       "verified": true,
       "first_seen": "2026-12-08",
-      "last_verified": "2026-12-08",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-11-27",
       "technologies": [
@@ -22786,7 +23527,7 @@
       "apply_url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/TORONTO-Ontario-Canada/Senior-Full-Stack-Developer---AI---Developer-Productivity_R-0000194686-1",
       "verified": true,
       "first_seen": "2026-12-16",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-14",
       "technologies": [
@@ -23054,7 +23795,7 @@
       "apply_url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/TORONTO-Ontario-Canada/Senior-Software-Developer_R-0000194993-1",
       "verified": true,
       "first_seen": "2026-12-16",
-      "last_verified": "2026-12-21",
+      "last_verified": "2026-12-22",
       "discovered_today": false,
       "posted_date": "2026-12-16",
       "technologies": [
