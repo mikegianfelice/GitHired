@@ -180,6 +180,11 @@ sources:
   rss: true
   rippling: true
   workday: true
+  paradox: true
+  paradox_list_budget_s: 120
+  paradox_detail_budget_s: 180
+  paradox_description_ttl_s: 604800
+  paradox_min_interval_s: 0.75
   gem: false
   career_pages: true
   linkedin_search_index: true

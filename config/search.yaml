@@ -159,6 +159,11 @@ sources:
   workday_company_budget_s: 120
   workday_description_ttl_s: 604800
   workday_complete: false
+  paradox: true
+  paradox_list_budget_s: 120
+  paradox_detail_budget_s: 180
+  paradox_description_ttl_s: 604800
+  paradox_min_interval_s: 0.75
   company_concurrency: 4
   workday_company_concurrency: 3
   enrich_concurrency: 4

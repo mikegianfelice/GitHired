@@ -31,7 +31,7 @@ These are separate axes — do not confuse them:
 `githired jobs` (default) shows confirmed matches only. Enrichment modes: **quick** (track-relevant only), **standard** (high-priority), **deep** (allows low-priority backlog).
 
 1. **Three-layer company registry** — builtin [`config/companies.yaml`](../config/companies.yaml) → community [`registry/community/`](../registry/community/) → SQLite discoveries → user [`config/companies.local.yaml`](../config/companies.local.yaml.example) (overrides win; auto-discovery never writes overrides)
-2. **Company discovery** — `githired companies discover` validates public ATS boards (Greenhouse, Lever, Ashby, Workable, RSS/XML, Rippling, Workday guest CXS; Gem adapter present but opt-in)
+2. **Company discovery** — `githired companies discover` validates public ATS boards (Greenhouse, Lever, Ashby, Workable, RSS/XML, Rippling, SmartRecruiters, Paradox career sites, Workday guest CXS; Gem adapter present but opt-in)
 3. **Job discover (list-only)** — `githired discover` fetches enabled boards + LinkedIn search-index / SerpAPI / alert import + optional Freehire. Workday listings persist immediately with `enrichment_status=pending` (or `complete` when a TTL-fresh SQLite description is reused).
 4. **Enrich** — scores the **full** pending queue from listing metadata (track, location hints, seniority, salary, freshness), fair-schedules across employers, claims with owner+lease token, retries with exponential backoff, preserves prior complete bodies on failure
 5. **SQLite** — `data/jobseek.db` stores jobs (`enrichment_status`, leases, priorities), scores (`deterministic` vs `provisional`), applications, companies, runs

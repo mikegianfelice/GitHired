@@ -864,13 +864,14 @@ companies:
 - name: Intact
   domain: intactfc.com
   careers_url: https://careers.intactfc.com/
-  ats: workday
-  board_token: intactfc.wd3.myworkdayjobs.com/intactfc/intactfc
-  workday_host: intactfc.wd3.myworkdayjobs.com
-  workday_tenant: intactfc
-  workday_site: intactfc
+  ats: paradox
+  board_token: careers.intactfc.com
+  paradox_base_url: https://careers.intactfc.com
+  paradox_filters:
+    country:
+    - Canada
   enabled: true
-  notes: 'Phase 5: verified CXS guest board 2026-10-29'
+  notes: 'Paradox career site (careers.intactfc.com) preferred over Cloudflare-challenged Workday CXS; dedup by requisition ID'
 - name: Integrate.ai
   domain: integrate.ai
   careers_url: https://www.integrate.ai/careers

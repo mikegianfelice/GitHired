@@ -112,6 +112,20 @@ def detect_from_html(html: str, base_url: str) -> Detection | None:
         match = pattern.search(html) or pattern.search(base_url)
         if match:
             return Detection(provider, match.group(1), match.group(0), "medium")
+    # Paradox career sites: SSR __PRELOAD_STATE__ + cdn.sites.paradox.ai.
+    # Prefer Paradox over Workday apply-link hints embedded on the same page
+    # (Intact and similar: public Paradox site posts to Workday apply URLs).
+    from jobseek.adapters.paradox import is_paradox_html, parse_paradox_base
+
+    if is_paradox_html(html):
+        host = parse_paradox_base({"careers_url": base_url})
+        token = None
+        if host:
+            token = urlsplit(host).netloc
+        if not token:
+            parts = urlsplit(base_url)
+            token = (parts.netloc or "").lower() or None
+        return Detection("paradox", token, base_url, "high" if token else "medium")
     wd = _WORKDAY_BOARD.search(html) or _WORKDAY_BOARD.search(base_url)
     if wd:
         token = _workday_token_from_url(wd.group(0))
@@ -129,10 +143,16 @@ def detect_from_html(html: str, base_url: str) -> Detection | None:
         ("rippling.com", "rippling"),
         ("jobs.gem.com", "gem"),
         ("myworkdayjobs.com", "workday"),
+        ("cdn.sites.paradox.ai", "paradox"),
+        ("olivia.paradox.ai", "paradox"),
     )
     for needle, provider in hints:
         if needle in html:
-            return Detection(provider, None, base_url, "low")
+            token = None
+            if provider == "paradox":
+                parts = urlsplit(base_url)
+                token = (parts.netloc or "").lower() or None
+            return Detection(provider, token, base_url, "low")
     return classify_host(base_url)
 
 

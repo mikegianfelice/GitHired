@@ -9,6 +9,7 @@ from jobseek.adapters.gem import GemAdapter
 from jobseek.adapters.greenhouse import GreenhouseAdapter
 from jobseek.adapters.lever import LeverAdapter
 from jobseek.adapters.rippling import RipplingAdapter
+from jobseek.adapters.paradox import ParadoxAdapter
 from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
 from jobseek.adapters.rss import RssAdapter
 from jobseek.adapters.workable import WorkableAdapter
@@ -39,6 +40,7 @@ COMPANY_ADAPTERS: dict[str, type] = {
     "rss": RssAdapter,
     "rippling": RipplingAdapter,
     "smartrecruiters": SmartRecruitersAdapter,
+    "paradox": ParadoxAdapter,
     "gem": GemAdapter,
     "workday": WorkdayAdapter,
 }

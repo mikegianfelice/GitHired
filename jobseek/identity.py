@@ -27,6 +27,7 @@ _URL_JOB_ID = re.compile(
     r"(?:"
     r"/jobs/(\d{5,})"  # Greenhouse
     r"|/job/[^/]*?_([Rr]?\d{5,})"  # Workday req in path
+    r"|/job/([Rr]?\d{5,})(?:/|$)"  # Paradox career-site /job/R12345
     r"|/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"  # Lever UUID
     r")",
     re.I,

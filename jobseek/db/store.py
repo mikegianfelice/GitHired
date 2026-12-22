@@ -30,7 +30,7 @@ def _hash_text(text: str | None) -> str:
 
 # Sources whose list APIs often omit full descriptions — need the enrich stage.
 _ENRICH_REQUIRED_ATS = frozenset(
-    {"workday", "smartrecruiters", "workable", "rippling"}
+    {"workday", "smartrecruiters", "workable", "rippling", "paradox"}
 )
 
 
@@ -192,6 +192,19 @@ class Database:
                 LIMIT 1
                 """,
                 (identity.ats_provider, identity.ats_job_id),
+            ).fetchone()
+            if row:
+                return int(row["id"])
+        # Cross-provider requisition match (e.g. Intact Workday → Paradox career
+        # site) — same employer + stable req id must not create duplicates.
+        if identity.ats_job_id and identity.company_norm:
+            row = cur.execute(
+                """
+                SELECT id FROM jobs
+                WHERE company_norm = ? AND ats_job_id = ?
+                LIMIT 1
+                """,
+                (identity.company_norm, identity.ats_job_id),
             ).fetchone()
             if row:
                 return int(row["id"])
@@ -496,6 +509,7 @@ class Database:
                 salary_max = COALESCE(?, salary_max),
                 salary_currency = COALESCE(?, salary_currency),
                 posted_date = COALESCE(?, posted_date),
+                source = COALESCE(?, source),
                 ats_provider = COALESCE(?, ats_provider),
                 ats_job_id = COALESCE(?, ats_job_id),
                 status = CASE WHEN status = 'removed' THEN 'new' ELSE status END
@@ -517,6 +531,7 @@ class Database:
                 job.salary_max,
                 job.salary_currency,
                 job.posted_date,
+                job.source,
                 identity.ats_provider,
                 identity.ats_job_id,
                 existing_id,
@@ -575,6 +590,24 @@ class Database:
         Multi-key index lets hydration match list rows that only expose the path
         slug when bulletFields omit the requisition id.
         """
+        return self.employer_description_cache(
+            company=company,
+            ats_providers=("workday",),
+            ats_job_ids=ats_job_ids,
+        )
+
+    def employer_description_cache(
+        self,
+        *,
+        company: str,
+        ats_providers: tuple[str, ...] | list[str] | None = None,
+        ats_job_ids: list[str] | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Return cached complete descriptions keyed by ats_job_id and URL path id.
+
+        When ``ats_providers`` is omitted, any provider for the employer is
+        included so Paradox can reuse prior Workday Intact bodies on migration.
+        """
 
         def _index_rows(rows: list[Any]) -> dict[str, dict[str, Any]]:
             out: dict[str, dict[str, Any]] = {}
@@ -590,13 +623,7 @@ class Database:
                         out[path_id] = entry
             return out
 
-        clauses = [
-            "ats_provider = 'workday'",
-            "company = ?",
-            "removed_at IS NULL",
-            "ats_job_id IS NOT NULL",
-        ]
-        params: list[Any] = [company]
+        providers = [p.strip().lower() for p in (ats_providers or ()) if str(p).strip()]
         select_cols = (
             "ats_job_id, description, description_complete, "
             "description_fetched_at, location_raw, description_hash, url, apply_url"
@@ -606,15 +633,33 @@ class Database:
             for i in range(0, len(ats_job_ids), 400):
                 chunk = ats_job_ids[i : i + 400]
                 ph = ",".join("?" for _ in chunk)
+                params: list[Any] = [company, *chunk]
+                provider_sql = ""
+                if providers:
+                    p_ph = ",".join("?" for _ in providers)
+                    provider_sql = f" AND LOWER(COALESCE(ats_provider, '')) IN ({p_ph})"
+                    params.extend(providers)
                 sql = f"""
                     SELECT {select_cols}
                     FROM jobs
-                    WHERE ats_provider = 'workday' AND company = ?
+                    WHERE company = ?
                       AND removed_at IS NULL AND ats_job_id IN ({ph})
+                      {provider_sql}
                 """
-                rows = self._conn.execute(sql, [company, *chunk]).fetchall()
+                rows = self._conn.execute(sql, params).fetchall()
                 out.update(_index_rows(rows))
             return out
+
+        clauses = [
+            "company = ?",
+            "removed_at IS NULL",
+            "ats_job_id IS NOT NULL",
+        ]
+        params = [company]
+        if providers:
+            p_ph = ",".join("?" for _ in providers)
+            clauses.append(f"LOWER(COALESCE(ats_provider, '')) IN ({p_ph})")
+            params.extend(providers)
         sql = f"""
             SELECT {select_cols}
             FROM jobs

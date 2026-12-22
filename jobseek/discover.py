@@ -18,6 +18,7 @@ from jobseek.adapters.lever import LeverAdapter
 from jobseek.adapters.linkedin_compliant import LinkedInSearchIndexAdapter
 from jobseek.adapters.rippling import RipplingAdapter
 from jobseek.adapters.rss import RssAdapter
+from jobseek.adapters.paradox import ParadoxAdapter
 from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
 from jobseek.adapters.workable import WorkableAdapter
 from jobseek.adapters.freehire import FreehireAdapter, default_freehire_queries
@@ -40,6 +41,7 @@ ADAPTERS = {
     "gem": GemAdapter,
     "workday": WorkdayAdapter,
     "smartrecruiters": SmartRecruitersAdapter,
+    "paradox": ParadoxAdapter,
 }
 
 _FETCHABLE_ATS = tuple(ADAPTERS.keys())
@@ -71,6 +73,7 @@ def _source_status(sources: dict[str, Any], settings: Settings) -> dict[str, Any
         "rippling",
         "workday",
         "smartrecruiters",
+        "paradox",
         "gem",
         "career_pages",
     ):
@@ -278,6 +281,26 @@ def run_discover(
                     complete=workday_complete,
                 )
                 adapter_instances[name] = workday_template
+            elif name == "paradox":
+                # Paradox list HTML lacks descriptions; hydrate JSON-LD details with
+                # conservative pacing. Cache reuse avoids re-fetching fresh bodies.
+                paradox_detail_budget = _f(
+                    "paradox_detail_budget_s",
+                    90.0 if mode_norm == "quick" else 180.0,
+                )
+                paradox_list_budget = _f(
+                    "paradox_list_budget_s",
+                    60.0 if mode_norm == "quick" else 120.0,
+                )
+                paradox_ttl = _f("paradox_description_ttl_s", desc_ttl)
+                adapter_instances[name] = cls(
+                    client,
+                    fetch_details=True,
+                    list_budget_s=paradox_list_budget,
+                    detail_budget_s=paradox_detail_budget,
+                    description_ttl_s=paradox_ttl,
+                    min_interval_s=float(sources.get("paradox_min_interval_s") or 0.75),
+                )
             else:
                 adapter_instances[name] = cls(client)
 
@@ -383,6 +406,11 @@ def run_discover(
                     result: AdapterResult = adapter.fetch_company(
                         company, description_cache=cache
                     )
+                elif ats == "paradox":
+                    # Prefer prior complete bodies (including legacy Workday Intact
+                    # rows) so migration does not re-download every detail.
+                    cache = db.employer_description_cache(company=company_name)
+                    result = adapter.fetch_company(company, description_cache=cache)
                 else:
                     result = adapter.fetch_company(company)
             except Exception as exc:  # noqa: BLE001

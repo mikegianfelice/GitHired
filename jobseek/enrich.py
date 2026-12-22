@@ -79,8 +79,8 @@ def prioritize_enrichment(
             SELECT enrich_priority_fp FROM jobs
             WHERE removed_at IS NULL
               AND enrichment_status IN ('pending', 'stale', 'failed')
-              AND LOWER(COALESCE(ats_provider, '')) IN
-                  ('workday', 'smartrecruiters', 'workable', 'rippling')
+                  AND LOWER(COALESCE(ats_provider, '')) IN
+                  ('workday', 'smartrecruiters', 'workable', 'rippling', 'paradox')
             LIMIT 1
             """
         ).fetchone()
@@ -92,7 +92,7 @@ def prioritize_enrichment(
             WHERE removed_at IS NULL
               AND enrichment_status IN ('pending', 'stale', 'failed')
               AND LOWER(COALESCE(ats_provider, '')) IN
-                  ('workday', 'smartrecruiters', 'workable', 'rippling')
+                  ('workday', 'smartrecruiters', 'workable', 'rippling', 'paradox')
               AND (enrich_priority_fp IS NULL OR enrich_priority_fp != ?)
             """,
             (fp,),
@@ -104,7 +104,7 @@ def prioritize_enrichment(
                 WHERE removed_at IS NULL
                   AND enrichment_status IN ('pending', 'stale', 'failed')
                   AND LOWER(COALESCE(ats_provider, '')) IN
-                      ('workday', 'smartrecruiters', 'workable', 'rippling')
+                      ('workday', 'smartrecruiters', 'workable', 'rippling', 'paradox')
                 """
             ).fetchone()
             return {
@@ -122,7 +122,7 @@ def prioritize_enrichment(
         WHERE removed_at IS NULL
           AND enrichment_status IN ('pending', 'stale', 'failed')
           AND LOWER(COALESCE(ats_provider, '')) IN
-              ('workday', 'smartrecruiters', 'workable', 'rippling')
+              ('workday', 'smartrecruiters', 'workable', 'rippling', 'paradox')
         """
     ).fetchall()
     updates: list[tuple[int, int]] = []
@@ -230,6 +230,60 @@ def _enrich_workday_job(
         ),
         None,
     )
+
+
+def _enrich_paradox_job(
+    adapter: Any,
+    company: dict[str, Any],
+    job_row: dict[str, Any],
+) -> tuple[RawJob | None, str | None]:
+    """Hydrate one Paradox career-site job from its public detail HTML."""
+    from jobseek.adapters.paradox import (
+        extract_jobposting_ld,
+        normalize_paradox_job,
+        parse_paradox_base,
+    )
+
+    base = parse_paradox_base(company)
+    if not base:
+        return None, "missing paradox careers_url"
+    job_url = str(job_row.get("url") or "").strip()
+    if not job_url.startswith("http"):
+        req = str(job_row.get("ats_job_id") or "").strip()
+        if not req:
+            return None, "missing paradox job url"
+        job_url = f"{base.rstrip('/')}/job/{req}"
+    html, err, _status = adapter.fetch_detail_html(job_url)
+    if err or not html:
+        return None, err or "empty detail"
+    ld = extract_jobposting_ld(html)
+    listing = {
+        "title": job_row.get("title"),
+        "requisitionID": job_row.get("ats_job_id"),
+        "reference": job_row.get("ats_job_id"),
+        "originalURL": job_url.replace(base.rstrip("/") + "/", ""),
+        "applyURL": job_row.get("apply_url") or job_url,
+        "locations": [],
+        "isRemote": False,
+    }
+    # Preserve list-time geo when detail JSON-LD omits locations.
+    if job_row.get("location_raw"):
+        listing["_list_location"] = job_row.get("location_raw")
+    company_name = str(company.get("name") or job_row.get("company") or "")
+    normalized = normalize_paradox_job(
+        company_name=company_name,
+        base=base,
+        listing=listing,
+        detail_html=html,
+        detail_ld=ld,
+    )
+    if normalized is None:
+        return None, "normalize failed"
+    if not normalized.location_raw and job_row.get("location_raw"):
+        normalized.location_raw = job_row.get("location_raw")
+    if normalized.description_complete:
+        return normalized, None
+    return None, "detail missing description"
 
 
 def _enrich_list_ats_job(
@@ -556,7 +610,7 @@ def run_enrich(
                     local["failed"] += 1
             return local
         ats = (company.get("ats") or rows[0].get("ats_provider") or "").lower()
-        if ats not in {"workday", "smartrecruiters", "workable", "rippling"}:
+        if ats not in {"workday", "smartrecruiters", "workable", "rippling", "paradox"}:
             for row in rows:
                 if row.get("description_complete"):
                     if _done(row, ok=True):
@@ -566,7 +620,9 @@ def run_enrich(
                         local["failed"] += 1
             return local
 
-        client = workday_http_client() if ats == "workday" else RateLimitedClient()
+        client = workday_http_client() if ats == "workday" else RateLimitedClient(
+            min_interval_s=0.75 if ats == "paradox" else 0.35
+        )
         with clients_lock:
             clients.append(client)
         adapter: Any
@@ -587,6 +643,14 @@ def run_enrich(
             from jobseek.adapters.workable import WorkableAdapter
 
             adapter = WorkableAdapter(client)
+        elif ats == "paradox":
+            from jobseek.adapters.paradox import ParadoxAdapter
+
+            adapter = ParadoxAdapter(
+                client,
+                fetch_details=True,
+                description_ttl_s=desc_ttl,
+            )
         else:
             from jobseek.adapters.rippling import RipplingAdapter
 
@@ -618,6 +682,8 @@ def run_enrich(
             try:
                 if ats == "workday":
                     enriched, err = _enrich_workday_job(adapter, company, row)
+                elif ats == "paradox":
+                    enriched, err = _enrich_paradox_job(adapter, company, row)
                 else:
                     enriched, err = _enrich_list_ats_job(adapter, company, row, ats=ats)
                 local["http"] += 1
