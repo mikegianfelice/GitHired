@@ -28,7 +28,7 @@ concurrency:
 jobs:
   build:
     name: Discover → enrich → export site
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, toronto]
     timeout-minutes: 90
     outputs:
       deployable: ${{ steps.gate.outputs.deployable }}
