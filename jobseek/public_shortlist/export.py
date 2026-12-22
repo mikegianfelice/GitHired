@@ -27,6 +27,7 @@ from jobseek.filters.location import (
     infer_work_arrangement,
 )
 from jobseek.filters.tracks import detect_seniority, match_track
+from jobseek.identity import extract_requisition_id, strip_workday_apply_suffix
 from jobseek.showcase.top_paying import (
     SHOWCASE_SEARCH,
     is_job_specific_apply_url,
@@ -117,8 +118,30 @@ class PublicJob:
 
 
 def _stable_id(company: str, title: str, apply_url: str) -> str:
-    raw = f"{company.casefold()}|{title.casefold()}|{apply_url.casefold()}"
+    # Workday hosts only: Paradox applyURL appends /apply to the same posting
+    # path Workday exported historically — normalize so public ids do not churn.
+    normalized = strip_workday_apply_suffix(apply_url)
+    raw = f"{company.casefold()}|{title.casefold()}|{normalized.casefold()}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def _export_dedupe_key(
+    company: str,
+    title: str,
+    *,
+    requisition_id: str | None,
+) -> tuple[str, str, str]:
+    """Dedupe key for public export.
+
+    Prefer normalized ``(company, requisition_id)`` so distinct city/team
+    requisitions that share a title stay separate, while the same requisition
+    across ATS sources (e.g. Workday + Paradox) collapses to one row. Fall back
+    to ``(company, title)`` only when no requisition id is available.
+    """
+    company_key = company.casefold()
+    if requisition_id:
+        return ("req", company_key, requisition_id.casefold())
+    return ("title", company_key, title.casefold())
 
 
 def _salary_max_cad(
@@ -375,7 +398,8 @@ def select_public_jobs(
     cfg = search_cfg or PUBLIC_SEARCH
     cutoff = now - timedelta(days=max(0, int(max_age_days)))
     today = now.astimezone(timezone.utc).date()
-    out: list[PublicJob] = []
+    # (PublicJob, requisition_id) — req id kept alongside for export dedupe.
+    out: list[tuple[PublicJob, str | None]] = []
 
     for job in jobs:
         if job.get("removed_at"):
@@ -465,6 +489,7 @@ def select_public_jobs(
         last_verified = last_seen.astimezone(timezone.utc).date().isoformat()
         discovered_today = first_seen_dt.astimezone(timezone.utc).date() == today
         clean_url = apply_url.split("?")[0] if "utm_" in apply_url.casefold() else apply_url
+        clean_url = strip_workday_apply_suffix(clean_url)
         # Analyze full description for skill tags, but export labels only (never description text).
         tech = _extract_technologies(title, location, description)
         # Global remote: never invent a province.
@@ -472,29 +497,39 @@ def select_public_jobs(
             _province_code(location) or _province_code(raw_location)
         )
 
+        req_id = extract_requisition_id(
+            ats_job_id=job.get("ats_job_id"),
+            url=clean_url,
+        )
+        if not req_id:
+            req_id = extract_requisition_id(url=str(job.get("url") or ""))
+
         out.append(
-            PublicJob(
-                id=_stable_id(company, title, clean_url),
-                title=title,
-                company=company,
-                location=location[:120],
-                province=province,
-                work_arrangement=work,
-                remote_scope=scope,
-                seniority=detect_seniority(title),
-                track=(track.tracks[0] if getattr(track, "tracks", None) else None),
-                salary_min=lo,
-                salary_max=hi,
-                salary_currency=currency,
-                salary_available=salary_ok,
-                salary_max_cad=max_cad,
-                apply_url=clean_url,
-                verified=True,  # only after hard PASS + ELIGIBLE + direct posting URL + complete
-                first_seen=first_seen,
-                last_verified=last_verified,
-                discovered_today=bool(discovered_today),
-                technologies=tech,
-                source=str(job.get("source") or job.get("ats_provider") or ""),
+            (
+                PublicJob(
+                    id=_stable_id(company, title, clean_url),
+                    title=title,
+                    company=company,
+                    location=location[:120],
+                    province=province,
+                    work_arrangement=work,
+                    remote_scope=scope,
+                    seniority=detect_seniority(title),
+                    track=(track.tracks[0] if getattr(track, "tracks", None) else None),
+                    salary_min=lo,
+                    salary_max=hi,
+                    salary_currency=currency,
+                    salary_available=salary_ok,
+                    salary_max_cad=max_cad,
+                    apply_url=clean_url,
+                    verified=True,  # only after hard PASS + ELIGIBLE + direct posting URL + complete
+                    first_seen=first_seen,
+                    last_verified=last_verified,
+                    discovered_today=bool(discovered_today),
+                    technologies=tech,
+                    source=str(job.get("source") or job.get("ats_provider") or ""),
+                ),
+                req_id,
             )
         )
 
@@ -509,18 +544,18 @@ def select_public_jobs(
         return 2
 
     out.sort(
-        key=lambda j: (
-            _scope_rank(j),
-            0 if j.salary_available else 1,
-            -(j.salary_max or 0),
-            j.company.casefold(),
-            j.title.casefold(),
+        key=lambda pair: (
+            _scope_rank(pair[0]),
+            0 if pair[0].salary_available else 1,
+            -(pair[0].salary_max or 0),
+            pair[0].company.casefold(),
+            pair[0].title.casefold(),
         )
     )
     deduped: list[PublicJob] = []
-    seen: set[tuple[str, str]] = set()
-    for job in out:
-        key = (job.company.casefold(), job.title.casefold())
+    seen: set[tuple[str, str, str]] = set()
+    for job, req_id in out:
+        key = _export_dedupe_key(job.company, job.title, requisition_id=req_id)
         if key in seen:
             continue
         seen.add(key)

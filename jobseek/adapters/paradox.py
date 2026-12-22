@@ -25,6 +25,7 @@ from jobseek.filters.salary import (
     strip_html,
 )
 from jobseek.http_client import RateLimitedClient
+from jobseek.identity import strip_workday_apply_suffix
 from jobseek.models import RawJob
 
 logger = logging.getLogger("jobseek.adapters.paradox")
@@ -224,7 +225,10 @@ def _absolute_job_url(base: str, item: dict[str, Any], req_id: str) -> str:
 def _apply_url(item: dict[str, Any], job_url: str) -> str:
     apply = (item.get("applyURL") or item.get("applyUrl") or "").strip()
     if apply.startswith("http"):
-        return apply
+        # Paradox applyURL is often the Workday posting URL with a trailing
+        # /apply — strip it so stored/exported apply_url matches historical
+        # Workday ids (public_id hashes company|title|apply_url).
+        return strip_workday_apply_suffix(apply)
     return job_url
 
 

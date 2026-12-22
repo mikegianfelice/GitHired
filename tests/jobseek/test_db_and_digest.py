@@ -8,7 +8,12 @@ from pathlib import Path
 
 from jobseek.db.store import Database
 from jobseek.digest.build import build_digest, render_digest_markdown
-from jobseek.identity import JobIdentity, canonical_url
+from jobseek.identity import (
+    JobIdentity,
+    canonical_url,
+    extract_requisition_id,
+    strip_workday_apply_suffix,
+)
 from jobseek.models import RawJob
 from jobseek.rank.scorer import score_job
 
@@ -52,6 +57,37 @@ class IdentityTests(unittest.TestCase):
         )
         self.assertTrue(ident.canonical_key)
         self.assertEqual(ident.ats_provider, "greenhouse")
+
+    def test_strip_workday_apply_suffix_only(self):
+        wd = (
+            "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+            "Montral-Quebec-CAN/Director--Software-Engineering--Mobile_R156948"
+        )
+        self.assertEqual(strip_workday_apply_suffix(wd + "/apply"), wd)
+        self.assertEqual(strip_workday_apply_suffix(wd), wd)
+        lever = "https://jobs.lever.co/acme/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/apply"
+        self.assertEqual(strip_workday_apply_suffix(lever), lever)
+
+    def test_extract_requisition_id_prefers_ats_and_url(self):
+        self.assertEqual(
+            extract_requisition_id(ats_job_id="R157074"),
+            "R157074",
+        )
+        self.assertEqual(
+            extract_requisition_id(
+                url="https://careers.intactfc.com/ai-developer/job/R157074"
+            ),
+            "R157074",
+        )
+        self.assertEqual(
+            extract_requisition_id(
+                url=(
+                    "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                    "Toronto-Ontario-CAN/AI-Developer_R157089/apply"
+                )
+            ),
+            "R157089",
+        )
 
 
 class DatabaseTests(unittest.TestCase):

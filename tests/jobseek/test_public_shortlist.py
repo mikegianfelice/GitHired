@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from jobseek.public_shortlist.export import (
     PUBLIC_SEARCH,
+    _stable_id,
     assert_public_payload_safe,
     build_public_snapshot,
     select_public_jobs,
@@ -213,6 +214,119 @@ class PublicShortlistSelectTests(unittest.TestCase):
         )
         self.assertEqual(len(jobs), 1)
         self.assertFalse(jobs[0].discovered_today)
+
+    def test_distinct_requisitions_same_title_different_cities_both_export(self):
+        """Intact-style twins: same title, different cities/req ids — both survive."""
+        montreal = _job(
+            company="Intact",
+            title="AI Developer",
+            ats_provider="paradox",
+            ats_job_id="R157074",
+            location_raw="Montréal, Quebec, Canada",
+            description=(
+                "Hybrid AI Developer role in Montréal, Canada. Python ML."
+                + (" x" * 40)
+            ),
+            url="https://careers.intactfc.com/ai-developer/job/R157074",
+            apply_url=(
+                "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                "Montral-Quebec-CAN/AI-Developer_R157074"
+            ),
+            source="paradox",
+        )
+        toronto = _job(
+            company="Intact",
+            title="AI Developer",
+            ats_provider="paradox",
+            ats_job_id="R157089",
+            location_raw="Toronto, Ontario, Canada",
+            description=(
+                "Hybrid AI Developer role in Toronto, Canada. Python ML."
+                + (" y" * 40)
+            ),
+            url="https://careers.intactfc.com/ai-developer/job/R157089",
+            apply_url=(
+                "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                "Toronto-Ontario-CAN/AI-Developer_R157089"
+            ),
+            source="paradox",
+        )
+        selected = select_public_jobs([montreal, toronto], limit=10, now=NOW)
+        self.assertEqual(len(selected), 2)
+        self.assertEqual({j.title for j in selected}, {"AI Developer"})
+        urls = {j.apply_url for j in selected}
+        self.assertTrue(any("R157074" in u for u in urls))
+        self.assertTrue(any("R157089" in u for u in urls))
+
+    def test_same_requisition_across_workday_and_paradox_dedupes(self):
+        """Same company+requisition from Workday and Paradox → one exported job."""
+        workday = _job(
+            company="Intact",
+            title="Senior AI Developer",
+            ats_provider="workday",
+            ats_job_id="R156843",
+            location_raw="Toronto, Ontario, Canada",
+            description=(
+                "Senior AI Developer in Toronto, Canada. Python PyTorch."
+                + (" a" * 40)
+            ),
+            url=(
+                "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                "Toronto-Ontario-CAN/Senior-AI-Developer_R156843"
+            ),
+            apply_url=(
+                "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                "Toronto-Ontario-CAN/Senior-AI-Developer_R156843"
+            ),
+            source="workday",
+            salary_min=140000,
+            salary_max=170000,
+        )
+        paradox = _job(
+            company="Intact",
+            title="Senior AI Developer",
+            ats_provider="paradox",
+            ats_job_id="R156843",
+            location_raw="Toronto, Ontario, Canada",
+            description=(
+                "Senior AI Developer in Toronto, Canada. Python PyTorch."
+                + (" b" * 40)
+            ),
+            url="https://careers.intactfc.com/senior-ai-developer/job/R156843",
+            apply_url=(
+                "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+                "Toronto-Ontario-CAN/Senior-AI-Developer_R156843/apply"
+            ),
+            source="paradox",
+            salary_min=140000,
+            salary_max=175000,
+        )
+        selected = select_public_jobs([workday, paradox], limit=10, now=NOW)
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0].title, "Senior AI Developer")
+        # Prefer the higher salary_max after sort; /apply suffix stripped.
+        self.assertEqual(selected[0].salary_max, 175000)
+        self.assertFalse(selected[0].apply_url.rstrip("/").casefold().endswith("/apply"))
+
+    def test_public_id_stable_across_workday_apply_suffix(self):
+        """Paradox /apply suffix must not churn public ids vs historical Workday."""
+        company = "Intact"
+        title = "Director, Software Engineering, Mobile"
+        base = (
+            "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/"
+            "Montral-Quebec-CAN/Director--Software-Engineering--Mobile_R156948"
+        )
+        without = _stable_id(company, title, base)
+        with_apply = _stable_id(company, title, base + "/apply")
+        self.assertEqual(without, with_apply)
+        self.assertEqual(without, "61b41383cf59f76e")
+        # Lever /apply must remain part of the id (unaffected jobs stay stable).
+        lever = "https://jobs.lever.co/acme/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/apply"
+        lever_base = lever[: -len("/apply")]
+        self.assertNotEqual(
+            _stable_id("Acme", "Engineer", lever),
+            _stable_id("Acme", "Engineer", lever_base),
+        )
 
 
 class PublicShortlistSnapshotTests(unittest.TestCase):

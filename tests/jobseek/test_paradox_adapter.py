@@ -300,6 +300,13 @@ class ParadoxNormalizeTests(unittest.TestCase):
         self.assertEqual(job.company, "Intact")
         self.assertTrue(job.description_complete)
         self.assertIn("Hybrid", job.location_raw or "")
+        # Paradox applyURL ends with /apply on the Workday host — strip so
+        # public_id matches historical Workday exports.
+        self.assertEqual(
+            job.apply_url,
+            "https://intactfc.wd3.myworkdayjobs.com/intactfc/job/x_R157335",
+        )
+        self.assertFalse((job.apply_url or "").rstrip("/").casefold().endswith("/apply"))
 
 
 if __name__ == "__main__":

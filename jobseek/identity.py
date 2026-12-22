@@ -26,7 +26,8 @@ _TRACKING_PARAMS = {
 _URL_JOB_ID = re.compile(
     r"(?:"
     r"/jobs/(\d{5,})"  # Greenhouse
-    r"|/job/[^/]*?_([Rr]?\d{5,})"  # Workday req in path
+    # Workday: /job/{title}_{req} or /job/{location}/{title}_{req}[/apply]
+    r"|/job/(?:[^/]+/)?[^/]*_([Rr]?\d{5,})"
     r"|/job/([Rr]?\d{5,})(?:/|$)"  # Paradox career-site /job/R12345
     r"|/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"  # Lever UUID
     r")",
@@ -47,6 +48,63 @@ def canonical_url(url: str) -> str:
     return urlunsplit(
         (parts.scheme.lower(), parts.netloc.lower(), path, urlencode(query), "")
     )
+
+
+def strip_workday_apply_suffix(url: str) -> str:
+    """Drop a trailing ``/apply`` on Workday hosts only.
+
+    Paradox career sites reuse the Workday posting URL as ``applyURL`` with an
+    extra ``/apply`` segment. Public ids hash ``(company, title, apply_url)``,
+    so that suffix churned stable ids on Workday→Paradox migration. Lever and
+    other ATS that legitimately end in ``/apply`` are left unchanged.
+    """
+    text = (url or "").strip()
+    if not text:
+        return text
+    try:
+        parts = urlsplit(text)
+    except Exception:  # noqa: BLE001
+        return text
+    host = (parts.netloc or "").casefold()
+    is_workday = (
+        "myworkdayjobs.com" in host
+        or host == "workday.com"
+        or host.endswith(".workday.com")
+    )
+    if not is_workday:
+        return text
+    path = parts.path or ""
+    stripped = path.rstrip("/")
+    if not stripped.casefold().endswith("/apply"):
+        return text
+    new_path = stripped[: -len("/apply")] or "/"
+    return urlunsplit((parts.scheme, parts.netloc, new_path, parts.query, parts.fragment))
+
+
+def extract_requisition_id(
+    *,
+    ats_job_id: str | None = None,
+    url: str | None = None,
+) -> str | None:
+    """Return a stable employer requisition id when one is available.
+
+    Prefers an explicit ATS job id; otherwise extracts from known ATS URL
+    shapes (Workday ``_R12345``, Paradox ``/job/R12345``, Greenhouse numeric
+    ids, Lever UUIDs).
+    """
+    if ats_job_id is not None:
+        text = str(ats_job_id).strip()
+        if text:
+            return text
+    if not url:
+        return None
+    match = _URL_JOB_ID.search(canonical_url(url))
+    if not match:
+        return None
+    for group in match.groups():
+        if group:
+            return group
+    return None
 
 
 def normalize_text(value: str | None) -> str:
