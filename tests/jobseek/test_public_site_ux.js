@@ -51,6 +51,12 @@ describe("homepage UX markup", () => {
     assert.match(indexHtml, /Your résumé stays in this browser/);
     assert.doesNotMatch(indexHtml, /Deterministic relevance scoring against the public shortlist/);
     assert.doesNotMatch(
+      indexHtml,
+      /Matching uses clear rules \(skills, title, location preferences\)/
+    );
+    assert.doesNotMatch(indexHtml, /Matching uses deterministic relevance scoring/);
+    assert.doesNotMatch(indexHtml, /not generative AI/);
+    assert.doesNotMatch(
       indexHtml.slice(indexHtml.indexOf('id="view-match"'), indexHtml.indexOf('id="dev-promo"')),
       /GitHired CLI/
     );
