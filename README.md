@@ -58,6 +58,8 @@ One-click for **Cursor** (official deeplink) and copyable setup for Claude / Cha
 }
 ```
 
+[![GitHired MCP server](https://mcprush.com/badge/githired-mcp/card.svg)](https://mcprush.com/to/githired-mcp?ref=badge)
+
 ### Public site features
 
 - **Browse Jobs** — client-side search, province / arrangement / seniority filters, sort (salary, recent, company).
