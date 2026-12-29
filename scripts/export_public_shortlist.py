@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    from jobseek.fx_usd_cad import resolve_export_usd_to_cad
     from jobseek.public_shortlist.export import (
         DEFAULT_LIMIT,
         build_public_snapshot,
@@ -61,6 +62,11 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     limit = int(args.limit) if args.limit is not None else DEFAULT_LIMIT
+    # Resolve FX once for the whole export; fallback reads committed API snapshot.
+    prior_fx = ROOT / "api" / "data" / "jobs.snapshot.json"
+    fx = resolve_export_usd_to_cad(
+        prior_snapshot_path=prior_fx if prior_fx.is_file() else None
+    )
 
     if args.jobs_json is not None:
         jobs = json.loads(Path(args.jobs_json).read_text(encoding="utf-8"))
@@ -83,8 +89,15 @@ def main(argv: list[str] | None = None) -> int:
         jobs,
         limit=limit,
         max_age_days=int(args.max_age_days),
+        usd_to_cad=fx.rate,
     )
-    snapshot = build_public_snapshot(selected, limit=limit)
+    snapshot = build_public_snapshot(
+        selected,
+        limit=limit,
+        usd_to_cad=fx.rate,
+        usd_to_cad_date=fx.date,
+        usd_to_cad_source=fx.source,
+    )
     meta = write_public_site(
         snapshot,
         Path(args.site_dir),
@@ -99,6 +112,9 @@ def main(argv: list[str] | None = None) -> int:
                 "preserved_previous": meta["preserved_previous"],
                 "path": meta["path"],
                 "generated_at": snapshot.get("generated_at"),
+                "usd_to_cad": fx.rate,
+                "usd_to_cad_source": fx.source,
+                "usd_to_cad_date": fx.date,
             },
             indent=2,
         )

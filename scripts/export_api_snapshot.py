@@ -49,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     from jobseek.api_snapshot import build_api_snapshot, write_api_snapshot
+    from jobseek.fx_usd_cad import resolve_export_usd_to_cad
     from jobseek.public_shortlist.export import DEFAULT_LIMIT
 
     limit = int(args.limit) if args.limit is not None else DEFAULT_LIMIT
@@ -56,6 +57,16 @@ def main(argv: list[str] | None = None) -> int:
     prior = args.prior_snapshot
     if prior is None and out_path.is_file():
         prior = out_path
+
+    # Resolve FX once; prefer committed API snapshot as fallback even when
+    # --out points elsewhere or is about to be overwritten.
+    prior_fx = ROOT / "api" / "data" / "jobs.snapshot.json"
+    fx_prior = prior if prior is not None else (
+        prior_fx if prior_fx.is_file() else None
+    )
+    fx = resolve_export_usd_to_cad(
+        prior_snapshot_path=Path(fx_prior) if fx_prior else None
+    )
 
     if args.jobs_json is not None:
         jobs = json.loads(Path(args.jobs_json).read_text(encoding="utf-8"))
@@ -80,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
         limit=limit,
         max_age_days=int(args.max_age_days),
         prior_snapshot_path=prior,
+        usd_to_cad=fx.rate,
+        usd_to_cad_date=fx.date,
+        usd_to_cad_source=fx.source,
     )
     meta = write_api_snapshot(snapshot, Path(args.out))
     # Also mirror under site for Pages-hosted openapi consumers who want a static copy.
@@ -96,7 +110,18 @@ def main(argv: list[str] | None = None) -> int:
         "Lean mirror without description excerpts. Full snapshots are served by api.githired.ca."
     )
     write_api_snapshot(lean, mirror)
-    print(json.dumps({**meta, "mirror": str(mirror)}, indent=2))
+    print(
+        json.dumps(
+            {
+                **meta,
+                "mirror": str(mirror),
+                "usd_to_cad": fx.rate,
+                "usd_to_cad_source": fx.source,
+                "usd_to_cad_date": fx.date,
+            },
+            indent=2,
+        )
+    )
     return 0 if int(snapshot.get("count") or 0) > 0 else 2
 
 

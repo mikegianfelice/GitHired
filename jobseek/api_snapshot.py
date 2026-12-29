@@ -153,6 +153,9 @@ def _snapshot_payload(
     limit: int,
     generated_at: datetime,
     repo_url: str,
+    usd_to_cad: float = DEFAULT_USD_TO_CAD,
+    usd_to_cad_date: str | None = None,
+    usd_to_cad_source: str | None = None,
 ) -> dict[str, Any]:
     companies: dict[str, int] = {}
     remote = 0
@@ -164,7 +167,8 @@ def _snapshot_payload(
         if j["salary_available"]:
             with_salary += 1
 
-    return {
+    fx = float(usd_to_cad)
+    payload: dict[str, Any] = {
         "schema_version": API_SCHEMA_VERSION,
         "dataset_id": hashlib.sha256(
             json.dumps(
@@ -176,7 +180,7 @@ def _snapshot_payload(
         "source": "githired-api-snapshot",
         "limit": int(limit),
         "count": len(api_jobs),
-        "usd_to_cad": DEFAULT_USD_TO_CAD,
+        "usd_to_cad": fx,
         "repo_url": repo_url,
         "website_url": "https://githired.ca",
         "api_base_url": "https://api.githired.ca",
@@ -184,7 +188,7 @@ def _snapshot_payload(
             "filter_on": "advertised_annual_base_only",
             "estimates": False,
             "currencies": ["CAD", "USD"],
-            "usd_to_cad": DEFAULT_USD_TO_CAD,
+            "usd_to_cad": fx,
             "note": (
                 "Salary filters use employer-advertised annual base pay only. "
                 "Missing or non-annual compensation is treated as undisclosed — never inferred."
@@ -220,6 +224,11 @@ def _snapshot_payload(
         ),
         "jobs": api_jobs,
     }
+    if usd_to_cad_date:
+        payload["usd_to_cad_date"] = str(usd_to_cad_date)
+    if usd_to_cad_source:
+        payload["usd_to_cad_source"] = str(usd_to_cad_source)
+    return payload
 
 
 def _bytes(payload: dict[str, Any]) -> int:
@@ -238,6 +247,9 @@ def _fit_payload_with_slimming(
     generated_at: datetime,
     repo_url: str,
     max_bytes: int = MAX_SNAPSHOT_BYTES,
+    usd_to_cad: float = DEFAULT_USD_TO_CAD,
+    usd_to_cad_date: str | None = None,
+    usd_to_cad_source: str | None = None,
 ) -> dict[str, Any]:
     """Prefer slimming heavy fields before dropping jobs to fit byte budget.
 
@@ -247,26 +259,39 @@ def _fit_payload_with_slimming(
       3) Strip technologies from all jobs
       4) Finally drop trailing jobs until within budget
     """
+    fx_kwargs = {
+        "usd_to_cad": float(usd_to_cad),
+        "usd_to_cad_date": usd_to_cad_date,
+        "usd_to_cad_source": usd_to_cad_source,
+    }
     # Start with a copy to avoid mutating caller
     trimmed = [dict(j) for j in api_jobs]
-    payload = _snapshot_payload(trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url)
+    payload = _snapshot_payload(
+        trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url, **fx_kwargs
+    )
     if _bytes(payload) <= max_bytes:
         return payload
     # 2) Strip excerpts (largest per-row blob)
     _strip_field_all(trimmed, "description_excerpt")
-    payload = _snapshot_payload(trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url)
+    payload = _snapshot_payload(
+        trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url, **fx_kwargs
+    )
     if _bytes(payload) <= max_bytes:
         return payload
     # 3) Strip technologies (secondary cost; recomputable client-side)
     for j in trimmed:
         j["technologies"] = []
-    payload = _snapshot_payload(trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url)
+    payload = _snapshot_payload(
+        trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url, **fx_kwargs
+    )
     if _bytes(payload) <= max_bytes:
         return payload
     # 4) Trim job count (lowest-ranked last)
     while trimmed:
         trimmed.pop()
-        payload = _snapshot_payload(trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url)
+        payload = _snapshot_payload(
+            trimmed, limit=limit, generated_at=generated_at, repo_url=repo_url, **fx_kwargs
+        )
         if _bytes(payload) <= max_bytes:
             break
     return payload
@@ -281,11 +306,20 @@ def build_api_snapshot(
     repo_url: str = "https://github.com/mikegianfelice/GitHired",
     max_bytes: int = MAX_SNAPSHOT_BYTES,
     prior_snapshot_path: Path | None = None,
+    usd_to_cad: float = DEFAULT_USD_TO_CAD,
+    usd_to_cad_date: str | None = None,
+    usd_to_cad_source: str | None = None,
 ) -> dict[str, Any]:
-    """Build the versioned API/MCP dataset from DB-shaped job rows."""
+    """Build the versioned API/MCP dataset from DB-shaped job rows.
+
+    ``usd_to_cad`` defaults to ``DEFAULT_USD_TO_CAD`` (1.35). Export scripts
+    resolve a live rate once and pass the same value through selection,
+    conversion, payload assembly, and slimming.
+    """
     from jobseek.discovery_history import preserve_discovery_timestamps
 
     generated_at = generated_at or datetime.now(timezone.utc)
+    fx = float(usd_to_cad)
     selected = select_public_jobs(
         raw_jobs,
         limit=limit,
@@ -293,11 +327,13 @@ def build_api_snapshot(
         now=generated_at,
         search_cfg=PUBLIC_SEARCH,
         require_complete=True,
+        usd_to_cad=fx,
     )
     by_id = _index_raw_jobs(raw_jobs)
     api_jobs = [build_api_job(j, by_id.get(j.id)) for j in selected]
     api_jobs = dedupe_api_jobs(api_jobs)
     # Evidence-only CAD/USD twin reconciliation (e.g. Hopper bilingual siblings).
+    # Relabel only — does not apply its own FX rate (see sibling_currency.py).
     from jobseek.compensation.sibling_currency import reconcile_sibling_currency
 
     api_jobs = reconcile_sibling_currency(api_jobs)
@@ -309,7 +345,14 @@ def build_api_snapshot(
         today=generated_at.astimezone(timezone.utc).date(),
     )
     return _fit_payload_with_slimming(
-        api_jobs, limit=limit, generated_at=generated_at, repo_url=repo_url, max_bytes=max_bytes
+        api_jobs,
+        limit=limit,
+        generated_at=generated_at,
+        repo_url=repo_url,
+        max_bytes=max_bytes,
+        usd_to_cad=fx,
+        usd_to_cad_date=usd_to_cad_date,
+        usd_to_cad_source=usd_to_cad_source,
     )
 
 

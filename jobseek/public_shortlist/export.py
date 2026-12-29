@@ -392,10 +392,16 @@ def select_public_jobs(
     now: datetime | None = None,
     search_cfg: dict[str, Any] | None = None,
     require_complete: bool = True,
+    usd_to_cad: float = DEFAULT_USD_TO_CAD,
 ) -> list[PublicJob]:
-    """Return confirmed Canada-eligible engineering jobs for the public site."""
+    """Return confirmed Canada-eligible engineering jobs for the public site.
+
+    ``usd_to_cad`` defaults to ``DEFAULT_USD_TO_CAD`` (1.35) for offline tests.
+    Export entry scripts resolve a live rate once and pass it explicitly.
+    """
     now = now or datetime.now(timezone.utc)
     cfg = search_cfg or PUBLIC_SEARCH
+    fx = float(usd_to_cad)
     cutoff = now - timedelta(days=max(0, int(max_age_days)))
     today = now.astimezone(timezone.utc).date()
     # (PublicJob, requisition_id) — req id kept alongside for export dedupe.
@@ -483,7 +489,9 @@ def select_public_jobs(
             continue
 
         lo, hi, currency, salary_ok = _salary_fields(job)
-        max_cad = _salary_max_cad(hi, currency) if salary_ok else None
+        max_cad = (
+            _salary_max_cad(hi, currency, fx_usd_cad=fx) if salary_ok else None
+        )
         first_seen_dt = parse_iso_date(job.get("first_seen")) or last_seen
         first_seen = first_seen_dt.astimezone(timezone.utc).date().isoformat()
         last_verified = last_seen.astimezone(timezone.utc).date().isoformat()
@@ -571,15 +579,18 @@ def build_public_snapshot(
     generated_at: datetime | None = None,
     limit: int = DEFAULT_LIMIT,
     repo_url: str = "https://github.com/mikegianfelice/GitHired",
+    usd_to_cad: float = DEFAULT_USD_TO_CAD,
+    usd_to_cad_date: str | None = None,
+    usd_to_cad_source: str | None = None,
 ) -> dict[str, Any]:
     generated_at = generated_at or datetime.now(timezone.utc)
-    payload = {
+    payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "githired-public-shortlist",
         "limit": int(limit),
         "count": len(jobs),
-        "usd_to_cad": DEFAULT_USD_TO_CAD,
+        "usd_to_cad": float(usd_to_cad),
         "repo_url": repo_url,
         "disclaimer": (
             "Public Canada-eligible engineering listings from employer ATS boards. "
@@ -589,6 +600,11 @@ def build_public_snapshot(
         ),
         "jobs": [j.to_dict() for j in jobs],
     }
+    # Optional FX provenance — tolerated by API/site consumers as extra fields.
+    if usd_to_cad_date:
+        payload["usd_to_cad_date"] = str(usd_to_cad_date)
+    if usd_to_cad_source:
+        payload["usd_to_cad_source"] = str(usd_to_cad_source)
     assert_public_payload_safe(payload)
     return payload
 
