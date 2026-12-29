@@ -67,25 +67,31 @@ describe("app.js interaction contracts", () => {
 
   it("formats friendly snapshot metadata from generated_at", () => {
     assert.match(appJs, /formatSnapshotMeta/);
-    assert.match(appJs, /Last updated/);
+    assert.match(appJs, /last updated/);
     assert.doesNotMatch(appJs, /client-side filters/);
   });
 });
 
 describe("formatSnapshotMeta behaviour", () => {
   it("renders count and local date without hardcoding today", async () => {
-    // Load match-engine then evaluate formatSnapshotMeta via vm-less require of logic:
-    // Re-implement the contract by importing through a tiny eval of the function source.
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const start = appJs.indexOf("function formatSnapshotMeta");
     const end = appJs.indexOf("function on(el, type, handler", start);
     assert.ok(start > 0 && end > start);
     // eslint-disable-next-line no-new-func
-    const formatSnapshotMeta = new Function(`${appJs.slice(start, end)}; return formatSnapshotMeta;`)();
-    const out = formatSnapshotMeta(358, "2026-11-09T14:02:44Z");
-    assert.match(out, /358 verified Canadian tech jobs/);
-    assert.match(out, /Last updated/);
-    assert.doesNotMatch(out, /Snapshot 2026-11-09T14:02:44Z/);
-    assert.doesNotMatch(out, /client-side/);
+    const formatSnapshotMeta = new Function(
+      "MONTHS",
+      `${appJs.slice(start, end)}; return formatSnapshotMeta;`
+    )(MONTHS);
+    const iso = "2026-11-09T14:02:44Z";
+    const d = new Date(iso);
+    const expected = `358 verified jobs, last updated ${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, "0")}, ${d.getFullYear()}`;
+    assert.equal(formatSnapshotMeta(358, iso), expected);
+    assert.doesNotMatch(expected, /·/);
+    assert.doesNotMatch(formatSnapshotMeta(358, iso), /Snapshot 2026-11-09T14:02:44Z/);
+    assert.doesNotMatch(formatSnapshotMeta(358, iso), /client-side/);
+    assert.equal(formatSnapshotMeta(0, null), "0 verified jobs");
+    assert.equal(formatSnapshotMeta(12, "not-a-date"), "12 verified jobs");
   });
 });
 
@@ -127,7 +133,7 @@ describe("averageAdvertisedSalaryCad behaviour", () => {
     assert.equal(averageAdvertisedSalaryCad(jobs, 1.4), 125000);
     // Invalid fx falls back to DEFAULT_FX 1.35 → USD mid 135000; avg round((110000+135000)/2)=122500
     assert.equal(averageAdvertisedSalaryCad(jobs, 0), 122500);
-    assert.equal(formatAverageSalaryLine(185915), "Average salary: $185,915");
+    assert.equal(formatAverageSalaryLine(185915), "Average Salary: $185,915");
   });
 
   it("returns null when no jobs qualify so the header line stays hidden", () => {
@@ -154,16 +160,44 @@ describe("averageAdvertisedSalaryCad behaviour", () => {
     const h1Start = hero.indexOf("<h1");
     const h1End = hero.indexOf("</h1>") + "</h1>".length;
     const h1 = hero.slice(h1Start, h1End);
-    assert.match(h1, /Find Canadian tech jobs that actually fit/);
+    assert.match(h1, /Find High Paying Canadian Tech Jobs/);
+    assert.doesNotMatch(h1, /\./);
     assert.match(h1, /id="hero-salary"/);
     assert.match(h1, /data-state="pending"/);
+    assert.match(hero, /Verified listings, no account needed/);
+    assert.doesNotMatch(hero, /Verified listings, no account needed\./);
     assert.ok(h1.indexOf("hero-salary") < hero.indexOf("lede-compact"));
     assert.ok(hero.indexOf("lede-compact") < hero.indexOf("snapshot-meta"));
     assert.match(appJs, /renderAverageSalary\(jobs, fx\)/);
-    assert.match(appJs, /Average salary:/);
+    assert.match(appJs, /Average Salary:/);
     assert.match(stylesCss, /\.hero-salary-amount/);
     assert.match(stylesCss, /white-space:\s*nowrap/);
     assert.match(stylesCss, /--green-deep/);
+  });
+});
+
+describe("homepage SEO metadata", () => {
+  it("uses the high-paying headline without live salary or job counts", () => {
+    assert.match(indexHtml, /<title>Find High Paying Canadian Tech Jobs \| GitHired<\/title>/);
+    assert.match(
+      indexHtml,
+      /<meta name="description" content="Verified listings from employer career pages with advertised salaries\. Browse Canadian tech jobs in your browser — no account needed\." \/>/
+    );
+    assert.match(
+      indexHtml,
+      /property="og:title" content="Find High Paying Canadian Tech Jobs \| GitHired"/
+    );
+    assert.match(
+      indexHtml,
+      /property="og:description" content="Verified listings from employer career pages with advertised salaries\. Browse Canadian tech jobs in your browser — no account needed\."/
+    );
+    assert.match(indexHtml, /name="twitter:title" content="Find High Paying Canadian Tech Jobs \| GitHired"/);
+    assert.match(indexHtml, /name="twitter:description" content="Verified listings from employer career pages with advertised salaries/);
+    assert.match(indexHtml, /property="og:image:alt" content="GitHired"/);
+    assert.match(indexHtml, /name="twitter:image:alt" content="GitHired"/);
+    assert.doesNotMatch(indexHtml, /Jobs Without the Noise/);
+    assert.doesNotMatch(indexHtml, /\$185/);
+    assert.doesNotMatch(indexHtml, /content="[^"]*\b719\b/);
   });
 });
 

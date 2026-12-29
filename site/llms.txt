@@ -1,6 +1,6 @@
 # GitHired
 
-> Canada-first public job intelligence for technology roles — employer ATS data, not recruiter spam.
+> Find High Paying Canadian Tech Jobs — verified listings from employer career pages, with advertised salaries. No account needed.
 
 ## What GitHired is
 

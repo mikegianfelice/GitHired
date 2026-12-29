@@ -114,7 +114,7 @@ async function main() {
 
     // Snapshot copy
     const meta = await page.locator("#snapshot-meta").textContent();
-    assert.match(meta, /verified Canadian tech jobs/);
+    assert.match(meta, /\d[\d,]* verified jobs, last updated/);
     assert.doesNotMatch(meta, /Snapshot 20\d{2}-/);
 
     // Desktop nav visibility

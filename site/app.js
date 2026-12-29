@@ -111,16 +111,16 @@
 
   function formatSnapshotMeta(count, generatedAt) {
     const n = Number(count) || 0;
-    const primary = `${n.toLocaleString("en-CA")} verified Canadian tech jobs`;
+    const primary = `${n.toLocaleString("en-CA")} verified jobs`;
     if (!generatedAt) return primary;
     const d = new Date(generatedAt);
     if (Number.isNaN(d.getTime())) return primary;
-    const updated = d.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-    return `${primary} · Last updated ${updated}`;
+    // Local timezone (same as prior toLocaleDateString(undefined, …)); fixed Mmm DD, YYYY shape.
+    const month = MONTHS[d.getMonth()] || "";
+    const day = String(d.getDate()).padStart(2, "0");
+    const year = String(d.getFullYear());
+    if (!month || !year) return primary;
+    return `${primary}, last updated ${month} ${day}, ${year}`;
   }
 
   /**
@@ -154,7 +154,7 @@
     if (amountCad == null) return null;
     const n = Math.round(Number(amountCad));
     if (!Number.isFinite(n) || n <= 0) return null;
-    return `Average salary: $${n.toLocaleString("en-CA")}`;
+    return `Average Salary: $${n.toLocaleString("en-CA")}`;
   }
 
   function setSalaryHeadlineEmpty() {
@@ -175,7 +175,7 @@
     const amount = `$${avg.toLocaleString("en-CA")}`;
     const labelEl = document.createElement("span");
     labelEl.className = "hero-salary-label";
-    labelEl.textContent = "Average salary:";
+    labelEl.textContent = "Average Salary:";
     const amountEl = document.createElement("span");
     amountEl.className = "hero-salary-amount";
     amountEl.textContent = amount;
