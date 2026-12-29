@@ -26,8 +26,8 @@ SHELL = """<!DOCTYPE html>
   <base href="/" />
   <link rel="canonical" href="https://githired.ca/" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="GitHired — browse verified Canadian engineering jobs or match them to your experience in-browser. Your résumé never leaves your device." />
-  <title>GitHired — Jobs Without the Noise</title>
+  <meta name="description" content="Verified listings from employer career pages with advertised salaries. Browse Canadian tech jobs in your browser — no account needed." />
+  <title>Find High Paying Canadian Tech Jobs | GitHired</title>
   <script>
     (function () {
       fetch("/index.html", { cache: "no-cache" })
