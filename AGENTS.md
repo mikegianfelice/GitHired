@@ -2,6 +2,12 @@
 framework_version: 1.0.0
 ---
 
+<!--
+Contains code copied or adapted from ai-job-search
+(https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
 # Agent Guidelines: AI Job Search
 
 This workspace is structured to manage job search activities, scraper tools, CVs, cover letters, and interview preparation.

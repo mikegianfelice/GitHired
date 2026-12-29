@@ -1,3 +1,7 @@
+# Contains code copied or adapted from ai-job-search
+# (https://github.com/ai-job-search-dev/ai-job-search),
+# Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+# Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
 """Tests for tools/install_portal_clis.py - the one-command portal CLI install.
 
 No network and no real `bun install`: discovery and the safety gate run against

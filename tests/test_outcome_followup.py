@@ -1,3 +1,7 @@
+# Contains code copied or adapted from ai-job-search
+# (https://github.com/ai-job-search-dev/ai-job-search),
+# Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+# Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
 """Guards for /outcome's follow-up branch (Step 2b).
 
 The branch is part of the /outcome markdown spec (the spec IS the

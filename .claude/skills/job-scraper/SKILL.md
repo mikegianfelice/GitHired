@@ -8,6 +8,12 @@ description: >
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(bun --version), Bash(python tools/job_key.py:*), Bash(python3 tools/job_key.py:*), Bash(python tools/scrape_state.py:*), Bash(python3 tools/scrape_state.py:*), WebFetch, WebSearch, Agent, AskUserQuestion
 ---
 
+<!--
+Contains code copied or adapted from ai-job-search
+(https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
 # Job Scraper
 
 ---

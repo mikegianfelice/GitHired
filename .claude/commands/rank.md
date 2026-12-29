@@ -1,5 +1,12 @@
 # /rank - Triage Scraped Jobs into a Ranked Shortlist
 
+<!--
+Contains code copied or adapted from ai-job-search
+(https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
+
 **Canada ATS path (preferred):** for Greenhouse/Lever/Ashby discovery already in SQLite, run `githired rank` (deterministic) or `githired rank --llm`, then `githired jobs`. Do not use `tools/rank_state.py` for that inventory.
 
 **Legacy portal path (below):** continues to use `job_scraper/seen_jobs.json` + `tools/rank_state.py` for portal CLI scrapes until that stack is retired. Keep both paths; do not delete the tools.

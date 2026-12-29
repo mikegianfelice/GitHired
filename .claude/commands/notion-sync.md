@@ -1,5 +1,12 @@
 # /notion-sync - Push Ranked Jobs and Applications to a Notion Database
 
+<!--
+Contains code copied or adapted from ai-job-search
+(https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
+
 You are publishing a **read-only view** of the job search into the user's Notion workspace: one database row per job, with a detailed page per shortlisted match. The repo files stay the system of record - `job_scraper/seen_jobs.json` owns scraped/ranked jobs and `job_search_tracker.csv` owns applications. Notion is a disposable presentation layer on top of them; nothing ever syncs back.
 
 This command requires the **Notion MCP server** (OAuth). It reads state, upserts pages, and stops - it never ranks, applies, or edits repo files. Notion is the in-tree reference binding; the sync contract itself is tool-agnostic (see "Adapting to Another Tool" at the end - only the two sections marked *(Notion binding)* are tool-specific).

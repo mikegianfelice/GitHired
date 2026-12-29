@@ -1,5 +1,12 @@
 # /setup - Profile Onboarding
 
+<!--
+Contains code copied or adapted from ai-job-search
+(https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
+
 You are running the onboarding setup for the AI Job Search framework. Your goal is to collect the user's professional information and populate all profile files so the `/apply` workflow works out of the box.
 
 There are three paths into setup. Step 0 picks the right one; all three converge on Step 3 (file generation) and Step 4 (confirmation).

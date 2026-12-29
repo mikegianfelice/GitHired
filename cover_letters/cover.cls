@@ -1,3 +1,7 @@
+% Contains code copied or adapted from ai-job-search
+% (https://github.com/ai-job-search-dev/ai-job-search),
+% Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+% Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
 % Intro Options
 \ProvidesClass{cover}[2024/04/30 Cover letter class]
 \NeedsTeXFormat{LaTeX2e}

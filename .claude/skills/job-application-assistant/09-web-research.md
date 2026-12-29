@@ -2,6 +2,12 @@
 framework_version: 1.1.7
 ---
 
+<!--
+Contains code copied or adapted from ai-job-search
+(https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
 # Web Research and Fetching
 
 How to retrieve job postings and company pages reliably, and what to do when a fetch fails. Every command in this workspace that reads a posting or researches a company (`/apply`, `/rank`, `/scrape`, `/interview`, `/expand`) follows this file.

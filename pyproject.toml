@@ -23,6 +23,9 @@ linkedin-free = ["duckduckgo-search>=6.0"]
 githired = "jobseek.cli.main:main"
 jobseek = "jobseek.cli.main:main"
 
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
 [tool.setuptools.packages.find]
 include = ["jobseek*"]
 

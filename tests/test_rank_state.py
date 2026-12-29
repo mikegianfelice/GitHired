@@ -1,3 +1,7 @@
+# Contains code copied or adapted from ai-job-search
+# (https://github.com/ai-job-search-dev/ai-job-search),
+# Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+# Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
 """Tests for tools/rank_state.py - /rank's state helper (#395).
 
 /rank used to pull the whole of seen_jobs.json through the model's context to

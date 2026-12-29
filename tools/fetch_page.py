@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Contains code copied or adapted from ai-job-search
+# (https://github.com/ai-job-search-dev/ai-job-search),
+# Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+# Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
 """GET a page with browser headers: the 403 retry from 09-web-research.md.
 
 WebFetch sends a bot-identifying user agent and many corporate, bank and

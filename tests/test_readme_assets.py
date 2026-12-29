@@ -1,3 +1,7 @@
+# Contains code copied or adapted from ai-job-search
+# (https://github.com/ai-job-search-dev/ai-job-search),
+# Copyright (c) 2026 Mads Lorentzen and ai-job-search contributors.
+# Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
 """Every local image referenced by README.md must exist in the repo.
 
 A broken header image on the repo landing page is a silent, high-visibility
