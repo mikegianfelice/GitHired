@@ -1,11 +1,7 @@
-<p align="center">
-  <img src="assets/banner.png" alt="GitHired — Jobs Without the Noise" width="900" />
-</p>
-
 <h1 align="center">GitHired</h1>
 
 <p align="center">
-  <strong>Jobs Without the Noise.</strong><br />
+  <strong>High Paying Canadian Tech Jobs</strong><br />
   Canada-first discovery for software, AI, data &amp; cloud engineers.<br />
   Public ATS boards → hard Canada filters → ranked shortlist — no API key required.
 </p>
