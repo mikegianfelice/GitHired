@@ -10,6 +10,7 @@
 
   const els = {
     meta: document.getElementById("snapshot-meta"),
+    salaryMeta: document.getElementById("snapshot-salary"),
     list: document.getElementById("job-list"),
     empty: document.getElementById("empty-state"),
     error: document.getElementById("error-state"),
@@ -120,6 +121,61 @@
       day: "numeric",
     });
     return `${primary} · Last updated ${updated}`;
+  }
+
+  /**
+   * Dataset-wide mean of advertised salary midpoints in CAD.
+   * Independent of browse filters. Returns a rounded positive integer, or null.
+   */
+  function averageAdvertisedSalaryCad(jobList, fxRate) {
+    const rate = Number(fxRate) > 0 ? Number(fxRate) : M.DEFAULT_FX;
+    const rows = Array.isArray(jobList) ? jobList : [];
+    let sum = 0;
+    let n = 0;
+    for (const job of rows) {
+      if (!job || job.salary_available !== true) continue;
+      const lo = Number(job.salary_min);
+      const hi = Number(job.salary_max);
+      if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo > 0 && hi > 0)) continue;
+      const cur = String(job.salary_currency || "").trim().toUpperCase();
+      let mid = (lo + hi) / 2;
+      if (cur === "USD") mid *= rate;
+      else if (cur !== "CAD") continue;
+      sum += mid;
+      n += 1;
+    }
+    if (!n) return null;
+    const avg = Math.round(sum / n);
+    if (!Number.isFinite(avg) || avg <= 0) return null;
+    return avg;
+  }
+
+  function formatAverageSalaryLine(amountCad) {
+    if (amountCad == null) return null;
+    const n = Math.round(Number(amountCad));
+    if (!Number.isFinite(n) || n <= 0) return null;
+    return `Average advertised salary: $${n.toLocaleString("en-CA")} CAD`;
+  }
+
+  function renderAverageSalary(jobList, fxRate) {
+    if (!els.salaryMeta) return;
+    const avg = averageAdvertisedSalaryCad(jobList, fxRate);
+    const label = formatAverageSalaryLine(avg);
+    if (!label) {
+      els.salaryMeta.hidden = true;
+      els.salaryMeta.replaceChildren();
+      return;
+    }
+    const amount = `$${avg.toLocaleString("en-CA")}`;
+    const strong = document.createElement("span");
+    strong.className = "snapshot-salary-amount";
+    strong.textContent = amount;
+    els.salaryMeta.replaceChildren(
+      document.createTextNode("Average advertised salary: "),
+      strong,
+      document.createTextNode(" CAD")
+    );
+    els.salaryMeta.hidden = false;
   }
 
   function on(el, type, handler, options) {
@@ -846,6 +902,7 @@
           els.meta.title = `Dataset generated ${data.generated_at}`;
         }
       }
+      renderAverageSalary(jobs, fx);
       populateFilters(jobs);
       restoreUrlState();
       els.error.hidden = true;
@@ -853,6 +910,10 @@
     } catch (err) {
       console.error(err);
       els.meta.textContent = "Could not load jobs right now.";
+      if (els.salaryMeta) {
+        els.salaryMeta.hidden = true;
+        els.salaryMeta.replaceChildren();
+      }
       els.error.hidden = false;
       els.empty.hidden = true;
       els.count.textContent = "";
@@ -990,6 +1051,8 @@
     setDevMenuOpen,
     setMobileMenuOpen,
     formatSnapshotMeta,
+    averageAdvertisedSalaryCad,
+    formatAverageSalaryLine,
     BATCH_SIZE,
     LOAD_MORE_BATCH_SIZE,
     PROFILE_KEY,

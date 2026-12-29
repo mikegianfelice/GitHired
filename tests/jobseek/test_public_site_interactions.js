@@ -89,6 +89,77 @@ describe("formatSnapshotMeta behaviour", () => {
   });
 });
 
+describe("averageAdvertisedSalaryCad behaviour", () => {
+  function loadAverageHelpers() {
+    const start = appJs.indexOf("function averageAdvertisedSalaryCad");
+    const end = appJs.indexOf("function on(el, type, handler", start);
+    assert.ok(start > 0 && end > start);
+    const M = { DEFAULT_FX: 1.35 };
+    // eslint-disable-next-line no-new-func
+    return new Function(
+      "M",
+      `${appJs.slice(start, end)}; return { averageAdvertisedSalaryCad, formatAverageSalaryLine };`
+    )(M);
+  }
+
+  it("averages CAD midpoints and converts USD with fx (and DEFAULT_FX fallback)", () => {
+    const { averageAdvertisedSalaryCad, formatAverageSalaryLine } = loadAverageHelpers();
+    const jobs = [
+      {
+        salary_available: true,
+        salary_min: 100000,
+        salary_max: 120000,
+        salary_currency: "CAD",
+      },
+      {
+        salary_available: true,
+        salary_min: 100000,
+        salary_max: 100000,
+        salary_currency: "USD",
+      },
+      // Missing / non-qualifying rows must be skipped.
+      { salary_available: false, salary_min: 200000, salary_max: 200000, salary_currency: "CAD" },
+      { salary_available: true, salary_min: null, salary_max: 150000, salary_currency: "CAD" },
+      { salary_available: true, salary_min: 150000, salary_max: 160000, salary_currency: "EUR" },
+      { salary_available: true, salary_min: 0, salary_max: 100000, salary_currency: "CAD" },
+    ];
+    // Midpoints: CAD 110000; USD 100000 * 1.4 = 140000 → avg 125000
+    assert.equal(averageAdvertisedSalaryCad(jobs, 1.4), 125000);
+    // Invalid fx falls back to DEFAULT_FX 1.35 → USD mid 135000; avg round((110000+135000)/2)=122500
+    assert.equal(averageAdvertisedSalaryCad(jobs, 0), 122500);
+    assert.equal(
+      formatAverageSalaryLine(185831),
+      "Average advertised salary: $185,831 CAD"
+    );
+  });
+
+  it("returns null when no jobs qualify so the header line stays hidden", () => {
+    const { averageAdvertisedSalaryCad, formatAverageSalaryLine } = loadAverageHelpers();
+    assert.equal(averageAdvertisedSalaryCad([], 1.35), null);
+    assert.equal(
+      averageAdvertisedSalaryCad(
+        [{ salary_available: true, salary_min: 100000, salary_max: 120000, salary_currency: "GBP" }],
+        1.35
+      ),
+      null
+    );
+    assert.equal(formatAverageSalaryLine(null), null);
+    assert.equal(formatAverageSalaryLine(0), null);
+    assert.equal(formatAverageSalaryLine(Number.NaN), null);
+  });
+
+  it("wires a hidden snapshot-salary element under the job count line", () => {
+    assert.match(indexHtml, /id="snapshot-meta"/);
+    assert.match(indexHtml, /id="snapshot-salary"/);
+    const metaIdx = indexHtml.indexOf('id="snapshot-meta"');
+    const salaryIdx = indexHtml.indexOf('id="snapshot-salary"');
+    assert.ok(salaryIdx > metaIdx);
+    assert.match(indexHtml, /class="snapshot-salary"[^>]*\bhidden\b/);
+    assert.match(appJs, /renderAverageSalary\(jobs, fx\)/);
+    assert.match(stylesCss, /snapshot-salary-amount/);
+  });
+});
+
 describe("asset cache busting", () => {
   it("versions CSS and JS URLs so deploys are not sticky-cached", () => {
     assert.match(indexHtml, /styles\.css\?v=/);

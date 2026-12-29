@@ -421,6 +421,18 @@ body.menu-open {
   color: var(--green-deep);
 }
 
+.hero-compact .snapshot-salary {
+  margin: 0.2rem 0 0;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  line-height: 1.25;
+  color: var(--green-deep);
+}
+
+.hero-compact .snapshot-salary-amount {
+  font-weight: 600;
+}
+
 .eyebrow {
   margin: 0 0 0.75rem;
   color: var(--green-deep);
