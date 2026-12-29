@@ -1,3 +1,10 @@
+<!--
+Contains code copied or adapted from community-portals
+(https://github.com/ai-job-search-dev/community-portals),
+Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
+
 # LinkedIn Jobs URL Reference
 
 Public, unauthenticated `jobs-guest` endpoints used by this skill. Global — the same

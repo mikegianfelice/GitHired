@@ -1,3 +1,7 @@
+// Contains code copied or adapted from community-portals
+// (ai-job-search-dev/community-portals; see THIRD_PARTY_NOTICES.md),
+// Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+// Licensed under the MIT License.
 // Data source: the freehire.me public REST API (JSON, `{data, meta}` envelope).
 // Reads are unauthenticated — no API key, the same bar as linkedin-search — and
 // unlike the HTML-scraping portals there is no markup to parse: we fetch JSON and

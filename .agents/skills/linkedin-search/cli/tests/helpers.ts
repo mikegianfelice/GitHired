@@ -1,3 +1,7 @@
+// Contains code copied or adapted from community-portals
+// (ai-job-search-dev/community-portals; see THIRD_PARTY_NOTICES.md),
+// Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+// Licensed under the MIT License.
 import { join } from "path";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -1,4 +1,8 @@
 #!/usr/bin/env bun
+// Contains code copied or adapted from community-portals
+// (ai-job-search-dev/community-portals; see THIRD_PARTY_NOTICES.md),
+// Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+// Licensed under the MIT License.
 // Self-contained CLI for searching jobs on LinkedIn's public jobs-guest endpoints,
 // for any country/region (plus remote). No external CLI framework, so it runs
 // anywhere `bun` is available with zero install beyond the repo clone.

@@ -1,3 +1,10 @@
+<!--
+Contains code copied or adapted from community-portals
+(https://github.com/ai-job-search-dev/community-portals),
+Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
+
 # Offline search cards
 
 `search-cards.json` stores the HTML string for the first two verbatim `<li>` cards from a real

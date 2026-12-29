@@ -1,4 +1,8 @@
 #!/usr/bin/env bun
+// Contains code copied or adapted from community-portals
+// (ai-job-search-dev/community-portals; see THIRD_PARTY_NOTICES.md),
+// Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+// Licensed under the MIT License.
 // Self-contained CLI for searching the freehire.me aggregator's public JSON API.
 // No external CLI framework and zero runtime dependencies, so it runs anywhere
 // `bun` is available with nothing installed beyond the repo clone.

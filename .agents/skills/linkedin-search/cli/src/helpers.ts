@@ -1,3 +1,7 @@
+// Contains code copied or adapted from community-portals
+// (ai-job-search-dev/community-portals; see THIRD_PARTY_NOTICES.md),
+// Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+// Licensed under the MIT License.
 // Data source: LinkedIn public "jobs-guest" endpoints. No authentication required.
 // Search returns an HTML list of job cards; detail returns a single job's HTML.
 // We parse both with regex (the markup is shallow and stable; a full DOM parser

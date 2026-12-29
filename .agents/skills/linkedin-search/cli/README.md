@@ -1,3 +1,10 @@
+<!--
+Contains code copied or adapted from community-portals
+(https://github.com/ai-job-search-dev/community-portals),
+Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
+
 # linkedin-cli
 
 CLI for searching jobs on LinkedIn's public job listings, for **any country/region**

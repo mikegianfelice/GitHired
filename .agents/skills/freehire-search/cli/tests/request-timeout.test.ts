@@ -1,3 +1,7 @@
+// Contains code copied or adapted from community-portals
+// (ai-job-search-dev/community-portals; see THIRD_PARTY_NOTICES.md),
+// Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+// Licensed under the MIT License.
 import { afterEach, describe, expect, test } from "bun:test";
 import { apiGet } from "../src/helpers";
 

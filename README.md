@@ -324,4 +324,4 @@ Technical Consultant · data systems, automation, AI-assisted workflows
 ## License
 
 MIT — see [LICENSE](LICENSE).
-Portions are copied or adapted from [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Portions are copied or adapted from [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) and [community-portals](https://github.com/ai-job-search-dev/community-portals); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

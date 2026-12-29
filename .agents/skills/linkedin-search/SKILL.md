@@ -15,6 +15,12 @@ enabled: true  # set to false to keep this portal installed but have /scrape ski
 allowed-tools: Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts *)
 ---
 
+<!--
+Contains code copied or adapted from community-portals
+(https://github.com/ai-job-search-dev/community-portals),
+Copyright (c) 2026 Mads Lorentzen and the community-portals contributors.
+Licensed under the MIT License. See THIRD_PARTY_NOTICES.md.
+-->
 # LinkedIn Search Skill
 
 Search live job listings from LinkedIn's public job board for **any country/region**

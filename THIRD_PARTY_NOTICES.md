@@ -3,10 +3,11 @@
 This repository includes code copied or adapted from:
 
 - **[ai-job-search](https://github.com/ai-job-search-dev/ai-job-search)** (MIT License)
+- **[community-portals](https://github.com/ai-job-search-dev/community-portals)** (MIT License)
 
-The files listed below contain code copied or adapted from that project. All other files in GitHired are original to this repository (or otherwise outside that list) and are licensed under this repository's [LICENSE](LICENSE).
+The files listed in each project's section below contain code copied or adapted from that project. Some portal-skill files appear in both sections because they originated in ai-job-search and later moved to community-portals. All other files in GitHired are original to this repository (or otherwise outside those lists) and are licensed under this repository's [LICENSE](LICENSE).
 
-Binary assets and machine-readable config listed here are credited via this file only (file-level comment headers are omitted where unsafe or unsupported). Workflow files under `.github/workflows/` are listed for attribution and were not modified for this notice.
+Binary assets and machine-readable config listed here are credited via this file only (file-level comment headers are omitted where unsafe or unsupported). Workflow files under `.github/workflows/` are listed for attribution and were not modified for this notice. JSON configs and test fixtures whose contents tests depend on are list-only.
 
 ## Files containing ai-job-search code
 
@@ -164,6 +165,49 @@ Binary assets and machine-readable config listed here are credited via this file
 | `tools/upstream_triage.py` | `tools/upstream_triage.py` | ~76% (220/289 lines) |
 | `tools/verify_layout.py` | `tools/verify_layout.py` | ~100% (390/390 lines) |
 | `tools/verify_pdf.py` | `tools/verify_pdf.py` | ~99% (289/292 lines) |
+| `.agents/skills/freehire-search/SKILL.md` | `.agents/skills/freehire-search/SKILL.md` | ~100% (189/189 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/README.md` | `.agents/skills/freehire-search/cli/README.md` | ~100% (73/73 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/package.json` | `.agents/skills/freehire-search/cli/package.json` | ~100% (17/17 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/src/cli.ts` | `.agents/skills/freehire-search/cli/src/cli.ts` | ~99% (268/270 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/src/commands/detail.ts` | `.agents/skills/freehire-search/cli/src/commands/detail.ts` | ~98% (49/50 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/src/commands/search.ts` | `.agents/skills/freehire-search/cli/src/commands/search.ts` | ~99% (172/173 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/src/helpers.ts` | `.agents/skills/freehire-search/cli/src/helpers.ts` | ~99% (269/271 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/cli-flag-validation.test.ts` | `.agents/skills/freehire-search/cli/tests/cli-flag-validation.test.ts` | ~98% (182/185 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/commands.test.ts` | `.agents/skills/freehire-search/cli/tests/commands.test.ts` | ~100% (202/202 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/detail-flags.test.ts` | `.agents/skills/freehire-search/cli/tests/detail-flags.test.ts` | ~100% (62/62 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/helpers.ts` | `.agents/skills/freehire-search/cli/tests/helpers.ts` | ~100% (28/28 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/parsing.test.ts` | `.agents/skills/freehire-search/cli/tests/parsing.test.ts` | ~100% (170/170 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/region-value-warning.test.ts` | `.agents/skills/freehire-search/cli/tests/region-value-warning.test.ts` | ~100% (152/152 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/remote-mode.test.ts` | `.agents/skills/freehire-search/cli/tests/remote-mode.test.ts` | ~100% (78/78 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/request-timeout.test.ts` | `.agents/skills/freehire-search/cli/tests/request-timeout.test.ts` | ~100% (21/21 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/required-search-values.test.ts` | `.agents/skills/freehire-search/cli/tests/required-search-values.test.ts` | ~100% (69/69 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tests/retry-backoff.test.ts` | `.agents/skills/freehire-search/cli/tests/retry-backoff.test.ts` | ~100% (118/118 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/cli/tsconfig.json` | `.agents/skills/freehire-search/cli/tsconfig.json` | ~100% (12/12 lines); also listed under community-portals |
+| `.agents/skills/freehire-search/url-reference.md` | `.agents/skills/freehire-search/url-reference.md` | ~100% (115/115 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/SKILL.md` | `.agents/skills/linkedin-search/SKILL.md` | ~100% (78/78 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/README.md` | `.agents/skills/linkedin-search/cli/README.md` | ~100% (44/44 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/package.json` | `.agents/skills/linkedin-search/cli/package.json` | ~100% (17/17 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/src/cli.ts` | `.agents/skills/linkedin-search/cli/src/cli.ts` | ~100% (186/186 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/src/commands/detail.ts` | `.agents/skills/linkedin-search/cli/src/commands/detail.ts` | ~98% (66/67 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/src/commands/search.ts` | `.agents/skills/linkedin-search/cli/src/commands/search.ts` | ~99% (74/75 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/src/helpers.ts` | `.agents/skills/linkedin-search/cli/src/helpers.ts` | ~99% (227/229 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/cli-flag-validation.test.ts` | `.agents/skills/linkedin-search/cli/tests/cli-flag-validation.test.ts` | ~98% (154/158 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/detail-description-cli.test.ts` | `.agents/skills/linkedin-search/cli/tests/detail-description-cli.test.ts` | ~100% (63/63 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/detail-input.test.ts` | `.agents/skills/linkedin-search/cli/tests/detail-input.test.ts` | ~100% (53/53 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/README.md` | `.agents/skills/linkedin-search/cli/tests/fixtures/README.md` | ~100% (16/16 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/detail-orbis-excerpt.html` | `.agents/skills/linkedin-search/cli/tests/fixtures/detail-orbis-excerpt.html` | ~100% (43/43 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/search-cards.json` | `.agents/skills/linkedin-search/cli/tests/fixtures/search-cards.json` | ~100% (1/1 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/search-cards.provenance.md` | `.agents/skills/linkedin-search/cli/tests/fixtures/search-cards.provenance.md` | ~100% (16/16 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/helpers.ts` | `.agents/skills/linkedin-search/cli/tests/helpers.ts` | ~100% (54/54 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/parsing.test.ts` | `.agents/skills/linkedin-search/cli/tests/parsing.test.ts` | ~99% (249/251 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/remote-mode.test.ts` | `.agents/skills/linkedin-search/cli/tests/remote-mode.test.ts` | ~97% (35/36 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/request-timeout.test.ts` | `.agents/skills/linkedin-search/cli/tests/request-timeout.test.ts` | ~100% (18/18 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/required-query-value.test.ts` | `.agents/skills/linkedin-search/cli/tests/required-query-value.test.ts` | ~97% (34/35 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/retry-backoff.test.ts` | `.agents/skills/linkedin-search/cli/tests/retry-backoff.test.ts` | ~100% (45/45 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tests/search.test.ts` | `.agents/skills/linkedin-search/cli/tests/search.test.ts` | ~98% (47/48 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/cli/tsconfig.json` | `.agents/skills/linkedin-search/cli/tsconfig.json` | ~100% (12/12 lines); also listed under community-portals |
+| `.agents/skills/linkedin-search/url-reference.md` | `.agents/skills/linkedin-search/url-reference.md` | ~100% (30/30 lines); also listed under community-portals |
+
 
 ## ai-job-search license (verbatim)
 
@@ -193,3 +237,79 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Files containing community-portals code
+
+These portal skills previously lived under `.agents/skills/` in ai-job-search and were moved to community-portals. Files that still match the pre-move ai-job-search history are also listed in the ai-job-search table above.
+
+| File in GitHired | Upstream path | Approx. matching lines (meaningful) |
+| --- | --- | --- |
+| `.agents/skills/freehire-search/SKILL.md` | `portals/global/freehire-search/SKILL.md` | ~100% (189/189 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/README.md` | `portals/global/freehire-search/cli/README.md` | ~97% (71/73 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/package.json` | `portals/global/freehire-search/cli/package.json` | ~94% (16/17 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/src/cli.ts` | `portals/global/freehire-search/cli/src/cli.ts` | ~99% (268/270 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/src/commands/detail.ts` | `portals/global/freehire-search/cli/src/commands/detail.ts` | ~62% (31/50 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/src/commands/search.ts` | `portals/global/freehire-search/cli/src/commands/search.ts` | ~99% (171/173 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/src/helpers.ts` | `portals/global/freehire-search/cli/src/helpers.ts` | ~93% (253/271 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/cli-flag-validation.test.ts` | `portals/global/freehire-search/cli/tests/cli-flag-validation.test.ts` | ~98% (182/185 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/commands.test.ts` | `portals/global/freehire-search/cli/tests/commands.test.ts` | ~98% (198/202 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/detail-flags.test.ts` | `portals/global/freehire-search/cli/tests/detail-flags.test.ts` | ~100% (62/62 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/helpers.ts` | `portals/global/freehire-search/cli/tests/helpers.ts` | ~100% (28/28 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/parsing.test.ts` | `portals/global/freehire-search/cli/tests/parsing.test.ts` | ~100% (170/170 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/region-value-warning.test.ts` | `portals/global/freehire-search/cli/tests/region-value-warning.test.ts` | ~100% (152/152 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/remote-mode.test.ts` | `portals/global/freehire-search/cli/tests/remote-mode.test.ts` | ~100% (78/78 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/request-timeout.test.ts` | `portals/global/freehire-search/cli/tests/request-timeout.test.ts` | ~90% (19/21 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/required-search-values.test.ts` | `portals/global/freehire-search/cli/tests/required-search-values.test.ts` | ~100% (69/69 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tests/retry-backoff.test.ts` | `portals/global/freehire-search/cli/tests/retry-backoff.test.ts` | ~100% (118/118 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/cli/tsconfig.json` | `portals/global/freehire-search/cli/tsconfig.json` | ~100% (12/12 lines); also listed under ai-job-search |
+| `.agents/skills/freehire-search/url-reference.md` | `portals/global/freehire-search/url-reference.md` | ~97% (112/115 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/SKILL.md` | `portals/global/linkedin-search/SKILL.md` | ~96% (75/78 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/README.md` | `portals/global/linkedin-search/cli/README.md` | ~100% (44/44 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/package.json` | `portals/global/linkedin-search/cli/package.json` | ~94% (16/17 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/src/cli.ts` | `portals/global/linkedin-search/cli/src/cli.ts` | ~100% (185/186 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/src/commands/detail.ts` | `portals/global/linkedin-search/cli/src/commands/detail.ts` | ~96% (64/67 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/src/commands/search.ts` | `portals/global/linkedin-search/cli/src/commands/search.ts` | ~99% (74/75 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/src/helpers.ts` | `portals/global/linkedin-search/cli/src/helpers.ts` | ~92% (211/229 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/cli-flag-validation.test.ts` | `portals/global/linkedin-search/cli/tests/cli-flag-validation.test.ts` | ~97% (153/158 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/detail-description-cli.test.ts` | `portals/global/linkedin-search/cli/tests/detail-description-cli.test.ts` | ~100% (63/63 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/detail-input.test.ts` | `portals/global/linkedin-search/cli/tests/detail-input.test.ts` | ~100% (53/53 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/README.md` | `portals/global/linkedin-search/cli/tests/fixtures/README.md` | ~100% (16/16 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/detail-orbis-excerpt.html` | `portals/global/linkedin-search/cli/tests/fixtures/detail-orbis-excerpt.html` | ~100% (43/43 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/search-cards.json` | `portals/global/linkedin-search/cli/tests/fixtures/search-cards.json` | ~100% (1/1 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/fixtures/search-cards.provenance.md` | `portals/global/linkedin-search/cli/tests/fixtures/search-cards.provenance.md` | ~100% (16/16 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/helpers.ts` | `portals/global/linkedin-search/cli/tests/helpers.ts` | ~96% (52/54 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/parsing.test.ts` | `portals/global/linkedin-search/cli/tests/parsing.test.ts` | ~98% (245/251 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/remote-mode.test.ts` | `portals/global/linkedin-search/cli/tests/remote-mode.test.ts` | ~97% (35/36 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/request-timeout.test.ts` | `portals/global/linkedin-search/cli/tests/request-timeout.test.ts` | ~89% (16/18 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/required-query-value.test.ts` | `portals/global/linkedin-search/cli/tests/required-query-value.test.ts` | ~97% (34/35 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/retry-backoff.test.ts` | `portals/global/linkedin-search/cli/tests/retry-backoff.test.ts` | ~100% (45/45 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tests/search.test.ts` | `portals/global/linkedin-search/cli/tests/search.test.ts` | ~98% (47/48 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/cli/tsconfig.json` | `portals/global/linkedin-search/cli/tsconfig.json` | ~100% (12/12 lines); also listed under ai-job-search |
+| `.agents/skills/linkedin-search/url-reference.md` | `portals/global/linkedin-search/url-reference.md` | ~100% (30/30 lines); also listed under ai-job-search |
+
+## community-portals license (verbatim)
+
+The complete text of the upstream LICENSE file follows:
+
+```
+MIT License
+
+Copyright (c) 2026 Mads Lorentzen and the community-portals contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
