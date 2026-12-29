@@ -19,7 +19,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/brand/android-chrome-512x512.png" />
   <meta name="theme-color" content="#FFFFFF" />
   <meta property="og:image" content="https://githired.ca/assets/brand/android-chrome-512x512.png" />
-  <link rel="stylesheet" href="styles.css?v=20261229v1" />
+  <link rel="stylesheet" href="styles.css?v=20261229v2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -82,12 +82,14 @@
   <main id="main">
     <!-- Compact job-search-first hero -->
     <section class="hero hero-compact wrap" id="view-hero-browse">
-      <h1>Find Canadian tech jobs that actually fit</h1>
+      <h1>
+        Find Canadian tech jobs that actually fit
+        <span class="hero-salary" id="hero-salary" data-state="pending" aria-hidden="true"></span>
+      </h1>
       <p class="lede lede-compact">
         Verified listings from employer career pages — search in your browser. No account required.
       </p>
       <p class="snapshot-meta" id="snapshot-meta" aria-live="polite">Loading jobs…</p>
-      <p class="snapshot-salary" id="snapshot-salary" hidden></p>
     </section>
 
     <!-- BROWSE VIEW -->
@@ -411,7 +413,7 @@
 
   <script src="match-engine.js?v=20261111a"></script>
   <script src="resume.js?v=20261111a"></script>
-  <script src="app.js?v=20261229v1" defer></script>
+  <script src="app.js?v=20261229v2" defer></script>
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "604c685c7f7442f7b5110f06b400c410"}'></script>
 </body>
 </html>

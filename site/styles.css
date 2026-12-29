@@ -403,8 +403,51 @@ body.menu-open {
 .hero-compact h1 {
   margin: 0 0 0.4rem;
   font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
+  color: var(--text);
+}
+
+/* Second headline line: reserve height while jobs load, then collapse if empty. */
+.hero-compact h1 .hero-salary {
+  display: block;
+  margin-top: 0.15em;
+  font-size: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: var(--text);
+}
+
+.hero-compact h1 .hero-salary[data-state="pending"] {
+  visibility: hidden;
+  min-height: 1.2em;
+}
+
+.hero-compact h1 .hero-salary[data-state="empty"] {
+  display: none;
+  min-height: 0;
+}
+
+.hero-compact h1 .hero-salary-label {
+  color: var(--text);
+}
+
+.hero-compact h1 .hero-salary-value {
+  white-space: nowrap;
+}
+
+.hero-compact h1 .hero-salary-amount {
+  color: var(--green-deep); /* #168A43 — ≥3:1 on white / surface */
+}
+
+.hero-compact h1 .hero-salary-currency {
+  font-size: 0.55em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  vertical-align: 0.12em;
 }
 
 .lede-compact {
@@ -419,18 +462,6 @@ body.menu-open {
   font-family: var(--font);
   font-size: 0.88rem;
   color: var(--green-deep);
-}
-
-.hero-compact .snapshot-salary {
-  margin: 0.2rem 0 0;
-  font-family: var(--font);
-  font-size: 0.88rem;
-  line-height: 1.25;
-  color: var(--green-deep);
-}
-
-.hero-compact .snapshot-salary-amount {
-  font-weight: 600;
 }
 
 .eyebrow {

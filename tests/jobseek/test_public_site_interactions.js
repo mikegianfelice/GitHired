@@ -127,10 +127,7 @@ describe("averageAdvertisedSalaryCad behaviour", () => {
     assert.equal(averageAdvertisedSalaryCad(jobs, 1.4), 125000);
     // Invalid fx falls back to DEFAULT_FX 1.35 → USD mid 135000; avg round((110000+135000)/2)=122500
     assert.equal(averageAdvertisedSalaryCad(jobs, 0), 122500);
-    assert.equal(
-      formatAverageSalaryLine(185831),
-      "Average advertised salary: $185,831 CAD"
-    );
+    assert.equal(formatAverageSalaryLine(185915), "Average salary: $185,915");
   });
 
   it("returns null when no jobs qualify so the header line stays hidden", () => {
@@ -148,15 +145,25 @@ describe("averageAdvertisedSalaryCad behaviour", () => {
     assert.equal(formatAverageSalaryLine(Number.NaN), null);
   });
 
-  it("wires a hidden snapshot-salary element under the job count line", () => {
-    assert.match(indexHtml, /id="snapshot-meta"/);
-    assert.match(indexHtml, /id="snapshot-salary"/);
-    const metaIdx = indexHtml.indexOf('id="snapshot-meta"');
-    const salaryIdx = indexHtml.indexOf('id="snapshot-salary"');
-    assert.ok(salaryIdx > metaIdx);
-    assert.match(indexHtml, /class="snapshot-salary"[^>]*\bhidden\b/);
+  it("puts the salary in the hero h1 as a second line above the lede", () => {
+    assert.match(indexHtml, /id="hero-salary"/);
+    assert.doesNotMatch(indexHtml, /id="snapshot-salary"/);
+    const heroStart = indexHtml.indexOf('id="view-hero-browse"');
+    const heroEnd = indexHtml.indexOf("</section>", heroStart);
+    const hero = indexHtml.slice(heroStart, heroEnd);
+    const h1Start = hero.indexOf("<h1");
+    const h1End = hero.indexOf("</h1>") + "</h1>".length;
+    const h1 = hero.slice(h1Start, h1End);
+    assert.match(h1, /Find Canadian tech jobs that actually fit/);
+    assert.match(h1, /id="hero-salary"/);
+    assert.match(h1, /data-state="pending"/);
+    assert.ok(h1.indexOf("hero-salary") < hero.indexOf("lede-compact"));
+    assert.ok(hero.indexOf("lede-compact") < hero.indexOf("snapshot-meta"));
     assert.match(appJs, /renderAverageSalary\(jobs, fx\)/);
-    assert.match(stylesCss, /snapshot-salary-amount/);
+    assert.match(appJs, /Average salary:/);
+    assert.match(stylesCss, /\.hero-salary-amount/);
+    assert.match(stylesCss, /white-space:\s*nowrap/);
+    assert.match(stylesCss, /--green-deep/);
   });
 });
 

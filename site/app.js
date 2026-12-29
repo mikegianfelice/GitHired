@@ -10,7 +10,7 @@
 
   const els = {
     meta: document.getElementById("snapshot-meta"),
-    salaryMeta: document.getElementById("snapshot-salary"),
+    salaryHeadline: document.getElementById("hero-salary"),
     list: document.getElementById("job-list"),
     empty: document.getElementById("empty-state"),
     error: document.getElementById("error-state"),
@@ -154,28 +154,46 @@
     if (amountCad == null) return null;
     const n = Math.round(Number(amountCad));
     if (!Number.isFinite(n) || n <= 0) return null;
-    return `Average advertised salary: $${n.toLocaleString("en-CA")} CAD`;
+    return `Average salary: $${n.toLocaleString("en-CA")}`;
+  }
+
+  function setSalaryHeadlineEmpty() {
+    if (!els.salaryHeadline) return;
+    els.salaryHeadline.replaceChildren();
+    els.salaryHeadline.dataset.state = "empty";
+    els.salaryHeadline.setAttribute("aria-hidden", "true");
   }
 
   function renderAverageSalary(jobList, fxRate) {
-    if (!els.salaryMeta) return;
+    if (!els.salaryHeadline) return;
     const avg = averageAdvertisedSalaryCad(jobList, fxRate);
     const label = formatAverageSalaryLine(avg);
     if (!label) {
-      els.salaryMeta.hidden = true;
-      els.salaryMeta.replaceChildren();
+      setSalaryHeadlineEmpty();
       return;
     }
     const amount = `$${avg.toLocaleString("en-CA")}`;
-    const strong = document.createElement("span");
-    strong.className = "snapshot-salary-amount";
-    strong.textContent = amount;
-    els.salaryMeta.replaceChildren(
-      document.createTextNode("Average advertised salary: "),
-      strong,
-      document.createTextNode(" CAD")
+    const labelEl = document.createElement("span");
+    labelEl.className = "hero-salary-label";
+    labelEl.textContent = "Average salary:";
+    const amountEl = document.createElement("span");
+    amountEl.className = "hero-salary-amount";
+    amountEl.textContent = amount;
+    const currencyEl = document.createElement("span");
+    currencyEl.className = "hero-salary-currency";
+    currencyEl.textContent = " CAD";
+    const valueEl = document.createElement("span");
+    valueEl.className = "hero-salary-value";
+    valueEl.append(amountEl, currencyEl);
+    // Leading/mid spaces keep SR gaps and allow wrap between label and amount.
+    els.salaryHeadline.replaceChildren(
+      document.createTextNode(" "),
+      labelEl,
+      document.createTextNode(" "),
+      valueEl
     );
-    els.salaryMeta.hidden = false;
+    els.salaryHeadline.dataset.state = "ready";
+    els.salaryHeadline.removeAttribute("aria-hidden");
   }
 
   function on(el, type, handler, options) {
@@ -910,10 +928,7 @@
     } catch (err) {
       console.error(err);
       els.meta.textContent = "Could not load jobs right now.";
-      if (els.salaryMeta) {
-        els.salaryMeta.hidden = true;
-        els.salaryMeta.replaceChildren();
-      }
+      setSalaryHeadlineEmpty();
       els.error.hidden = false;
       els.empty.hidden = true;
       els.count.textContent = "";
