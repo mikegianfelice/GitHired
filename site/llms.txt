@@ -19,7 +19,7 @@ Terms: https://githired.ca/terms
 ## How AI agents should connect
 
 1. Prefer MCP Streamable HTTP at `https://api.githired.ca/mcp` (no API key).
-2. Cursor: official one-click install deeplink is published on https://githired.ca/agents
+2. Grok Build: official one-click install deeplink is published on https://githired.ca/agents
 3. Claude / ChatGPT: add a custom remote connector/plugin with the same URL (no third-party one-click).
 4. Or use the REST API documented at https://githired.ca/developers
 
@@ -68,5 +68,5 @@ Read-only. No authentication required for normal use. Rate limited (~120 req/min
 - Ambiguous geography without explicit Canada or worldwide-remote evidence stays out of the public confirmed set. Explicit worldwide-remote is included as `remote_scope=global` (see Data methodology).
 - Match scores are deterministic relevance, not hiring decisions or LLM judgments. Contextual ranking is opt-in only; legacy remains the default.
 - Publishing an MCP server does not guarantee automatic discovery by ChatGPT/Claude.
-- Directory packages live in-repo under `plugins/` (Cursor + OpenAI); registry metadata is `server.json` / `docs/mcp-registry-prep.md`.
+- Directory packages live in-repo under `plugins/` (Grok Build + OpenAI); registry metadata is `server.json` / `docs/mcp-registry-prep.md`.
 - Do not auto-apply to jobs via GitHired.

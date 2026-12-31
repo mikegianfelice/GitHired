@@ -35,12 +35,12 @@
 | ----------------- | ---------------- |
 | Confirmed Canada-eligible engineering listings | Your tracks, city, salary floor, digests |
 | Search, salary slider, and filters in the browser | `githired discover` → `enrich` → `rank` → `jobs` |
-| REST: `https://api.githired.ca` · MCP: `https://api.githired.ca/mcp` | Cursor `/apply` CV + cover letter (with your approval) |
+| REST: `https://api.githired.ca` · MCP: `https://api.githired.ca/mcp` | Grok Build `/apply` CV + cover letter (with your approval) |
 | Optional **Find My Matches** (local résumé / profile) | Private SQLite + profile on your machine |
 
 ### Connect an AI agent (MCP)
 
-One-click for **Cursor** (official deeplink) and copyable setup for Claude / ChatGPT:
+One-click for **Grok Build** (official deeplink) and copyable setup for Claude / ChatGPT:
 
 **https://githired.ca/agents** · Registry / directory packaging: [`docs/mcp-distribution-report.md`](docs/mcp-distribution-report.md)
 
@@ -115,7 +115,7 @@ Stop re-running the same LinkedIn and careers-page searches. GitHired pulls publ
 | Greenhouse, Lever, Ashby, Workable, Rippling, Workday guest boards, RSS | Invented Canadian eligibility |
 | Deterministic ranking with no API key | Auto-submitted applications |
 | Optional LLM stage-2 + email digest | Affiliate “apply” spam in your confirmed list |
-| Cursor `/apply` for tailored CV + cover letter | A black-box scrape of LinkedIn’s ToS |
+| Grok Build `/apply` for tailored CV + cover letter | A black-box scrape of LinkedIn’s ToS |
 
 Built by **[Michael Gianfelice](https://www.linkedin.com/in/michaelgianfelice/)** — Toronto engineer and technical consultant.
 
@@ -166,7 +166,7 @@ Or clone without forking: `git clone https://github.com/mikegianfelice/GitHired.
 | | |
 | --- | --- |
 | **Python 3.10+** | Required (`brew install python@3.11` if macOS `python3` is 3.9) |
-| **Cursor** *(recommended)* | Agent workflows via `.cursor/` skills |
+| **Grok Build** *(recommended)* | Agent workflows via `.cursor/` skills |
 | **LLM / SerpAPI** *(optional)* | Stage-2 ranking / paid LinkedIn index only |
 | **Bun / LaTeX** *(optional)* | Portal CLIs / `/apply` PDF compile |
 
@@ -267,7 +267,7 @@ githired prepare <job_id>   # briefing only — never drafts or submits
 | `migrate` / `import-seen` / `import-alerts` | Legacy + LinkedIn alert import |
 | `sync-application` | Record an application into SQLite |
 
-### Agent workflows (Cursor)
+### Agent workflows (Grok Build)
 
 | Command | What it does |
 | ------- | ------------ |

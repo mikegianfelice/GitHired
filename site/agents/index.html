@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GitHired for AI Agents — MCP</title>
-  <meta name="description" content="Give your AI agent access to Canadian tech jobs via GitHired's free remote MCP server. One-click Cursor install, Claude and ChatGPT setup." />
+  <meta name="description" content="Give your AI agent access to Canadian tech jobs via GitHired's free remote MCP server. One-click Grok Build install, Claude and ChatGPT setup." />
   <link rel="canonical" href="https://githired.ca/agents" />
   <meta property="og:title" content="GitHired for AI Agents" />
   <meta property="og:url" content="https://githired.ca/agents" />
-  <meta property="og:description" content="Connect Cursor, Claude, or ChatGPT to Canada-eligible tech jobs via MCP." />
+  <meta property="og:description" content="Connect Grok Build, Claude, or ChatGPT to Canada-eligible tech jobs via MCP." />
   <link rel="icon" href="../assets/brand/githired-mark.svg?v=20261115v3" type="image/svg+xml" />
   <link rel="icon" href="../assets/brand/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32x32.png" />
@@ -91,7 +91,7 @@
     <p class="eyebrow">MCP · Free · No account · Read-only</p>
     <h1>Give your AI agent access to Canadian tech jobs</h1>
     <p class="lede lede-compact">
-      Connect Cursor, Claude, ChatGPT, or any MCP-compatible client to GitHired’s
+      Connect Grok Build, Claude, ChatGPT, or any MCP-compatible client to GitHired’s
       live Canada-eligible job dataset — original employer apply links, advertised
       salaries only, no résumé upload.
     </p>
@@ -101,19 +101,19 @@
     </p>
 
     <div class="docs-actions" role="group" aria-label="Quick actions">
-      <!-- Official Cursor deeplink: https://cursor.com/docs/mcp/install-links -->
+      <!-- Official Grok Build deeplink: https://cursor.com/docs/mcp/install-links -->
       <a
         class="docs-btn docs-btn-primary"
         href="cursor://anysphere.cursor-deeplink/mcp/install?name=githired&amp;config=eyJ1cmwiOiJodHRwczovL2FwaS5naXRoaXJlZC5jYS9tY3AifQ=="
-      >Connect to Cursor</a>
+      >Connect to Grok Build</a>
       <button type="button" class="docs-btn docs-btn-accent" data-copy="mcp-url">Copy MCP URL</button>
       <button type="button" class="docs-btn docs-btn-accent" data-copy="mcp-config">Copy MCP config</button>
       <a class="docs-btn docs-btn-secondary" href="../developers/">REST API docs</a>
     </div>
     <p class="docs-note">
-      The Cursor button uses Cursor’s official MCP install deeplink
+      The Grok Build button uses Grok Build’s official MCP install deeplink
       (<code>cursor://anysphere.cursor-deeplink/mcp/install</code>).
-      Cursor prompts before installing. No authentication is required for GitHired.
+      Grok Build prompts before installing. No authentication is required for GitHired.
     </p>
 
     <section aria-labelledby="endpoint-heading">
@@ -128,11 +128,11 @@
     <section aria-labelledby="install-heading">
       <h2 id="install-heading">Installation</h2>
 
-      <h3>Cursor (one-click)</h3>
+      <h3>Grok Build (one-click)</h3>
       <ol>
-        <li>Click <strong>Connect to Cursor</strong> above (or paste the deeplink into your browser).</li>
-        <li>Approve the install prompt in Cursor.</li>
-        <li>Ask Cursor something like the example prompts below.</li>
+        <li>Click <strong>Connect to Grok Build</strong> above (or paste the deeplink into your browser).</li>
+        <li>Approve the install prompt in Grok Build.</li>
+        <li>Ask Grok Build something like the example prompts below.</li>
       </ol>
       <p>Manual config (<code>~/.cursor/mcp.json</code> or project <code>.cursor/mcp.json</code>):</p>
       <pre class="code-block" id="mcp-config-block"><code>{
@@ -237,7 +237,7 @@
     <section aria-labelledby="troubleshoot-heading">
       <h2 id="troubleshoot-heading">Troubleshooting</h2>
       <ul>
-        <li><strong>Cursor deeplink does nothing</strong> — update Cursor, or paste the JSON config into <code>~/.cursor/mcp.json</code> and reload MCP.</li>
+        <li><strong>Grok Build deeplink does nothing</strong> — update Grok Build, or paste the JSON config into <code>~/.cursor/mcp.json</code> and reload MCP.</li>
         <li><strong>Tools missing</strong> — confirm the server shows as connected in MCP settings; retry <code>initialize</code> / refresh tools.</li>
         <li><strong>Empty results</strong> — broaden keywords; salary filters only match employer-advertised annual base.</li>
         <li><strong>HTTP 429</strong> — slow down; limit is about 120 requests/minute/IP.</li>
@@ -249,10 +249,10 @@
     <section aria-labelledby="directories-heading">
       <h2 id="directories-heading">Directories &amp; discovery</h2>
       <ul>
-        <li><strong>Use now (no install of this repo):</strong> paste <code>https://api.githired.ca/mcp</code> or use <strong>Connect to Cursor</strong> above.</li>
+        <li><strong>Use now (no install of this repo):</strong> paste <code>https://api.githired.ca/mcp</code> or use <strong>Connect to Grok Build</strong> above.</li>
         <li><strong>Official MCP Registry:</strong> metadata prepared as <code>ca.githired/jobs</code> — publication needs domain (or GitHub) authentication by the owner. See <a href="https://github.com/mikegianfelice/GitHired/blob/main/docs/mcp-registry-prep.md">docs/mcp-registry-prep.md</a>.</li>
         <li><strong>ChatGPT / Codex directory:</strong> package ready under <code>plugins/openai-githired/</code>; requires OpenAI identity verification and portal submission (not auto-approved).</li>
-        <li><strong>Cursor Marketplace:</strong> plugin package under <code>plugins/githired/</code>; submit at <a href="https://cursor.com/marketplace/publish">cursor.com/marketplace/publish</a> (manual review).</li>
+        <li><strong>Grok Build Marketplace:</strong> plugin package under <code>plugins/githired/</code>; submit at <a href="https://cursor.com/marketplace/publish">cursor.com/marketplace/publish</a> (manual review).</li>
       </ul>
     </section>
 

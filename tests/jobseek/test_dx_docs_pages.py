@@ -1,4 +1,4 @@
-"""Guards for agent/developer DX pages and Cursor install deeplink."""
+"""Guards for agent/developer DX pages and Grok Build install deeplink."""
 
 from __future__ import annotations
 
@@ -23,6 +23,9 @@ class DxDocsPagesTests(unittest.TestCase):
     def test_agents_page_has_official_cursor_deeplink(self) -> None:
         html = AGENTS.read_text(encoding="utf-8")
         self.assertIn("Give your AI agent access to Canadian tech jobs", html)
+        self.assertIn("Connect to Grok Build", html)
+        self.assertIn("Grok Build (one-click)", html)
+        self.assertNotIn("Connect to Cursor", html)
         self.assertIn(
             "cursor://anysphere.cursor-deeplink/mcp/install?name=githired&amp;config=",
             html,
