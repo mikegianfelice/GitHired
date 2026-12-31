@@ -60,6 +60,8 @@ _DIRECT_ATS_SUFFIXES = (
     "teamtailor.com",
     "avature.net",
     "ea.com",
+    "phenompeople.com",
+    "eightfold.ai",
 )
 
 _AGGREGATOR_HOSTS = (

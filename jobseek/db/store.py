@@ -637,7 +637,7 @@ class Database:
 
         providers = [p.strip().lower() for p in (ats_providers or ()) if str(p).strip()]
         select_cols = (
-            "ats_job_id, description, description_complete, "
+            "ats_job_id, title, description, description_complete, "
             "description_fetched_at, location_raw, description_hash, url, apply_url"
         )
         if ats_job_ids:

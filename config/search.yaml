@@ -172,6 +172,19 @@ sources:
   avature_min_interval_s: 0.75
   teamtailor: true
   teamtailor_min_interval_s: 0.5
+  successfactors_rss: true
+  successfactors_rss_min_interval_s: 2.0
+  successfactors_rss_list_budget_s: 120
+  successfactors_html: true
+  successfactors_html_min_interval_s: 2.0
+  successfactors_html_list_budget_s: 240
+  eightfold: true
+  eightfold_min_interval_s: 2.0
+  eightfold_list_budget_s: 240
+  phenom: true
+  phenom_min_interval_s: 2.0
+  phenom_list_budget_s: 240
+  sitemap_min_interval_s: 2.0
   company_concurrency: 4
   workday_company_concurrency: 3
   enrich_concurrency: 4

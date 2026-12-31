@@ -7,13 +7,17 @@ from typing import Any
 from jobseek.adapters.amazon import AmazonAdapter
 from jobseek.adapters.ashby import AshbyAdapter
 from jobseek.adapters.avature import AvatureAdapter
+from jobseek.adapters.eightfold import EightfoldAdapter
 from jobseek.adapters.gem import GemAdapter
 from jobseek.adapters.greenhouse import GreenhouseAdapter
 from jobseek.adapters.lever import LeverAdapter
+from jobseek.adapters.phenom import PhenomAdapter
 from jobseek.adapters.rippling import RipplingAdapter
 from jobseek.adapters.paradox import ParadoxAdapter
 from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
 from jobseek.adapters.rss import RssAdapter
+from jobseek.adapters.successfactors_html import SuccessFactorsHtmlAdapter
+from jobseek.adapters.successfactors_rss import SuccessFactorsRssAdapter
 from jobseek.adapters.teamtailor import TeamtailorAdapter
 from jobseek.adapters.workable import WorkableAdapter
 from jobseek.adapters.workday import WorkdayAdapter
@@ -47,6 +51,10 @@ COMPANY_ADAPTERS: dict[str, type] = {
     "amazon": AmazonAdapter,
     "avature": AvatureAdapter,
     "teamtailor": TeamtailorAdapter,
+    "successfactors_rss": SuccessFactorsRssAdapter,
+    "successfactors_html": SuccessFactorsHtmlAdapter,
+    "eightfold": EightfoldAdapter,
+    "phenom": PhenomAdapter,
     "gem": GemAdapter,
     "workday": WorkdayAdapter,
 }

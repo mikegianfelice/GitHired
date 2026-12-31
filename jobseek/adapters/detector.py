@@ -22,6 +22,7 @@ KNOWN_ATS_APEXES = {
     "amazon.jobs": "amazon",
     "teamtailor.com": "teamtailor",
     "avature.net": "avature",
+    "eightfold.ai": "eightfold",
 }
 
 _GH_BOARD = re.compile(
@@ -125,6 +126,10 @@ def classify_host(url: str) -> Detection | None:
     if host.endswith(".ea.com") or host == "jobs.ea.com":
         token = _token_from_url("avature", url)
         return Detection("avature", token, url, "high" if token else "medium")
+    # Eightfold career hosts (apply.careers.microsoft.com, careers.qualcomm.com).
+    if "/careers/sitemap.xml" in url or "domain=microsoft.com" in url or "domain=qualcomm.com" in url:
+        if "microsoft" in host or "qualcomm" in host or host.endswith("eightfold.ai"):
+            return Detection("eightfold", host, url, "medium")
     for apex, provider in KNOWN_ATS_APEXES.items():
         # Exact apex or real subdomain. Reject lookalikes.
         if not (host == apex or host.endswith("." + apex)):

@@ -14,14 +14,18 @@ from jobseek.adapters.ashby import AshbyAdapter
 from jobseek.adapters.avature import AvatureAdapter
 from jobseek.adapters.base import AdapterResult
 from jobseek.adapters.detector import detect_careers_page
+from jobseek.adapters.eightfold import EightfoldAdapter
 from jobseek.adapters.gem import GemAdapter
 from jobseek.adapters.greenhouse import GreenhouseAdapter
 from jobseek.adapters.lever import LeverAdapter
 from jobseek.adapters.linkedin_compliant import LinkedInSearchIndexAdapter
+from jobseek.adapters.phenom import PhenomAdapter
 from jobseek.adapters.rippling import RipplingAdapter
 from jobseek.adapters.rss import RssAdapter
 from jobseek.adapters.paradox import ParadoxAdapter
 from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
+from jobseek.adapters.successfactors_html import SuccessFactorsHtmlAdapter
+from jobseek.adapters.successfactors_rss import SuccessFactorsRssAdapter
 from jobseek.adapters.teamtailor import TeamtailorAdapter
 from jobseek.adapters.workable import WorkableAdapter
 from jobseek.adapters.freehire import FreehireAdapter, default_freehire_queries
@@ -48,6 +52,10 @@ ADAPTERS = {
     "amazon": AmazonAdapter,
     "avature": AvatureAdapter,
     "teamtailor": TeamtailorAdapter,
+    "successfactors_rss": SuccessFactorsRssAdapter,
+    "successfactors_html": SuccessFactorsHtmlAdapter,
+    "eightfold": EightfoldAdapter,
+    "phenom": PhenomAdapter,
 }
 
 _FETCHABLE_ATS = tuple(ADAPTERS.keys())
@@ -83,6 +91,10 @@ def _source_status(sources: dict[str, Any], settings: Settings) -> dict[str, Any
         "amazon",
         "avature",
         "teamtailor",
+        "successfactors_rss",
+        "successfactors_html",
+        "eightfold",
+        "phenom",
         "gem",
         "career_pages",
     ):
@@ -333,6 +345,25 @@ def run_discover(
                     client,
                     min_interval_s=float(sources.get("teamtailor_min_interval_s") or 0.5),
                 )
+            elif name in (
+                "successfactors_rss",
+                "successfactors_html",
+                "eightfold",
+                "phenom",
+            ):
+                # Dedicated polite client (≥2s, max_retries=0); do not share the
+                # fast discover client (would retry 429 and under-throttle).
+                adapter_instances[name] = cls(
+                    min_interval_s=float(
+                        sources.get(f"{name}_min_interval_s")
+                        or sources.get("sitemap_min_interval_s")
+                        or 2.0
+                    ),
+                    list_budget_s=_f(
+                        f"{name}_list_budget_s",
+                        120.0 if mode_norm == "quick" else 240.0,
+                    ),
+                )
             else:
                 adapter_instances[name] = cls(client)
 
@@ -450,6 +481,33 @@ def run_discover(
                     # rows) so migration does not re-download every detail.
                     cache = db.employer_description_cache(company=company_name)
                     result = adapter.fetch_company(company, description_cache=cache)
+                elif ats in ("eightfold", "phenom", "successfactors_html"):
+                    cache = db.employer_description_cache(
+                        company=company_name, ats_providers=(ats,)
+                    )
+                    known_titles: set[str] | None = None
+                    dedupe_names = company.get("dedupe_against_companies") or []
+                    if isinstance(dedupe_names, list) and dedupe_names:
+                        known_titles = set()
+                        for sibling in dedupe_names:
+                            sib = str(sibling).strip()
+                            if not sib:
+                                continue
+                            sib_cache = db.employer_description_cache(company=sib)
+                            for entry in sib_cache.values():
+                                title = entry.get("title")
+                                if title:
+                                    known_titles.add(str(title))
+                    if ats == "successfactors_html":
+                        result = adapter.fetch_company(
+                            company,
+                            description_cache=cache,
+                            known_titles=known_titles,
+                        )
+                    else:
+                        result = adapter.fetch_company(
+                            company, description_cache=cache
+                        )
                 else:
                     result = adapter.fetch_company(company)
             except Exception as exc:  # noqa: BLE001

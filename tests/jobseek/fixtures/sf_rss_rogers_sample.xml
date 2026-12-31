@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Careers at Rogers</title>
+    <item>
+      <title>Software Engineer (Toronto, ON, CA)</title>
+      <description><![CDATA[<p>Build platforms in Toronto. Compensation CAD $120,000–$150,000 annually.</p>]]></description>
+      <link>https://jobs.rogers.com/job/Toronto-Software-Engineer-ON/12345/</link>
+      <guid>12345</guid>
+      <g:id>12345</g:id>
+      <g:location>Toronto, ON, CA</g:location>
+      <g:salary>100</g:salary>
+      <g:expiration_date>2027-01-31</g:expiration_date>
+    </item>
+    <item>
+      <title>Account Executive (New York, NY, US)</title>
+      <description><![CDATA[<p>US only role.</p>]]></description>
+      <link>https://jobs.rogers.com/job/New-York-Account-Executive-NY/999/</link>
+      <guid>999</guid>
+      <g:id>999</g:id>
+      <g:location>New York, NY, US</g:location>
+    </item>
+  </channel>
+</rss>
