@@ -151,6 +151,8 @@ JOB_COLUMN_MIGRATIONS = [
     ("salary_period", "ALTER TABLE jobs ADD COLUMN salary_period TEXT"),
     ("salary_source", "ALTER TABLE jobs ADD COLUMN salary_source TEXT"),
     ("salary_interval", "ALTER TABLE jobs ADD COLUMN salary_interval TEXT"),
+    # ATS department/team for bare Engineer software-context matching.
+    ("department", "ALTER TABLE jobs ADD COLUMN department TEXT"),
 ]
 
 SCORE_COLUMN_MIGRATIONS = [

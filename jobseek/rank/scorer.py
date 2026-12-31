@@ -186,7 +186,7 @@ def score_deterministic(
             hard_filter=hard,
         )
 
-    track = match_track(job.get("title") or "", search_cfg)
+    track = match_track(job.get("title") or "", search_cfg, job=job)
     elig = hard.eligibility or "UNCERTAIN"
     canada = {
         "ELIGIBLE": 100.0,
@@ -227,7 +227,9 @@ def score_deterministic(
     desc = f"{job.get('title') or ''}\n{job.get('description') or ''}".casefold()
     tokens = _skill_tokens(profile)
     hits = [t for t in tokens if t.casefold() in desc]
-    title_on_track = title_matches_selected_tracks(job.get("title") or "", search_cfg)
+    title_on_track = title_matches_selected_tracks(
+        job.get("title") or "", search_cfg, job=job
+    )
     if not is_profile_complete_for_skills(profile):
         skills_score = 50.0
         skills_note = "incomplete profile — skill score neutral (title/location still ranked)"

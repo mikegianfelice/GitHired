@@ -385,7 +385,14 @@ def run_discover(
                     title = getattr(job, "title", None) or (
                         job.get("title") if isinstance(job, dict) else ""
                     )
-                    if title_matches_selected_tracks(str(title or ""), search):
+                    job_dict = (
+                        job.to_dict()
+                        if hasattr(job, "to_dict")
+                        else (job if isinstance(job, dict) else None)
+                    )
+                    if title_matches_selected_tracks(
+                        str(title or ""), search, job=job_dict
+                    ):
                         summary["timing"]["first_relevant_listing_s"] = elapsed
 
         def _process_company(company: dict[str, Any]) -> dict[str, Any]:

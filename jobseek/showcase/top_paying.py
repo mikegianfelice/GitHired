@@ -325,7 +325,7 @@ def select_top_paying_jobs(
         if not title or not company:
             continue
 
-        track = match_track(title, cfg)
+        track = match_track(title, cfg, job=job)
         if not track.matched:
             continue
 

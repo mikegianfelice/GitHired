@@ -546,7 +546,7 @@ def run_enrich(
     claimed_track = sum(
         1
         for r in claimed
-        if title_matches_selected_tracks(str(r.get("title") or ""), search)
+        if title_matches_selected_tracks(str(r.get("title") or ""), search, job=r)
     )
     summary["claimed_track_relevant"] = claimed_track
     summary["claimed_irrelevant"] = max(0, len(claimed) - claimed_track)

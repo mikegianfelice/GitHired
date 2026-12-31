@@ -264,7 +264,7 @@ def apply_hard_filters(
     reasons: list[str] = []
     evidence: list[str] = []
 
-    track = match_track(job.get("title") or "", search_cfg)
+    track = match_track(job.get("title") or "", search_cfg, job=job)
     if not track.matched:
         # Off-track titles are irrelevant — not "uncertain Canadian eligibility".
         return HardFilterResult(

@@ -6,6 +6,12 @@ companies:
   board_token: 1password
   enabled: true
   notes: 'Validated 2026-10-29: ashby/1password → 88 jobs (https://api.ashbyhq.com/posting-api/job-board/1password)'
+- name: 2K
+  careers_url: https://boards.greenhouse.io/2k
+  ats: greenhouse
+  board_token: 2k
+  enabled: true
+  notes: 'Validated 2026-12-31: greenhouse/2k → 68 jobs (boards-api.greenhouse.io/v1/boards/2k/jobs)'
 - name: 7shifts
   careers_url: https://jobs.ashbyhq.com/7shifts
   ats: ashby
@@ -179,12 +185,15 @@ companies:
     eng=3'
 - name: ApplyBoard
   domain: applyboard.com
-  careers_url: https://jobs.lever.co/applyboard
-  ats: lever
-  board_token: applyboard
-  enabled: false
-  notes: 'Disabled 2026-11-30: Lever/applyboard 404; careers page has no detectable
-    ATS board token.'
+  careers_url: https://applyboard.wd3.myworkdayjobs.com/ApplyBoardNH
+  ats: workday
+  board_token: applyboard.wd3.myworkdayjobs.com/applyboard/ApplyBoardNH
+  workday_host: applyboard.wd3.myworkdayjobs.com
+  workday_tenant: applyboard
+  workday_site: ApplyBoardNH
+  enabled: true
+  notes: 'Re-enabled 2026-12-31 on Workday (Lever/applyboard 404); careers page links
+    applyboard.wd3.myworkdayjobs.com/ApplyBoardNH'
 - name: Arc'teryx
   careers_url: https://jobs.lever.co/arcteryx.com
   ats: lever
@@ -407,6 +416,12 @@ companies:
   board_token: capintel
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Carta
+  careers_url: https://boards.greenhouse.io/carta
+  ats: greenhouse
+  board_token: carta
+  enabled: true
+  notes: 'Validated 2026-12-31: greenhouse/carta → 60 jobs (boards-api.greenhouse.io/v1/boards/carta/jobs)'
 - name: Certn
   careers_url: https://certn.co/careers/
   ats: unknown
@@ -537,9 +552,10 @@ companies:
   notes: 'Validated 2026-10-29: greenhouse/d2l → 15 jobs (https://boards-api.greenhouse.io/v1/boards/d2l/jobs)'
 - name: Dapper Labs
   careers_url: https://www.dapperlabs.com/careers
-  ats: unknown
+  ats: ashby
+  board_token: dapper
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: ashby/dapper → 16 jobs (api.ashbyhq.com/posting-api/job-board/dapper)'
 - name: Databricks
   domain: databricks.com
   careers_url: https://www.databricks.com/company/careers
@@ -581,9 +597,10 @@ companies:
     Data Engineering hybrid)'
 - name: Dialogue
   careers_url: https://www.dialogue.co/en/careers
-  ats: unknown
+  ats: rippling
+  board_token: dialogue-en
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: careers page embeds Rippling board data-job-board-id=dialogue-en'
 - name: Digital Extremes
   careers_url: https://boards.greenhouse.io/digitalextremes
   ats: greenhouse
@@ -873,6 +890,13 @@ companies:
   board_token: hootsuite
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/hootsuite → 3 jobs (https://boards-api.greenhouse.io/v1/boards/hootsuite/jobs)'
+- name: Hootsuite SmartRecruiters
+  domain: hootsuite.com
+  careers_url: https://jobs.smartrecruiters.com/Hootsuite
+  ats: smartrecruiters
+  board_token: Hootsuite
+  enabled: true
+  notes: 'Validated 2026-12-31: smartrecruiters/Hootsuite → 8 jobs alongside greenhouse/hootsuite'
 - name: Hopper
   domain: hopper.com
   careers_url: https://hopper.com/careers
@@ -926,9 +950,13 @@ companies:
   notes: 'Validated 2026-10-29: ashby/integrate → 9 jobs'
 - name: Interac
   careers_url: https://www.interac.ca/en/careers/
-  ats: unknown
+  ats: workday
+  board_token: interac.wd3.myworkdayjobs.com/interac/Interac
+  workday_host: interac.wd3.myworkdayjobs.com
+  workday_tenant: interac
+  workday_site: Interac
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: careers page links interac.wd3.myworkdayjobs.com/Interac'
 - name: Jane App
   domain: jane.app
   careers_url: https://jobs.ashbyhq.com/jane
@@ -950,6 +978,12 @@ companies:
   board_token: jobber
   enabled: true
   notes: 'Validated 2026-10-29: ashby/jobber → 39 jobs (https://api.ashbyhq.com/posting-api/job-board/jobber)'
+- name: Kabam
+  careers_url: https://jobs.lever.co/kabam
+  ats: lever
+  board_token: kabam
+  enabled: true
+  notes: 'Validated 2026-12-31: lever/kabam → 26 jobs (api.lever.co/v0/postings/kabam)'
 - name: Kepler
   careers_url: https://jobs.lever.co/kepler
   ats: lever
@@ -1340,6 +1374,12 @@ companies:
   board_token: phoenix
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Pinterest
+  careers_url: https://www.pinterestcareers.com/
+  ats: greenhouse
+  board_token: pinterest
+  enabled: true
+  notes: 'Validated 2026-12-31: greenhouse/pinterest → 135 jobs (boards-api.greenhouse.io/v1/boards/pinterest/jobs)'
 - name: Plaid
   domain: plaid.com
   careers_url: https://plaid.com/careers/
@@ -1355,9 +1395,10 @@ companies:
   notes: 'Re-enabled 2026-11-12: prior uncertain Canada signals'
 - name: Plooto
   careers_url: https://www.plooto.com/careers
-  ats: unknown
+  ats: lever
+  board_token: plooto
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: lever/plooto → 5 jobs; careers page links jobs.lever.co/plooto'
 - name: Plotly
   careers_url: https://jobs.ashbyhq.com/plotly
   ats: ashby
@@ -1372,10 +1413,14 @@ companies:
   enabled: true
   notes: 'Validated 2026-10-29: lever/pointclickcare → 72 jobs (https://api.lever.co/v0/postings/pointclickcare?mode=json)'
 - name: Points
-  careers_url: https://www.points.com/corporate/careers.html
-  ats: unknown
+  careers_url: https://plusgrade.wd10.myworkdayjobs.com/Plusgrade_External_Site
+  ats: workday
+  board_token: plusgrade.wd10.myworkdayjobs.com/plusgrade/Plusgrade_External_Site
+  workday_host: plusgrade.wd10.myworkdayjobs.com
+  workday_tenant: plusgrade
+  workday_site: Plusgrade_External_Site
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: Points/Plusgrade Workday CXS total=27 (plusgrade.wd10.myworkdayjobs.com/Plusgrade_External_Site)'
 - name: Poka
   careers_url: https://boards.greenhouse.io/poka
   ats: greenhouse
@@ -1398,9 +1443,10 @@ companies:
     eligibility improved'
 - name: Procurify
   careers_url: https://www.procurify.com/careers
-  ats: unknown
+  ats: ashby
+  board_token: procurify
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: ashby/procurify → 8 jobs; careers page links jobs.ashbyhq.com/procurify'
 - name: Promise Robotics
   careers_url: https://jobs.lever.co/promiserobotics
   ats: lever
@@ -1922,6 +1968,15 @@ companies:
   board_token: unbounce
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/unbounce → 1 jobs (https://boards-api.greenhouse.io/v1/boards/unbounce/jobs)'
+- name: Unity
+  careers_url: https://unitytech.wd1.myworkdayjobs.com/Unity
+  ats: workday
+  board_token: unitytech.wd1.myworkdayjobs.com/unitytech/Unity
+  workday_host: unitytech.wd1.myworkdayjobs.com
+  workday_tenant: unitytech
+  workday_site: Unity
+  enabled: true
+  notes: 'Validated 2026-12-31: unitytech.wd1.myworkdayjobs.com/Unity public careers board'
 - name: Uride
   careers_url: https://jobs.smartrecruiters.com/uride
   ats: smartrecruiters
@@ -2065,6 +2120,12 @@ companies:
   board_token: xenon
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Xero
+  careers_url: https://jobs.ashbyhq.com/xero
+  ats: ashby
+  board_token: xero
+  enabled: true
+  notes: 'Validated 2026-12-31: ashby/xero → 117 jobs (api.ashbyhq.com/posting-api/job-board/xero)'
 - name: Xsolla
   domain: xsolla.com
   careers_url: https://jobs.lever.co/xsolla

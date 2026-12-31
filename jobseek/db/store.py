@@ -16,6 +16,7 @@ from jobseek.db.schema import (
     SCORE_COLUMN_MIGRATIONS,
     SCHEMA_SQL,
 )
+from jobseek.filters.tracks import department_from_raw_payload
 from jobseek.identity import JobIdentity, normalize_text
 from jobseek.models import RawJob
 
@@ -26,6 +27,14 @@ def _utcnow() -> str:
 
 def _hash_text(text: str | None) -> str:
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _job_department(job: RawJob) -> str | None:
+    """Prefer an explicit RawJob.department, else extract from ATS payload."""
+    explicit = (job.department or "").strip()
+    if explicit:
+        return explicit
+    return department_from_raw_payload(job.raw_payload)
 
 
 # Sources whose list APIs often omit full descriptions — need the enrich stage.
@@ -290,8 +299,8 @@ class Database:
                         salary_raw, salary_min, salary_max, salary_currency,
                         source, posted_date, first_seen, last_seen, removed_at, status,
                         company_norm, title_norm, description_complete, description_fetched_at,
-                        enrichment_status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'new', ?, ?, ?, ?, ?)
+                        enrichment_status, department
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'new', ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         identity.canonical_key,
@@ -317,6 +326,7 @@ class Database:
                         1 if incoming_complete else 0,
                         fetched_at,
                         enrich_status,
+                        _job_department(job),
                     ),
                 )
                 if cur.rowcount == 1:
@@ -512,6 +522,7 @@ class Database:
                 source = COALESCE(?, source),
                 ats_provider = COALESCE(?, ats_provider),
                 ats_job_id = COALESCE(?, ats_job_id),
+                department = COALESCE(?, department),
                 status = CASE WHEN status = 'removed' THEN 'new' ELSE status END
             WHERE id = ?
             """,
@@ -534,6 +545,7 @@ class Database:
                 job.source,
                 identity.ats_provider,
                 identity.ats_job_id,
+                _job_department(job),
                 existing_id,
             ),
         )

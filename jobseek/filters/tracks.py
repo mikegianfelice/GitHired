@@ -4,11 +4,15 @@ Title phrases must match as contiguous role titles (with optional seniority
 prefixes). Token-bag matching is intentionally not used — that previously
 classified "UX Platform" + "Engineer" as Platform Engineer and "Data Center"
 + "Engineer" as Data Engineer.
+
+French titles are matched after accent / case / gender-suffix normalization
+(e.g. Développeuse, Développeur(euse), Ingénieur(e)).
 """
 
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -31,6 +35,8 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
     "software_engineering": [
         "Software Engineer",
         "Software Developer",
+        "Software Development Engineer",
+        "Software Dev Engineer",
         "Developer",
         "Full Stack Developer",
         "Full-Stack Developer",
@@ -38,6 +44,7 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "Backend Developer",
         "Frontend Developer",
         "Front-End Developer",
+        "Front End Developer",
         "Java Developer",
         ".NET Developer",
         "Dotnet Developer",
@@ -45,6 +52,8 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "Mobile Developer",
         "Android Developer",
         "iOS Developer",
+        "Android Engineer",
+        "iOS Engineer",
         "Application Developer",
         "Programmer Analyst",
         "Android Programmer Analyst",
@@ -52,14 +61,42 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "QA Automation Engineer",
         "QA Automation Developer",
         "Test Automation Engineer",
+        "QA Engineer",
+        "Quality Assurance Engineer",
         "SDET",
         "Full Stack Engineer",
         "Full-Stack Engineer",
         "Backend Engineer",
         "Frontend Engineer",
         "Front-End Engineer",
+        "Front End Engineer",
         "Fullstack Engineer",
+        "Product Engineer",
+        "Security Engineer",
+        "Application Security Engineer",
+        "Cloud Security Engineer",
+        "Product Security Engineer",
+        "Gameplay Programmer",
+        "Engine Programmer",
+        "Tools Programmer",
+        "Graphics Programmer",
+        "Online Programmer",
+        "AI Programmer",
+        "Firmware Engineer",
+        "Embedded Software Engineer",
         "Software Architect",
+        # French (matched via normalize_role_title)
+        "Developpeur logiciel",
+        "Developpeur Fullstack",
+        "Developpeur full stack",
+        "Developpeur full-stack",
+        "Developpeur back-end",
+        "Developpeur backend",
+        "Developpeur front-end",
+        "Developpeur frontend",
+        "Ingenieur logiciel",
+        "Architecte logiciel",
+        "Analyste programmeur",
     ],
     "ai_engineering": [
         "AI Engineer",
@@ -86,6 +123,7 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "Deep Learning Engineer",
         "Applied Scientist",
         "ML Developer",
+        "Ingenieur en apprentissage automatique",
     ],
     "data_engineering": [
         "Data Engineer",
@@ -100,6 +138,7 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "Risk Data Engineering",
         "ETL Engineer",
         "ELT Engineer",
+        "Ingenieur de donnees",
     ],
     "analytics_engineering": [
         "Analytics Engineer",
@@ -122,13 +161,17 @@ DEFAULT_TRACK_ALIASES: dict[str, list[str]] = {
         "Azure Engineer",
         "GCP Engineer",
         "Cloud Infrastructure Engineer",
+        "Architecte infonuagique",
     ],
     "devops_sre": [
         "DevOps Engineer",
+        "DevSecOps Engineer",
         "Site Reliability Engineer",
         "SRE",
         "Reliability Engineer",
         "SRE Engineer",
+        "Ingenieur en fiabilite des sites",
+        "Ingenieur DevOps",
     ],
     "forward_deployed": [
         "Forward Deployed Engineer",
@@ -220,6 +263,10 @@ _TRACK_EXCLUSIONS: dict[str, list[re.Pattern[str]]] = {
     ],
     "software_engineering": [
         re.compile(r"\b(?:sales|account|customer\s+success)\s+engineer\b", re.I),
+        # Non-software engineering disciplines — never treat as IC software.
+        re.compile(r"\b(?:mechanical|civil|process|electrical|chemical|structural|industrial)\s+engineer\b", re.I),
+        re.compile(r"\bfield\s+service\s+engineer\b", re.I),
+        re.compile(r"\bsales\s+engineering\b", re.I),
     ],
 }
 
@@ -227,6 +274,34 @@ _TRACK_EXCLUSIONS: dict[str, list[re.Pattern[str]]] = {
 _SENIORITY_PREFIX = (
     r"(?:intern(?:ship)?|co-?op|student|junior|jr\.?|mid[\s-]?level|intermediate|"
     r"senior|sr\.?|staff|principal|lead|head\s+of|director|manager|chief)s?"
+)
+
+# Bare "Engineer" / "Senior Engineer" (no specialty head noun) may match software
+# only when a department/team field clearly indicates software engineering.
+# Optional dash/comma suffixes (e.g. "Engineer - Accounting Core") are allowed;
+# specialty head nouns like Software/Data/Platform are not. Never add a bare
+# "Engineer" alias to DEFAULT_TRACK_ALIASES.
+_BARE_ENGINEER_TITLE = re.compile(
+    rf"(?i)^\s*(?:{_SENIORITY_PREFIX}\s+)?engineers?"
+    rf"(?:\s*[-–,:/]\s*.+)?\s*$"
+)
+
+_SOFTWARE_DEPARTMENT = re.compile(
+    r"(?i)\b(?:"
+    r"engineering|software|product\s*(?:&|and)\s*technology|"
+    r"product\s+engineering|technology|digital\s+technology|"
+    r"platform|infrastructure|devops|development|"
+    r"r\s*&\s*d|research\s*(?:and|&)\s*development|"
+    r"information\s+technology|\bit\b"
+    r")\b"
+)
+
+_NON_SOFTWARE_CONTEXT = re.compile(
+    r"(?i)\b(?:"
+    r"mechanical|civil|process|electrical|chemical|structural|industrial|"
+    r"field\s+service|sales\s+engineering|facilities|manufacturing|"
+    r"hardware\s+manufacturing|plant\s+engineering"
+    r")\b"
 )
 
 SENIORITY_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -415,6 +490,25 @@ class TrackMatch:
     primary_family: str | None = None
 
 
+def normalize_role_title(text: str) -> str:
+    """Accent-, case-, and French gender-suffix-normalized title text.
+
+    Examples: ``Développeuse`` / ``Développeur(euse)`` → ``developpeur``;
+    ``Ingénieur(e)`` / ``sénior`` → ``ingenieur`` / ``senior``.
+    """
+    if not text:
+        return ""
+    folded = unicodedata.normalize("NFKD", str(text))
+    folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
+    folded = folded.casefold()
+    # Drop gender parentheticals: (euse), (e), (se), (euse/eur), …
+    folded = re.sub(r"\([a-z/·|]*\)", "", folded)
+    folded = re.sub(r"\bdeveloppeuses?\b", "developpeur", folded)
+    folded = re.sub(r"\bingenieures?\b", "ingenieur", folded)
+    folded = re.sub(r"\s+", " ", folded).strip()
+    return folded
+
+
 def _normalize_role_token(token: str) -> str:
     """Allow Engineer / Engineers / Engineering as equivalent role stems."""
     if re.fullmatch(r"engineers?", token, flags=re.I):
@@ -430,8 +524,10 @@ def _phrase_to_pattern(phrase: str) -> re.Pattern[str]:
     Matches the role phrase anywhere in the title so
     ``Staff Software Engineer, Risk Data Engineering`` matches ``Data Engineer``.
     Seniority words may appear before the phrase but are not required.
+    Phrases are accent/gender-normalized so French aliases match.
     """
-    tokens = [t for t in re.split(r"\s+", phrase.strip()) if t]
+    normalized = normalize_role_title(phrase)
+    tokens = [t for t in re.split(r"\s+", normalized) if t]
     if not tokens:
         return re.compile(r"(?!)")  # never matches
     body = r"[\s\-_/]+".join(_normalize_role_token(t) for t in tokens)
@@ -446,26 +542,124 @@ def _phrase_to_pattern(phrase: str) -> re.Pattern[str]:
 
 
 def _excluded(title: str, track: str) -> bool:
-    text = title or ""
+    text = normalize_role_title(title) if title else ""
+    raw = title or ""
     for pattern in _GLOBAL_TITLE_EXCLUSIONS:
-        if pattern.search(text):
+        if pattern.search(text) or pattern.search(raw):
             return True
     for pattern in _TRACK_EXCLUSIONS.get(track) or []:
-        if pattern.search(text):
+        if pattern.search(text) or pattern.search(raw):
             return True
     return False
+
+
+def _strip_inline_seniority(normalized_title: str) -> str:
+    """Remove seniority tokens so French mid-title grades still match aliases.
+
+    Example: ``ingenieur senior en fiabilite des sites`` →
+    ``ingenieur en fiabilite des sites``.
+    """
+    stripped = re.sub(
+        rf"(?<![a-z0-9])(?:{_SENIORITY_PREFIX})(?![a-z0-9])[\s,/\-]*",
+        " ",
+        normalized_title or "",
+        flags=re.I,
+    )
+    return re.sub(r"\s+", " ", stripped).strip()
 
 
 def _phrase_match(title: str, phrase: str) -> bool:
     """Contiguous role-phrase match (not token bag)."""
     if not title or not phrase:
         return False
-    return bool(_phrase_to_pattern(phrase).search(title))
+    pattern = _phrase_to_pattern(phrase)
+    normalized = normalize_role_title(title)
+    if pattern.search(normalized):
+        return True
+    # French titles often place seniority after the head noun.
+    stripped = _strip_inline_seniority(normalized)
+    return bool(stripped and stripped != normalized and pattern.search(stripped))
+
+
+def department_from_job(job: dict[str, Any] | None) -> str | None:
+    """Best-effort department/team label from a job dict or raw ATS payload."""
+    if not job:
+        return None
+    for key in ("department", "team", "team_name", "department_name"):
+        val = job.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+        if isinstance(val, dict):
+            for nested in ("name", "label", "title"):
+                nested_val = val.get(nested)
+                if isinstance(nested_val, str) and nested_val.strip():
+                    return nested_val.strip()
+        if isinstance(val, list):
+            for item in val:
+                if isinstance(item, str) and item.strip():
+                    return item.strip()
+                if isinstance(item, dict):
+                    for nested in ("name", "label", "title"):
+                        nested_val = item.get(nested)
+                        if isinstance(nested_val, str) and nested_val.strip():
+                            return nested_val.strip()
+    payload = job.get("raw_payload")
+    if isinstance(payload, dict):
+        return department_from_job(payload)
+    categories = job.get("categories")
+    if isinstance(categories, dict):
+        for key in ("department", "team", "commitment"):
+            val = categories.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+    return None
+
+
+def department_from_raw_payload(payload: Any) -> str | None:
+    """Extract department/team from an ATS list/detail payload."""
+    if isinstance(payload, dict):
+        return department_from_job(payload)
+    return None
+
+
+def is_bare_engineer_title(title: str) -> bool:
+    """True for titles that are only Engineer / Senior Engineer (etc.)."""
+    return bool(_BARE_ENGINEER_TITLE.match(normalize_role_title(title or "")))
+
+
+def software_department_context(
+    *,
+    department: str | None = None,
+    team: str | None = None,
+    title: str | None = None,
+) -> bool:
+    """True when department/team clearly indicates software engineering context."""
+    context_bits = [bit for bit in (department, team) if bit]
+    if not context_bits:
+        return False
+    context = " / ".join(context_bits)
+    if _NON_SOFTWARE_CONTEXT.search(context) or _NON_SOFTWARE_CONTEXT.search(title or ""):
+        return False
+    return bool(_SOFTWARE_DEPARTMENT.search(normalize_role_title(context)))
+
+
+def _bare_engineer_software_match(
+    title: str,
+    *,
+    department: str | None = None,
+    team: str | None = None,
+) -> bool:
+    if not is_bare_engineer_title(title):
+        return False
+    if _excluded(title, "software_engineering"):
+        return False
+    return software_department_context(department=department, team=team, title=title)
 
 
 def detect_seniority(title: str) -> str | None:
+    normalized = normalize_role_title(title or "")
     for level, pattern in SENIORITY_PATTERNS.items():
-        if pattern.search(title or ""):
+        if pattern.search(normalized) or pattern.search(title or ""):
             return level
     return None
 
@@ -496,7 +690,12 @@ def title_candidates(search_cfg: dict[str, Any]) -> list[tuple[str | None, str]]
     return out
 
 
-def classify_title_family(title: str) -> tuple[str | None, str | None]:
+def classify_title_family(
+    title: str,
+    *,
+    department: str | None = None,
+    team: str | None = None,
+) -> tuple[str | None, str | None]:
     """Best-effort family for any title (ignores user track selection)."""
     best: tuple[str | None, str | None] = (None, None)
     best_len = -1
@@ -507,14 +706,35 @@ def classify_title_family(title: str) -> tuple[str | None, str | None]:
             if _phrase_match(title, phrase) and len(phrase) > best_len:
                 best = (track, phrase)
                 best_len = len(phrase)
+    if best[0] is None and _bare_engineer_software_match(
+        title, department=department, team=team
+    ):
+        return "software_engineering", "Engineer (software department)"
     return best
 
 
-def match_track(title: str, search_cfg: dict[str, Any]) -> TrackMatch:
+def match_track(
+    title: str,
+    search_cfg: dict[str, Any],
+    *,
+    department: str | None = None,
+    team: str | None = None,
+    job: dict[str, Any] | None = None,
+) -> TrackMatch:
     result = TrackMatch(matched=False)
     hits: list[str] = []
     matched_alias = None
     match_strength = "none"
+
+    if department is None and team is None and job is not None:
+        department = department_from_job(job)
+        team_val = job.get("team")
+        if isinstance(team_val, str) and team_val.strip():
+            team = team_val.strip()
+        elif isinstance(job.get("raw_payload"), dict):
+            raw_team = job["raw_payload"].get("team")
+            if isinstance(raw_team, str) and raw_team.strip():
+                team = raw_team.strip()
 
     for track, phrase in title_candidates(search_cfg):
         # Global developer exclusions apply even for custom/untracked phrases.
@@ -528,10 +748,24 @@ def match_track(title: str, search_cfg: dict[str, Any]) -> TrackMatch:
             if track and track not in hits:
                 hits.append(track)
 
+    # Bare Engineer / Senior Engineer: department-gated software match only.
+    if not result.matched and _bare_engineer_software_match(
+        title, department=department, team=team
+    ):
+        selected = [str(t) for t in (search_cfg.get("tracks") or [])]
+        if not selected or "software_engineering" in selected:
+            result.matched = True
+            match_strength = "exact"
+            matched_alias = "Engineer (software department)"
+            if "software_engineering" not in hits:
+                hits.append("software_engineering")
+
     # Adjacent soft match: only if no exact hit, for scoring — hard filter still fails.
     if not result.matched:
         selected = [str(t) for t in (search_cfg.get("tracks") or [])]
-        family, alias = classify_title_family(title)
+        family, alias = classify_title_family(
+            title, department=department, team=team
+        )
         if family and selected:
             for sel in selected:
                 adjacent = ADJACENT_TRACKS.get(sel) or []
@@ -571,6 +805,19 @@ def match_track(title: str, search_cfg: dict[str, Any]) -> TrackMatch:
     return result
 
 
-def title_matches_selected_tracks(title: str, search_cfg: dict[str, Any]) -> bool:
+def title_matches_selected_tracks(
+    title: str,
+    search_cfg: dict[str, Any],
+    *,
+    department: str | None = None,
+    team: str | None = None,
+    job: dict[str, Any] | None = None,
+) -> bool:
     """True when the title is an exact match for a user-selected track."""
-    return match_track(title, search_cfg).matched
+    return match_track(
+        title,
+        search_cfg,
+        department=department,
+        team=team,
+        job=job,
+    ).matched

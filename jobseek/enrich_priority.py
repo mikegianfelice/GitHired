@@ -186,7 +186,7 @@ def compute_enrich_priority(
     are missing descriptions and look Canada-eligible from listing metadata.
     """
     title = str(job.get("title") or "")
-    track = match_track(title, search_cfg)
+    track = match_track(title, search_cfg, job=job)
     if _BANKING_NOISE.search(title) and not track.matched:
         return 1  # clearly incompatible customer-facing roles
 
@@ -294,7 +294,7 @@ def is_workday_title_canada_first_slice(
     if int(job.get("description_complete") or 0):
         return False
     title = str(job.get("title") or "")
-    if not title_matches_selected_tracks(title, search_cfg):
+    if not title_matches_selected_tracks(title, search_cfg, job=job):
         return False
     return listing_location_looks_canada(job, search_cfg)
 

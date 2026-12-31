@@ -425,7 +425,7 @@ def select_public_jobs(
             # only when description_complete — public "verified" requires completeness.
             continue
 
-        track = match_track(title, cfg)
+        track = match_track(title, cfg, job=job)
         if not track.matched:
             continue
 

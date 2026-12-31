@@ -25,6 +25,8 @@ class RawJob:
     salary_currency: str | None = None
     posted_date: str | None = None
     raw_payload: Any = None
+    # Optional ATS department/team label (used for bare Engineer title gating).
+    department: str | None = None
     # Provenance: True when description came from a detail/API body, not a list stub.
     description_complete: bool = False
     description_fetched_at: str | None = None

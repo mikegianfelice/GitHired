@@ -138,7 +138,9 @@ def cmd_rank(args: argparse.Namespace) -> int:
             _err(f"warning: {w}")
 
         def _title_priority(job: dict[str, Any]) -> int:
-            return 2 if title_matches_selected_tracks(job.get("title") or "", search) else 0
+            return 2 if title_matches_selected_tracks(
+                job.get("title") or "", search, job=job
+            ) else 0
 
         from jobseek.rank.fingerprint import scoring_fingerprint
 
@@ -631,7 +633,11 @@ def cmd_refresh(args: argparse.Namespace) -> int:
                 current_model=STAGE1_MODELS,
                 config_fingerprint=fp,
                 title_priority=lambda j: (
-                    2 if title_matches_selected_tracks(j.get("title") or "", search) else 0
+                    2
+                    if title_matches_selected_tracks(
+                        j.get("title") or "", search, job=j
+                    )
+                    else 0
                 ),
                 pool_size=max(pending * 2, 500),
                 require_complete=True,

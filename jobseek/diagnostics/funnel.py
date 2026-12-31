@@ -82,7 +82,7 @@ def build_funnel(
     # track match
     keep = []
     for j in current:
-        if match_track(j.get("title") or "", cfg).matched:
+        if match_track(j.get("title") or "", cfg, job=j).matched:
             keep.append(j)
         else:
             removed["off_track_title"].append(j)
