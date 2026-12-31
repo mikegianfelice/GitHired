@@ -989,13 +989,16 @@ body.menu-open {
 }
 
 .pill.salary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2em 0.35em;
   background: var(--green-soft);
   color: var(--accent);
   max-width: 100%;
 }
 
 .pill.salary .salary-fx-note {
-  margin-left: 0.35em;
   font-size: 0.82em;
   font-weight: 500;
   color: var(--muted);
