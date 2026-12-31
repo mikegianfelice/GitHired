@@ -25,6 +25,11 @@ class DxDocsPagesTests(unittest.TestCase):
         self.assertIn("Give your AI agent access to Canadian tech jobs", html)
         self.assertIn("Connect to Grok Build", html)
         self.assertIn("Grok Build (one-click)", html)
+        self.assertIn(
+            "grok mcp add --transport http githired https://api.githired.ca/mcp",
+            html,
+        )
+        self.assertIn("~/.grok/config.toml", html)
         self.assertNotIn("Connect to Cursor", html)
         self.assertIn(
             "cursor://anysphere.cursor-deeplink/mcp/install?name=githired&amp;config=",

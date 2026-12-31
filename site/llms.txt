@@ -20,8 +20,9 @@ Terms: https://githired.ca/terms
 
 1. Prefer MCP Streamable HTTP at `https://api.githired.ca/mcp` (no API key).
 2. Grok Build: official one-click install deeplink is published on https://githired.ca/agents
-3. Claude / ChatGPT: add a custom remote connector/plugin with the same URL (no third-party one-click).
-4. Or use the REST API documented at https://githired.ca/developers
+3. Grok terminal (`grok`): `grok mcp add --transport http githired https://api.githired.ca/mcp` (writes `~/.grok/config.toml`; also reads `.cursor/mcp.json`)
+4. Claude / ChatGPT: add a custom remote connector/plugin with the same URL (no third-party one-click).
+5. Or use the REST API documented at https://githired.ca/developers
 
 ## Data methodology
 
