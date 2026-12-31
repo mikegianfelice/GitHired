@@ -191,7 +191,7 @@ describe("formatSalaryChip USD→CAD display", () => {
     )(M, MONTHS);
   }
 
-  it("converts USD bands to CAD (nearest 100) with from-USD note and title", () => {
+  it("converts USD bands to CAD (nearest 100) with hover title only", () => {
     const { formatSalaryChip } = loadSalaryChipHelpers();
     const chip = formatSalaryChip(
       {
@@ -204,7 +204,7 @@ describe("formatSalaryChip USD→CAD display", () => {
       { date: "2026-12-29", source: "bank_of_canada" }
     );
     assert.equal(chip.text, "CAD 489,400–597,400");
-    assert.equal(chip.note, "from USD");
+    assert.equal(chip.note, undefined);
     assert.equal(
       chip.title,
       "Converted from USD 340,000–415,000 at 1.4394 (Bank of Canada, Dec 29, 2026)"
@@ -224,7 +224,7 @@ describe("formatSalaryChip USD→CAD display", () => {
         1.4394,
         null
       ),
-      { text: "CAD 300,000–375,000", note: null, title: null }
+      { text: "CAD 300,000–375,000", title: null }
     );
     assert.deepEqual(
       formatSalaryChip(
@@ -237,7 +237,7 @@ describe("formatSalaryChip USD→CAD display", () => {
         1.4394,
         null
       ),
-      { text: "EUR 100,000", note: null, title: null }
+      { text: "EUR 100,000", title: null }
     );
     // Invalid fx → DEFAULT_FX 1.35; 100000*1.35=135000
     const fallback = formatSalaryChip(
@@ -251,7 +251,7 @@ describe("formatSalaryChip USD→CAD display", () => {
       null
     );
     assert.equal(fallback.text, "CAD 135,000");
-    assert.equal(fallback.note, "from USD");
+    assert.equal(fallback.note, undefined);
     assert.match(fallback.title, /at 1\.3500/);
   });
 
@@ -270,12 +270,16 @@ describe("formatSalaryChip USD→CAD display", () => {
       { date: "2026-12-29", source: "bank_of_canada" }
     );
     assert.equal(chip.text, "CAD 143,900–287,900");
-    assert.equal(chip.note, "from USD");
+    assert.equal(chip.note, undefined);
+    assert.match(chip.title, /Converted from USD/);
   });
 
-  it("wires salary-fx-note styles and keeps browse sort/filter on CAD helpers", () => {
-    assert.match(stylesCss, /\.salary-fx-note/);
+  it("omits visible from-USD note and keeps browse sort/filter on CAD helpers", () => {
+    assert.doesNotMatch(stylesCss, /salary-fx-note/);
+    assert.doesNotMatch(appJs, /salary-fx-note/);
+    assert.doesNotMatch(appJs, /note:\s*"from USD"/);
     assert.match(appJs, /formatSalaryChip\(job, fx, fxMeta\)/);
+    assert.match(appJs, /Converted from \$\{original\}/);
     const matchEngine = fs.readFileSync(path.join(root, "site", "match-engine.js"), "utf8");
     assert.match(matchEngine, /function salaryMaxCad/);
     assert.match(matchEngine, /salary_max_cad/);

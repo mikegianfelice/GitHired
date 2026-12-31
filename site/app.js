@@ -129,8 +129,8 @@
 
   /**
    * Salary chip for cards. USD bands are shown as CAD (nearest $100) with a
-   * compact "from USD" note; CAD and other currencies keep employer currency.
-   * @returns {{ text: string, note: string|null, title: string|null }|null}
+   * hover title for the original USD band; CAD and other currencies unchanged.
+   * @returns {{ text: string, title: string|null }|null}
    */
   function formatSalaryChip(job, fxRate, meta) {
     if (!job || !job.salary_available || job.salary_min == null || job.salary_max == null) {
@@ -145,7 +145,7 @@
       const lo = formatMoneyEnCa(usdLo);
       const hi = formatMoneyEnCa(usdHi);
       const text = lo === hi ? `${cur} ${lo}` : `${cur} ${lo}–${hi}`;
-      return { text, note: null, title: null };
+      return { text, title: null };
     }
 
     const rate = Number(fxRate) > 0 ? Number(fxRate) : M.DEFAULT_FX;
@@ -168,7 +168,7 @@
     const origHi = formatMoneyEnCa(usdHi);
     const original = origLo === origHi ? `USD ${origLo}` : `USD ${origLo}–${origHi}`;
     const title = `Converted from ${original} at ${formatFxRate(rate)}${formatFxAttribution(meta)}`;
-    return { text, note: "from USD", title };
+    return { text, title };
   }
 
   /** @deprecated string-only helper kept for tests; prefer formatSalaryChip */
@@ -536,11 +536,7 @@
           salaryChip.title
             ? ` title="${escapeHtml(salaryChip.title)}" aria-label="${escapeHtml(salaryChip.title)}"`
             : ""
-        }>${escapeHtml(salaryChip.text)}${
-          salaryChip.note
-            ? `<span class="salary-fx-note">${escapeHtml(salaryChip.note)}</span>`
-            : ""
-        }</span>`
+        }>${escapeHtml(salaryChip.text)}</span>`
       : `<span class="pill">Salary not listed</span>`;
 
     let extras = "";
