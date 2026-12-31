@@ -127,9 +127,17 @@
     return "";
   }
 
+  /** Card salary chip text: "$150,000 CAD" or "$490,800 - $599,000 CAD". */
+  function formatCadChipText(loAmount, hiAmount) {
+    const lo = formatMoneyEnCa(loAmount);
+    const hi = formatMoneyEnCa(hiAmount);
+    return lo === hi ? `$${lo} CAD` : `$${lo} - $${hi} CAD`;
+  }
+
   /**
    * Salary chip for cards. USD bands are shown as CAD (nearest $100) with a
-   * hover title for the original USD band; CAD and other currencies unchanged.
+   * hover title for the original USD band; CAD uses the same $… CAD chip style.
+   * Other currencies keep a currency-code prefix.
    * @returns {{ text: string, title: string|null }|null}
    */
   function formatSalaryChip(job, fxRate, meta) {
@@ -142,6 +150,9 @@
     if (!(Number.isFinite(usdLo) && Number.isFinite(usdHi))) return null;
 
     if (cur !== "USD") {
+      if (cur === "CAD") {
+        return { text: formatCadChipText(usdLo, usdHi), title: null };
+      }
       const lo = formatMoneyEnCa(usdLo);
       const hi = formatMoneyEnCa(usdHi);
       const text = lo === hi ? `${cur} ${lo}` : `${cur} ${lo}–${hi}`;
@@ -161,9 +172,7 @@
     if (!(Number.isFinite(cadLo) && Number.isFinite(cadHi) && cadLo > 0 && cadHi > 0)) {
       return null;
     }
-    const lo = formatMoneyEnCa(cadLo);
-    const hi = formatMoneyEnCa(cadHi);
-    const text = lo === hi ? `CAD ${lo}` : `CAD ${lo}–${hi}`;
+    const text = formatCadChipText(cadLo, cadHi);
     const origLo = formatMoneyEnCa(usdLo);
     const origHi = formatMoneyEnCa(usdHi);
     const original = origLo === origHi ? `USD ${origLo}` : `USD ${origLo}–${origHi}`;

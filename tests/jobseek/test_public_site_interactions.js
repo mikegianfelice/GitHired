@@ -203,7 +203,7 @@ describe("formatSalaryChip USD→CAD display", () => {
       1.4394,
       { date: "2026-12-29", source: "bank_of_canada" }
     );
-    assert.equal(chip.text, "CAD 489,400–597,400");
+    assert.equal(chip.text, "$489,400 - $597,400 CAD");
     assert.equal(chip.note, undefined);
     assert.equal(
       chip.title,
@@ -211,7 +211,7 @@ describe("formatSalaryChip USD→CAD display", () => {
     );
   });
 
-  it("leaves CAD (and other currencies) unchanged and falls back fx like the headline", () => {
+  it("formats CAD chips as $lo - $hi CAD; leaves other currencies prefixed", () => {
     const { formatSalaryChip } = loadSalaryChipHelpers();
     assert.deepEqual(
       formatSalaryChip(
@@ -224,7 +224,20 @@ describe("formatSalaryChip USD→CAD display", () => {
         1.4394,
         null
       ),
-      { text: "CAD 300,000–375,000", title: null }
+      { text: "$300,000 - $375,000 CAD", title: null }
+    );
+    assert.deepEqual(
+      formatSalaryChip(
+        {
+          salary_available: true,
+          salary_min: 150000,
+          salary_max: 150000,
+          salary_currency: "CAD",
+        },
+        1.4394,
+        null
+      ),
+      { text: "$150,000 CAD", title: null }
     );
     assert.deepEqual(
       formatSalaryChip(
@@ -250,7 +263,7 @@ describe("formatSalaryChip USD→CAD display", () => {
       0,
       null
     );
-    assert.equal(fallback.text, "CAD 135,000");
+    assert.equal(fallback.text, "$135,000 CAD");
     assert.equal(fallback.note, undefined);
     assert.match(fallback.title, /at 1\.3500/);
   });
@@ -269,7 +282,7 @@ describe("formatSalaryChip USD→CAD display", () => {
       1.4394,
       { date: "2026-12-29", source: "bank_of_canada" }
     );
-    assert.equal(chip.text, "CAD 143,900–287,900");
+    assert.equal(chip.text, "$143,900 - $287,900 CAD");
     assert.equal(chip.note, undefined);
     assert.match(chip.title, /Converted from USD/);
   });
