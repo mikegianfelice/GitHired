@@ -272,6 +272,16 @@ _FULL_TIME_OFFICE = re.compile(
     re.I | re.X,
 )
 _NORTH_AMERICA = re.compile(r"\bnorth\s+america\b|\bnamer\b", re.I)
+# Explicit remote-across-North-America tokens (not bare "Americas").
+_NORTH_AMERICA_REMOTE = re.compile(
+    r"""
+    \bnamer\b |
+    \bnorth\s+america\b |
+    \bremote\s*[-–—:,]?\s*north\s+america\b |
+    \bnorth\s+america\s*[-–—:,]?\s*remote\b
+    """,
+    re.I | re.X,
+)
 
 # Clear non-Canada geographic anchors in the location field.
 # Prefer country / region / major-city patterns over fragile one-off city lists.
@@ -495,10 +505,34 @@ def _part_is_canadian(part: str, provinces: list[str], cities: list[str]) -> boo
         return True
     if find_city_in_location(part, cities):
         return True
-    if _NORTH_AMERICA.search(part) and re.search(r"\b(?:canada|canadian|namer)\b", part, re.I):
+    # NAMER / North America alone are not Canada tokens — handled as regional remote.
+    if _NORTH_AMERICA.search(part) and re.search(r"\b(?:canada|canadian)\b", part, re.I):
         return True
-    if re.search(r"\bnamer\b", part, re.I):
-        return True  # North America remote often includes Canada — UNCERTAIN at call site
+    return False
+
+
+def is_north_america_remote(location: str, description: str = "") -> bool:
+    """True for REMOTE roles explicitly open across North America / NAMER.
+
+    Matches NAMER, North America, Remote - North America. Does **not** match
+    bare ``Americas`` (left unchanged unless Canada is named elsewhere).
+    Onsite/hybrid NAMER is False.
+    """
+    loc = (location or "").strip()
+    if not loc or not _NORTH_AMERICA.search(loc):
+        return False
+    # US-tied North America office strings are not region-wide remote eligibility.
+    if _US_GEO.search(loc) or _US_LOCATION_HINT.search(loc) or _US_CITY_STATE.search(loc):
+        # Dual "NAMER / Canada" without US city is fine; US geo in the same field
+        # means the role is not clearly Canada-open regional remote.
+        if not _CANADA_WORD.search(loc):
+            return False
+    arrangement = infer_work_arrangement(loc, description or "")
+    if arrangement == "remote":
+        return True
+    # Location-field remote token without hybrid/onsite conflict.
+    if _REMOTE.search(loc) and not _HYBRID.search(loc) and not _ONSITE.search(loc):
+        return True
     return False
 
 
@@ -953,6 +987,19 @@ def refine_candidate_geography(
         evidence.extend(job_provinces)
         return "INELIGIBLE", "FAIL", reasons, evidence
 
+    # Remote North America / NAMER — regionally open (includes Canada) but never
+    # Canada-wide; public cards use remote_scope=americas + "North America (Remote)".
+    if is_north_america_remote(location, description):
+        if arrangement == "unknown":
+            arrangement = "remote"
+        reasons.append(
+            "candidate-compatible: remote North America / NAMER "
+            "(not Canada-wide; remote_scope=americas)"
+        )
+        return _apply_arrangement_gate(
+            "ELIGIBLE", "PASS", reasons, evidence, arrangement=arrangement, modes=modes
+        )
+
     # Nationwide Canada (preferred phrases, Remote Canada, hire-in-Canada, bare Canada)
     # only when no province restriction remains unresolved above.
     if nationwide and "canada" in nationwide.casefold():
@@ -1184,7 +1231,17 @@ def _classify_canada_level(
         return "ELIGIBLE", "PASS", [f"matched Canadian province: {loc_province}"], evidence
 
     if loc_na and not loc_us:
-        evidence.append(_NORTH_AMERICA.search(location).group(0))  # type: ignore[union-attr]
+        na_token = _NORTH_AMERICA.search(location).group(0)  # type: ignore[union-attr]
+        evidence.append(na_token)
+        # Approved 2026-12-31: REMOTE roles explicitly open across North America
+        # (NAMER / North America / Remote - North America) are Canada-eligible.
+        # Label stays regional (not Canada-wide); remote_scope=americas.
+        # Onsite/hybrid NAMER and bare Americas stay excluded / unchanged.
+        if is_north_america_remote(location, description):
+            reasons.append(
+                "remote North America / NAMER — open across region including Canada"
+            )
+            return "ELIGIBLE", "PASS", reasons, evidence
         reasons.append("North America / NAMER location — country not explicit")
         return "UNCERTAIN", "FLAG", reasons, evidence
 

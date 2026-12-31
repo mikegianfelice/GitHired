@@ -23,8 +23,9 @@ from jobseek.filters.location import (
     _US_GEO,
     find_any_canadian_province,
     find_any_canadian_cities,
-    province_from_cities,
     infer_work_arrangement,
+    is_north_america_remote,
+    province_from_cities,
 )
 from jobseek.filters.tracks import detect_seniority, match_track
 from jobseek.identity import extract_requisition_id, strip_workday_apply_suffix
@@ -233,9 +234,14 @@ def public_location_label(location: str, description: str = "") -> str:
     Some ATS boards set ``location`` to ``United States (Remote)`` while the body
     explicitly allows Canada. Eligibility may correctly PASS from description
     evidence; the displayed location must still reflect Canada eligibility.
+
+    NAMER / North America remote roles are labeled ``North America (Remote)`` —
+    never Canada-wide (remote_scope stays ``americas``).
     """
     loc = (location or "").strip() or "Canada"
     desc = description or ""
+    if is_north_america_remote(loc, desc):
+        return "North America (Remote)"
     if not _structured_location_is_us_only(loc):
         return loc[:120]
     if not _CANADA_HIRE.search(desc):
@@ -500,8 +506,8 @@ def select_public_jobs(
         clean_url = strip_workday_apply_suffix(clean_url)
         # Analyze full description for skill tags, but export labels only (never description text).
         tech = _extract_technologies(title, location, description)
-        # Global remote: never invent a province.
-        province = None if scope == "global" else (
+        # Global / Americas remote: never invent a Canadian province.
+        province = None if scope in ("global", "americas") else (
             _province_code(location) or _province_code(raw_location)
         )
 

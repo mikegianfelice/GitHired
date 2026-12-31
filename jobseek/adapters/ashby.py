@@ -32,23 +32,191 @@ _EXPLICIT_USD_BASE = re.compile(
 )
 
 
+# Ashby addressRegion → short province codes for Canada-facing labels.
+_CA_REGION_TO_CODE: dict[str, str] = {
+    "ontario": "ON",
+    "on": "ON",
+    "quebec": "QC",
+    "québec": "QC",
+    "qc": "QC",
+    "british columbia": "BC",
+    "bc": "BC",
+    "alberta": "AB",
+    "ab": "AB",
+    "manitoba": "MB",
+    "mb": "MB",
+    "saskatchewan": "SK",
+    "sk": "SK",
+    "nova scotia": "NS",
+    "ns": "NS",
+    "new brunswick": "NB",
+    "nb": "NB",
+    "newfoundland": "NL",
+    "newfoundland and labrador": "NL",
+    "nl": "NL",
+    "prince edward island": "PE",
+    "pe": "PE",
+    "yukon": "YT",
+    "yt": "YT",
+    "northwest territories": "NT",
+    "nt": "NT",
+    "nunavut": "NU",
+    "nu": "NU",
+}
+_REMOTE_PREFIX = re.compile(r"^(?:remote\s*[:\-–—]\s*)", re.I)
+_REMOTE_WRAPPED = re.compile(r"^remote\s*\((.+)\)$", re.I)
+
+
+def _postal_address(address: Any) -> dict[str, Any]:
+    if not isinstance(address, dict):
+        return {}
+    postal = address.get("postalAddress")
+    if isinstance(postal, dict):
+        return postal
+    return address
+
+
+def _format_ashby_place(
+    location_name: str | None,
+    address: Any = None,
+    *,
+    prefer_short_province: bool = True,
+) -> str | None:
+    """Build a single place label from Ashby location + optional postalAddress."""
+    postal = _postal_address(address)
+    city = str(postal.get("addressLocality") or "").strip()
+    region = str(postal.get("addressRegion") or "").strip()
+    country = str(postal.get("addressCountry") or "").strip()
+    region_code = _CA_REGION_TO_CODE.get(region.casefold()) if region else None
+    if city and prefer_short_province and region_code:
+        return f"{city}, {region_code}"
+    if city and region:
+        return f"{city}, {region}"
+    if city and country:
+        return f"{city}, {country}"
+
+    name = (location_name or "").strip()
+    if name:
+        # "Remote: Canada" / "Remote (Canada)" → "Canada" for the Canada-facing clause.
+        wrapped = _REMOTE_WRAPPED.match(name)
+        if wrapped:
+            return wrapped.group(1).strip() or name
+        cleaned = _REMOTE_PREFIX.sub("", name).strip()
+        return cleaned or name
+    if country:
+        return country
+    if region_code:
+        return region_code
+    if region:
+        return region
+    return None
+
+
+def _place_suggests_canada(location_name: str | None, address: Any = None) -> bool:
+    """True when an Ashby place (name or address fields) is Canada-facing."""
+    if _location_suggests_canada(location_name):
+        return True
+    postal = _postal_address(address)
+    blob = " ".join(
+        str(postal.get(k) or "")
+        for k in ("addressLocality", "addressRegion", "addressCountry")
+    )
+    return _location_suggests_canada(blob)
+
+
+def _secondary_entries(job: dict[str, Any]) -> list[tuple[str | None, Any]]:
+    """Normalize secondaryLocations to (location_name, address) pairs."""
+    raw = job.get("secondaryLocations") or []
+    if not isinstance(raw, list):
+        return []
+    out: list[tuple[str | None, Any]] = []
+    for item in raw:
+        if isinstance(item, str):
+            if item.strip():
+                out.append((item.strip(), None))
+            continue
+        if not isinstance(item, dict):
+            continue
+        name = item.get("location") or item.get("name")
+        name_s = str(name).strip() if name else None
+        addr = item.get("address")
+        if name_s or addr:
+            out.append((name_s, addr))
+    return out
+
+
 def _location(job: dict[str, Any]) -> str | None:
+    """Structured Ashby location, including Canada secondaryLocations.
+
+    Boards often set primary ``location`` to ``United States`` while
+    ``secondaryLocations`` lists Canada (sometimes with city/province in
+    ``address.postalAddress``). Surface an honest Canada-facing label so
+    downstream eligibility does not drop these as US-only — e.g.
+    ``Toronto, ON (also United States)``.
+    """
+    primary_name: str | None = None
     loc = job.get("location")
     if isinstance(loc, str) and loc.strip():
-        return loc
-    locs = job.get("locations") or []
-    if isinstance(locs, list) and locs:
-        names = []
-        for item in locs:
-            if isinstance(item, str):
-                names.append(item)
-            elif isinstance(item, dict) and item.get("name"):
-                names.append(str(item["name"]))
-        if names:
-            return ", ".join(names)
-    address = job.get("address") or {}
-    if isinstance(address, dict) and address.get("postalAddress"):
-        return str(address["postalAddress"])
+        primary_name = loc.strip()
+    if not primary_name:
+        locs = job.get("locations") or []
+        if isinstance(locs, list) and locs:
+            names = []
+            for item in locs:
+                if isinstance(item, str) and item.strip():
+                    names.append(item.strip())
+                elif isinstance(item, dict) and item.get("name"):
+                    names.append(str(item["name"]).strip())
+            if names:
+                primary_name = ", ".join(names)
+
+    primary_address = job.get("address")
+    # Prefer the board's location string for the primary clause. Do not let a
+    # US office postalAddress (e.g. San Francisco) replace "United States".
+    if primary_name:
+        primary_label: str | None = primary_name
+    else:
+        primary_label = _format_ashby_place(None, primary_address)
+        if not primary_label and isinstance(primary_address, dict):
+            postal = primary_address.get("postalAddress")
+            if postal:
+                primary_label = str(postal)
+
+    # Canada evidence may still live only on the primary postalAddress.
+    if (
+        primary_label
+        and not _location_suggests_canada(primary_label)
+        and _place_suggests_canada(None, primary_address)
+    ):
+        addr_label = _format_ashby_place(None, primary_address)
+        if addr_label and _location_suggests_canada(addr_label):
+            primary_label = addr_label
+
+    secondaries = _secondary_entries(job)
+    canada_secondaries: list[str] = []
+    for sec_name, sec_addr in secondaries:
+        if not _place_suggests_canada(sec_name, sec_addr):
+            continue
+        label = _format_ashby_place(sec_name, sec_addr)
+        if label:
+            canada_secondaries.append(label)
+
+    # Prefer a Canada secondary with city/province detail over bare "Canada".
+    def _detail_rank(label: str) -> tuple[int, int]:
+        has_comma = 1 if "," in label else 0
+        return (has_comma, len(label))
+
+    if canada_secondaries and not _location_suggests_canada(primary_label):
+        canada_secondaries.sort(key=_detail_rank, reverse=True)
+        ca = canada_secondaries[0]
+        also = _REMOTE_PREFIX.sub("", (primary_label or "").strip()).strip()
+        if also and also.casefold() != ca.casefold():
+            return f"{ca} (also {also})"
+        return ca
+
+    # Primary already Canada-facing (or no Canada secondary): keep primary.
+    if primary_label:
+        return primary_label
     return None
 
 
