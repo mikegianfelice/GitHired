@@ -30,7 +30,7 @@ license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 include = ["jobseek*"]
 
 [tool.setuptools.package-data]
-jobseek = ["data/defaults/*.yaml"]
+jobseek = ["data/defaults/*.yaml", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

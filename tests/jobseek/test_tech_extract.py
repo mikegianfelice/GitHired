@@ -183,6 +183,91 @@ class ExtractFromDescriptionTests(unittest.TestCase):
         self.assertEqual(normalize_skill_label("K8s"), "Kubernetes")
         self.assertIn("Kubernetes", extract_technologies("", "", "Experience with K8s required."))
 
+    def test_cpp_csharp_dotnet_boundaries(self):
+        self.assertIn("C++", extract_technologies("", "", "Experience with C++, Python, and Rust."))
+        self.assertIn("C++", extract_technologies("", "", "We use C++17 in production."))
+        self.assertIn("C#", extract_technologies("", "", "Familiar with (C#) and Java."))
+        net = extract_technologies("", "", "Build services on .NET Core and ASP.NET.")
+        self.assertIn(".NET", net)
+        self.assertNotIn("C#", net)
+        self.assertEqual(normalize_skill_label("dotnet"), ".NET")
+        self.assertEqual(normalize_skill_label("cpp"), "C++")
+        self.assertEqual(normalize_skill_label("csharp"), "C#")
+
+    def test_spark_swift_go_context_aware(self):
+        self.assertNotIn("Spark", extract_technologies("", "", "We spark innovation across teams."))
+        self.assertIn(
+            "Spark",
+            extract_technologies("", "", "Experience with Apache Spark and Kafka."),
+        )
+        self.assertIn(
+            "Spark",
+            extract_technologies("", "", "Familiarity with Spark, Kafka, and Airflow."),
+        )
+        self.assertNotIn(
+            "Swift",
+            extract_technologies("", "", "Deliver a swift and secure experience."),
+        )
+        self.assertIn(
+            "Swift",
+            extract_technologies("", "", "Build iOS apps with Swift and SwiftUI."),
+        )
+        self.assertNotIn(
+            "Go",
+            extract_technologies("", "", "Own go-to-market strategy with sales."),
+        )
+        self.assertIn("Go", extract_technologies("", "", "Python or Go experience required."))
+        self.assertIn("Go", extract_technologies("", "", "Go programming language preferred."))
+
+    def test_alias_gaps_ml_llm_js_cicd_aws_services(self):
+        self.assertEqual(normalize_skill_label("ML"), "Machine Learning")
+        self.assertEqual(normalize_skill_label("LLMs"), "LLM")
+        self.assertEqual(normalize_skill_label("JS"), "JavaScript")
+        self.assertEqual(normalize_skill_label("TS"), "TypeScript")
+        self.assertIn(
+            "Machine Learning",
+            extract_technologies("", "", "Strong ML background required."),
+        )
+        self.assertIn("LLM", extract_technologies("", "", "Hands-on with LLMs and RAG."))
+        self.assertIn(
+            "CI/CD",
+            extract_technologies(
+                "",
+                "",
+                "Experience with continuous integration and continuous delivery.",
+            ),
+        )
+        self.assertIn("S3", extract_technologies("", "", "Store artifacts in S3 buckets."))
+        self.assertIn(
+            "AWS Lambda",
+            extract_technologies("", "", "Invoke Lambda functions on event triggers."),
+        )
+        self.assertIn(
+            "ECS",
+            extract_technologies("", "", "Deploy containers on ECS with Fargate."),
+        )
+
+    def test_practice_category_skills_present(self):
+        from jobseek.skills.tech_extract import skill_category
+
+        tech = extract_technologies(
+            "",
+            "",
+            "Observability, distributed systems, microservices, agile delivery, "
+            "system design, and git workflows. Infrastructure as Code preferred.",
+        )
+        for label in (
+            "Observability",
+            "Distributed systems",
+            "Microservices",
+            "Agile",
+            "System design",
+            "Git",
+            "Infrastructure as Code",
+        ):
+            self.assertIn(label, tech)
+            self.assertEqual(skill_category(label), "practice")
+
 
 class OverlapTests(unittest.TestCase):
     def test_sql_does_not_exact_match_postgresql_job(self):

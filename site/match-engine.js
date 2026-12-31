@@ -19,112 +19,55 @@
   const SALARY_MAX_UI = 300000;
   const SALARY_STEP = 10000;
 
-  // Keep in sync with jobseek/skills/tech_extract.py (canonical labels).
-  // Profile résumé extraction: PostgreSQL/MySQL also add SQL for the person.
-  const TECH_ALIASES = [
-    ["Python", [/\bpython\b/i, /\bpyspark\b/i]],
-    ["SQL", [/\bsql\b/i, /\bpl\/?sql\b/i, /\bpostgres(?:ql)?\b/i, /\bmysql\b/i]],
-    ["SQL Server", [/\bt-?sql\b/i, /\bsql\s*server\b/i, /\bmssql\b/i, /\bms[\s-]?sql\b/i]],
-    ["PostgreSQL", [/\bpostgres(?:ql)?\b/i]],
-    ["MySQL", [/\bmysql\b/i]],
-    ["Redis", [/\bredis(?:\s+cache)?\b/i]],
-    ["MongoDB", [/\bmongo(?:db)?\b/i]],
-    ["ClickHouse", [/\bclickhouse\b/i]],
-    ["Elasticsearch", [/\belasticsearch\b/i]],
-    ["OpenSearch", [/\bopensearch\b/i]],
-    ["BigQuery", [/\bbigquery\b/i, /\bbig\s*query\b/i]],
-    ["PySpark", [/\bpyspark\b/i]],
-    ["JavaScript", [/\bjavascript\b/i, /\b(?<![a-z])js(?![a-z])\b/i]],
-    ["TypeScript", [/\btypescript\b/i, /\b(?<![a-z])ts(?![a-z])\b/i]],
-    ["Java", [/\bjava\b/i]],
-    ["Go", [/\bgolang\b/i, /\bgo(?:lang)?\s+(?:engineer|developer)\b/i, /\bgo(?:lang)?\b/i]],
-    ["Rust", [/\brust\b/i]],
-    ["React", [/\breact(?:\.?js)?\b/i]],
-    ["Next.js", [/\bnext\.?js\b/i]],
-    ["Node.js", [/\bnode\.?js\b/i]],
-    ["GraphQL", [/\bgraphql\b/i]],
-    ["gRPC", [/\bgrpc\b/i]],
-    ["AWS", [/\baws\b/i, /\bamazon web services\b/i]],
-    ["Azure", [/\bazure\b/i]],
-    ["GCP", [/\bgcp\b/i, /\bgoogle cloud(?:\s+platform)?\b/i]],
-    ["Databricks", [/\bdatabricks\b/i]],
-    ["Snowflake", [/\bsnowflake\b/i]],
-    ["Delta Lake", [/\bdelta\s*lake\b/i]],
-    ["Spark", [/\bspark\b/i, /\bpyspark\b/i]],
-    ["Kubernetes", [/\bkubernetes\b/i, /\bk8s\b/i]],
-    ["Docker", [/\bdocker\b/i]],
-    ["Helm", [/\bhelm\b/i]],
-    ["Terraform", [/\bterraform\b/i]],
-    ["Ansible", [/\bansible\b/i]],
-    ["Airflow", [/\bairflow\b/i]],
-    ["dbt", [/\bdbt\b/i]],
-    ["Kafka", [/\bkafka\b/i]],
-    ["Control-M", [/\bcontrol[\s-]?m\b/i, /\bcontrolm\b/i]],
-    ["GitHub Actions", [/\bgithub\s+actions\b/i, /\bgh\s+actions\b/i]],
-    ["Jenkins", [/\bjenkins\b/i]],
-    ["CI/CD", [/\bci\s*\/\s*cd\b/i, /\bci-cd\b/i]],
-    ["Prometheus", [/\bprometheus\b/i]],
-    ["Grafana", [/\bgrafana\b/i]],
-    ["PyTorch", [/\bpytorch\b/i]],
-    ["TensorFlow", [/\btensorflow\b/i]],
-    ["Machine Learning", [/\bmachine\s+learning\b/i]],
-    ["LLM", [/\bllm\b/i, /\blarge language models?\b/i]],
-    ["LangChain", [/\blangchain\b/i]],
-    ["LangGraph", [/\blanggraph\b/i]],
-    ["RAG", [/\bretrieval[\-\s]augmented(?:\s+generation)?\b/i, /\brag\b/i]],
-    ["MCP", [/\bmodel\s+context\s+protocol\b/i, /\bmcp\b/i]],
-    ["Tableau", [/\btableau\b/i]],
-    ["Power BI", [/\bpower\s*bi\b/i]],
-  ];
+  // Shared skill vocabulary (jobseek/data/skill_vocabulary.json → site/skill-vocabulary.js).
+  function loadSkillVocab() {
+    const g = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : null;
+    if (g && typeof g.GitHiredSkillVocab === "object" && g.GitHiredSkillVocab) {
+      return g.GitHiredSkillVocab;
+    }
+    if (typeof require === "function") {
+      try {
+        return require("./skill-vocabulary.js");
+      } catch (_err) {
+        /* fall through */
+      }
+    }
+    return null;
+  }
 
-  const SKILL_ALIASES = {
-    plsql: "SQL",
-    "pl/sql": "SQL",
-    tsql: "SQL Server",
-    "t-sql": "SQL Server",
-    "sql server": "SQL Server",
-    sqlserver: "SQL Server",
-    mssql: "SQL Server",
-    "ms sql": "SQL Server",
-    postgres: "PostgreSQL",
-    postgresql: "PostgreSQL",
-    mysql: "MySQL",
-    "node.js": "Node.js",
-    nodejs: "Node.js",
-    node: "Node.js",
-    golang: "Go",
-    k8s: "Kubernetes",
-    pyspark: "PySpark",
-    "control m": "Control-M",
-    controlm: "Control-M",
-    "control-m": "Control-M",
-    "google cloud": "GCP",
-    "google cloud platform": "GCP",
-    "github actions": "GitHub Actions",
-    "gh actions": "GitHub Actions",
-    "ci cd": "CI/CD",
-    "ci-cd": "CI/CD",
-    "next.js": "Next.js",
-    nextjs: "Next.js",
-    "power bi": "Power BI",
-    powerbi: "Power BI",
-    "machine learning": "Machine Learning",
-    "model context protocol": "MCP",
-  };
+  const SKILL_VOCAB = loadSkillVocab();
+  if (!SKILL_VOCAB || !Array.isArray(SKILL_VOCAB.skills)) {
+    throw new Error(
+      "GitHiredSkillVocab missing — load site/skill-vocabulary.js before match-engine.js (or run tools/generate_skill_vocab_site.py)"
+    );
+  }
+
+  // Profile résumé extraction patterns compiled from the shared vocabulary.
+  const TECH_ALIASES = SKILL_VOCAB.skills.map((skill) => {
+    const patterns = (skill.patterns || []).map((p) => {
+      const flags = p.flags && String(p.flags).includes("i") ? "i" : "";
+      return new RegExp(p.regex, flags);
+    });
+    return [skill.canonical, patterns];
+  });
+
+  const SKILL_ALIASES = SKILL_VOCAB.aliases || {};
 
   // Profile specialization → broader job tag only (not PySpark→Python).
-  const RELATED_SKILLS = {
+  const RELATED_SKILLS = SKILL_VOCAB.related || {
     PostgreSQL: ["SQL"],
     MySQL: ["SQL"],
     "SQL Server": ["SQL"],
   };
 
-  const JOB_SKILL_EXPAND = {
-    PySpark: ["Python", "Spark"],
-    "SQL Server": ["SQL"],
-    Node: ["Node.js"],
-    "Node.js": ["Node"],
-  };
+  const JOB_SKILL_EXPAND = Object.assign(
+    {
+      // Keep Node.js ↔ Node bridging for older exported tags / manual entry.
+      Node: ["Node"],
+      "Node.js": ["Node"],
+    },
+    SKILL_VOCAB.jobExpand || {}
+  );
 
   const DISCIPLINES = [
     {
@@ -381,6 +324,27 @@
         if (confirmed) break;
       }
       if (confirmed && !found.includes(label)) found.push(label);
+    }
+    // Exact canonical labels (as written) so every exported skill is résumé-recognizable.
+    // Case-sensitive: avoids verb/adjective false positives (spark, swift, go-to-*).
+    for (const [label] of TECH_ALIASES) {
+      if (found.includes(label)) continue;
+      const escaped = String(label).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(?:^|[^A-Za-z0-9+#./])${escaped}(?=[^A-Za-z0-9+#./]|$)`);
+      let confirmed = false;
+      eachMatch(blob, re, (m) => {
+        if (!confirmed && mentionStatus(blob, m.index) === "confirmed") confirmed = true;
+      });
+      if (confirmed) found.push(label);
+    }
+    // Profile résumé: dialect skills also imply SQL for the person.
+    for (const dialect of ["PostgreSQL", "MySQL", "SQL Server"]) {
+      if (found.includes(dialect) && !found.includes("SQL")) found.push("SQL");
+    }
+    // PySpark implies Python + Spark for the person.
+    if (found.includes("PySpark")) {
+      if (!found.includes("Python")) found.push("Python");
+      if (!found.includes("Spark")) found.push("Spark");
     }
     return found;
   }
@@ -641,13 +605,14 @@
   function normalizeSkill(s) {
     const raw = String(s || "").trim();
     if (!raw) return "";
-    const key = raw
-      .toLowerCase()
-      .replace(/_/g, " ")
-      .replace(/[\/\-]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const folded = raw.toLowerCase().replace(/_/g, " ");
+    const key = folded.replace(/[\/\-]+/g, " ").replace(/\s+/g, " ").trim();
+    const compact = folded.replace(/[\s\/\-]+/g, "");
     if (SKILL_ALIASES[key]) return SKILL_ALIASES[key];
+    if (SKILL_ALIASES[folded]) return SKILL_ALIASES[folded];
+    if (SKILL_ALIASES[compact]) return SKILL_ALIASES[compact];
+    // Legacy Node.js → Node (export canonical).
+    if (key === "node.js" || key === "nodejs" || key === "node") return "Node";
     for (const [label] of TECH_ALIASES) {
       if (label.toLowerCase() === key || label.toLowerCase() === raw.toLowerCase()) return label;
     }

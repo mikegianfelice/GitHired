@@ -4,19 +4,26 @@ Used by the public shortlist export and API snapshot. Extracts skill *labels*
 only — never returns description text. No LLM dependency.
 
 Design rules:
-- Match explicit technology mentions (case-insensitive).
+- Match explicit technology mentions (case-insensitive unless a pattern says otherwise).
 - Do not treat a platform mention as proof of every related skill
   (e.g. Snowflake ≠ SQL, Databricks ≠ Spark/SQL, AWS ≠ Terraform).
 - Skip negated / explicitly-excluded mentions when detectable.
 - Prefer precision over recall for short English words (Go, MCP, TF).
 - Strip obvious recruiter placeholders before matching (do not mutate stored text).
+
+Canonical labels, aliases, and patterns live in
+``jobseek/data/skill_vocabulary.json`` (shared with the website CV parser via
+generated ``site/skill-vocabulary.js``).
 """
 
 from __future__ import annotations
 
 import html
+import json
 import re
-from typing import Iterable
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Iterable
 
 _TAG = re.compile(r"<[^>]+>")
 _WS = re.compile(r"\s+")
@@ -26,221 +33,105 @@ _PLACEHOLDER = re.compile(
     re.I,
 )
 
-# Canonical label → one or more search patterns.
-# Keep this list as the single source of truth for export tagging.
-_TECH_SPECS: list[tuple[str, tuple[str, ...]]] = [
-    # Languages
-    ("Python", (r"\bpython\b",)),
-    ("TypeScript", (r"\btypescript\b",)),
-    ("JavaScript", (r"\bjavascript\b",)),
-    (
-        "Go",
-        (
-            r"\bgolang\b",
-            r"\bgo\s*lang\b",
-            r"\bgo(?:lang)?\s+(?:engineer|developer|programmer|backend)\b",
-            r"(?:languages?|stack|experience|proficien\w*|skills?)[:\s].{0,80}\bgo\b",
-            r"\bgo\b(?:\s*[,/]\s*|\s+and\s+)(?:python|java|rust|ruby|typescript|kotlin|scala|c\+\+|c#)",
-            r"(?:python|java|rust|ruby|typescript|kotlin|scala|c\+\+|c#)(?:\s*[,/]\s*|\s+and\s+)\bgo\b",
-        ),
-    ),
-    ("Rust", (r"\brust\b",)),
-    ("Java", (r"\bjava\b",)),
-    ("Kotlin", (r"\bkotlin\b",)),
-    ("C++", (r"\bc\+\+\b",)),
-    ("C#", (r"\bc#\b", r"\bdotnet\b", r"\b\.net\b")),
-    ("Ruby", (r"\bruby\b", r"\brails\b")),
-    ("Scala", (r"\bscala\b",)),
-    ("Swift", (r"\bswift\b",)),
-    # Data / SQL family — SQL Server is separate from bare SQL.
-    ("SQL", (r"\bsql\b", r"\bpl\/?sql\b")),
-    (
-        "SQL Server",
-        (
-            r"\bmicrosoft\s+sql\s*server\b",
-            r"\bsql\s*server\b",
-            r"\bmssql\b",
-            r"\bms[\s\-]?sql\b",
-            r"\bt-?sql\b",
-        ),
-    ),
-    ("PostgreSQL", (r"\bpostgres(?:ql)?\b",)),
-    ("MySQL", (r"\bmysql\b",)),
-    ("Oracle", (r"\boracle\s+(?:db|database|sql)\b", r"\boracle\b")),
-    ("MongoDB", (r"\bmongo(?:db)?\b",)),
-    ("Redis", (r"\bredis(?:\s+cache)?\b",)),
-    ("Elasticsearch", (r"\belasticsearch\b",)),
-    ("OpenSearch", (r"\bopensearch\b",)),
-    ("ClickHouse", (r"\bclickhouse\b",)),
-    ("BigQuery", (r"\bbigquery\b", r"\bbig\s*query\b")),
-    # Data platforms / pipelines
-    ("PySpark", (r"\bpyspark\b",)),
-    ("Spark", (r"\bapache\s+spark\b", r"\bpyspark\b", r"\bspark\b")),
-    ("Kafka", (r"\bkafka\b", r"\bapache\s+kafka\b")),
-    ("Airflow", (r"\bairflow\b", r"\bapache\s+airflow\b")),
-    ("dbt", (r"\bdbt\b",)),
-    ("Databricks", (r"\bdatabricks\b",)),
-    ("Snowflake", (r"\bsnowflake\b",)),
-    ("Delta Lake", (r"\bdelta\s*lake\b",)),
-    ("Unity Catalog", (r"\bunity\s+catalog\b",)),
-    ("Hadoop", (r"\bhadoop\b",)),
-    (
-        "Control-M",
-        (
-            r"\bcontrol[\s\-]?m\b",
-            r"\bcontrolm\b",
-            r"\bbmc\s+control[\s\-]?m\b",
-        ),
-    ),
-    ("SSIS", (r"\bssis\b", r"\bsql\s+server\s+integration\s+services\b")),
-    ("Informatica", (r"\binformatica\b",)),
-    ("Power BI", (r"\bpower\s*bi\b",)),
-    ("Tableau", (r"\btableau\b",)),
-    # Cloud / infra
-    ("Docker", (r"\bdocker\b",)),
-    ("Kubernetes", (r"\bkubernetes\b", r"\bk8s\b")),
-    ("Helm", (r"\bhelm\b",)),
-    ("Ansible", (r"\bansible\b",)),
-    ("Terraform", (r"\bterraform\b",)),  # do not match bare TF
-    ("AWS", (r"\baws\b", r"\bamazon web services\b")),
-    ("GCP", (r"\bgcp\b", r"\bgoogle cloud(?:\s+platform)?\b")),
-    ("Azure", (r"\bazure\b",)),
-    ("AWS Lambda", (r"\baws\s+lambda\b", r"\blambda\s+functions?\b")),
-    ("S3", (r"\bamazon\s+s3\b", r"\baws\s+s3\b", r"\bs3\s+buckets?\b")),
-    ("EKS", (r"\bamazon\s+eks\b", r"\baws\s+eks\b", r"\beks\b")),
-    ("ECS", (r"\bamazon\s+ecs\b", r"\baws\s+ecs\b")),
-    ("Azure Data Factory", (r"\bazure\s+data\s+factory\b",)),
-    ("Azure DevOps", (r"\bazure\s+devops\b",)),
-    ("GitHub Actions", (r"\bgithub\s+actions\b", r"\bgh\s+actions\b")),
-    ("Jenkins", (r"\bjenkins\b",)),
-    ("CI/CD", (r"\bci\s*/\s*cd\b", r"\bci-cd\b", r"\bci\s+cd\b")),
-    ("Linux", (r"\blinux\b",)),
-    ("Bash", (r"\bbash\b",)),
-    ("Prometheus", (r"\bprometheus\b",)),
-    ("Grafana", (r"\bgrafana\b",)),
-    # Frontend / APIs
-    ("React", (r"\breact(?:\.?js)?\b",)),
-    ("Next.js", (r"\bnext\.?js\b",)),
-    ("Node", (r"\bnode\.?js\b",)),
-    ("GraphQL", (r"\bgraphql\b",)),
-    ("gRPC", (r"\bgrpc\b",)),
-    # AI / ML
-    ("PyTorch", (r"\bpytorch\b",)),
-    ("TensorFlow", (r"\btensorflow\b",)),
-    ("scikit-learn", (r"\bscikit[\-\s]?learn\b", r"\bsklearn\b")),
-    ("MLflow", (r"\bmlflow\b",)),
-    ("Machine Learning", (r"\bmachine\s+learning\b",)),
-    ("Deep Learning", (r"\bdeep\s+learning\b",)),
-    ("LLM", (r"\bllm\b", r"\blarge language models?\b")),
-    ("LangChain", (r"\blangchain\b",)),
-    ("LangGraph", (r"\blanggraph\b",)),
-    ("RAG", (r"\bretrieval[\-\s]augmented(?:\s+generation)?\b", r"\brag\b")),
-    ("pgvector", (r"\bpgvector\b",)),
-    ("Hugging Face", (r"\bhugging\s*face\b",)),
-    (
-        "MCP",
-        (
-            r"\bmodel\s+context\s+protocol\b",
-            # Bare MCP only near AI/agent tooling cues — not generic "protocol".
-            r"(?:ai\s+agents?|llm|claude|cursor|anthropic|openai|tool(?:ing)?\s+call).{0,48}\bmcp\b",
-            r"\bmcp\b.{0,48}(?:ai\s+agents?|llm|tool(?:ing)?|claude|cursor|anthropic|openai)",
-            r"\bmcp\s+servers?\b",  # common AI-agent phrasing
-        ),
-    ),
-    # Security (avoid bare "security")
-    (
-        "Security",
-        (
-            r"\bappsec\b",
-            r"\bdevsecops\b",
-            r"\bsecurity engineer(?:ing)?\b",
-            r"\bapplication security\b",
-            r"\binformation security\b",
-            r"\bcybersecurity\b",
-        ),
-    ),
-]
+_VOCAB_PATH = Path(__file__).resolve().parents[1] / "data" / "skill_vocabulary.json"
 
-_TECH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    (label, re.compile("|".join(f"(?:{p})" for p in pats), re.I))
-    for label, pats in _TECH_SPECS
-]
 
-# Alias folding for match / display (profile ↔ job).
-_SKILL_ALIASES: dict[str, str] = {
-    "plsql": "SQL",
-    "pl/sql": "SQL",
-    "tsql": "SQL Server",
-    "t-sql": "SQL Server",
-    "t sql": "SQL Server",
-    "sql server": "SQL Server",
-    "sqlserver": "SQL Server",
-    "mssql": "SQL Server",
-    "ms sql": "SQL Server",
-    "microsoft sql server": "SQL Server",
-    "postgres": "PostgreSQL",
-    "postgresql": "PostgreSQL",
-    "mysql": "MySQL",
-    "mongo": "MongoDB",
-    "mongodb": "MongoDB",
-    "redis cache": "Redis",
-    "node.js": "Node",
-    "nodejs": "Node",
-    "node": "Node",
-    "golang": "Go",
-    "k8s": "Kubernetes",
-    "kubernetes": "Kubernetes",
-    "amazon web services": "AWS",
-    "google cloud": "GCP",
-    "google cloud platform": "GCP",
-    "gcp": "GCP",
-    "pyspark": "PySpark",
-    "apache spark": "Spark",
-    "apache kafka": "Kafka",
-    "apache airflow": "Airflow",
-    "control m": "Control-M",
-    "controlm": "Control-M",
-    "control-m": "Control-M",
-    "powerbi": "Power BI",
-    "power bi": "Power BI",
-    "nextjs": "Next.js",
-    "next.js": "Next.js",
-    "github actions": "GitHub Actions",
-    "gh actions": "GitHub Actions",
-    "ci cd": "CI/CD",
-    "ci-cd": "CI/CD",
-    "sklearn": "scikit-learn",
-    "scikit learn": "scikit-learn",
-    "machine learning": "Machine Learning",
-    "deep learning": "Deep Learning",
-    "model context protocol": "MCP",
-    "hugging face": "Hugging Face",
-    "delta lake": "Delta Lake",
-    "unity catalog": "Unity Catalog",
-    "big query": "BigQuery",
-    "bigquery": "BigQuery",
-}
+@lru_cache(maxsize=1)
+def _load_vocab() -> dict[str, Any]:
+    return json.loads(_VOCAB_PATH.read_text(encoding="utf-8"))
+
+
+class _MultiPattern:
+    """Thin wrapper so callers can ``finditer`` across flag-variants."""
+
+    __slots__ = ("_patterns",)
+
+    def __init__(self, patterns: list[re.Pattern[str]]) -> None:
+        self._patterns = patterns
+
+    def finditer(self, blob: str):
+        seen_spans: set[tuple[int, int]] = set()
+        for pat in self._patterns:
+            for m in pat.finditer(blob):
+                span = m.span()
+                if span in seen_spans:
+                    continue
+                seen_spans.add(span)
+                yield m
+
+
+def _compile_patterns(
+    skills: list[dict[str, Any]],
+) -> list[tuple[str, _MultiPattern]]:
+    compiled: list[tuple[str, _MultiPattern]] = []
+    for skill in skills:
+        label = skill["canonical"]
+        # Patterns with different flags cannot share one compiled OR-group when
+        # case-sensitivity differs — compile separately and OR at match time.
+        casefold_parts: list[str] = []
+        sensitive_parts: list[str] = []
+        for pat in skill.get("patterns") or []:
+            regex = pat["regex"]
+            flags = pat.get("flags") or ""
+            if "i" in flags:
+                casefold_parts.append(f"(?:{regex})")
+            else:
+                sensitive_parts.append(f"(?:{regex})")
+        patterns: list[re.Pattern[str]] = []
+        if casefold_parts:
+            patterns.append(re.compile("|".join(casefold_parts), re.I))
+        if sensitive_parts:
+            patterns.append(re.compile("|".join(sensitive_parts)))
+        if not patterns:
+            continue
+        compiled.append((label, _MultiPattern(patterns)))
+    return compiled
+
+
+@lru_cache(maxsize=1)
+def _tech_patterns() -> list[tuple[str, _MultiPattern]]:
+    return _compile_patterns(list(_load_vocab()["skills"]))
+
+@lru_cache(maxsize=1)
+def _skill_aliases() -> dict[str, str]:
+    """Map normalized alias / canonical forms → canonical label."""
+    aliases: dict[str, str] = {}
+    for skill in _load_vocab()["skills"]:
+        label = skill["canonical"]
+        forms = {label, *(skill.get("aliases") or [])}
+        for form in forms:
+            folded = form.casefold().replace("_", " ")
+            spaced = re.sub(r"[\-/]+", " ", folded)
+            spaced = re.sub(r"\s+", " ", spaced).strip()
+            compact = re.sub(r"[\s\-/]+", "", folded)
+            for candidate in (folded, spaced, compact, folded.replace("-", "")):
+                if candidate:
+                    aliases[candidate] = label
+    return aliases
+
+
+@lru_cache(maxsize=1)
+def _related() -> dict[str, frozenset[str]]:
+    raw = _load_vocab().get("related") or {}
+    return {k: frozenset(v) for k, v in raw.items()}
+
+
+@lru_cache(maxsize=1)
+def _job_expand() -> dict[str, frozenset[str]]:
+    raw = _load_vocab().get("job_expand") or {}
+    return {k: frozenset(v) for k, v in raw.items()}
+
 
 # Exact-match related hits (profile skill → job skill). Conservative:
 # compound skills may imply parents; broad skills do NOT imply specifics.
-_RELATED: dict[str, frozenset[str]] = {
-    # Profile PostgreSQL may satisfy a job that only listed SQL.
-    "PostgreSQL": frozenset({"SQL"}),
-    "MySQL": frozenset({"SQL"}),
-    "SQL Server": frozenset({"SQL"}),
-    # PySpark implies Python + Spark for the person.
-    "PySpark": frozenset({"Python", "Spark"}),
-    "Node": frozenset({"JavaScript"}),
-    "JavaScript": frozenset({"Node"}),
-}
+# Kept as module-level names for any external imports / tests.
+def _RELATED() -> dict[str, frozenset[str]]:
+    return _related()
 
-# Expand exported job tags only (compound / alias), not the full related graph.
-# Do NOT expand PostgreSQL→SQL here — that would make profile SQL an exact hit.
-_JOB_EXPAND: dict[str, frozenset[str]] = {
-    "PySpark": frozenset({"Python", "Spark"}),
-    "SQL Server": frozenset({"SQL"}),
-    "Node": frozenset({"Node"}),
-}
+
+def _JOB_EXPAND() -> dict[str, frozenset[str]]:
+    return _job_expand()
+
 
 _NEGATION_BEFORE = re.compile(
     r"(?:"
@@ -286,15 +177,28 @@ def normalize_skill_label(skill: str | None) -> str:
     spaced = re.sub(r"[\-/]+", " ", folded)
     spaced = re.sub(r"\s+", " ", spaced).strip()
     compact = re.sub(r"[\s\-/]+", "", folded)
+    aliases = _skill_aliases()
     for candidate in (folded, spaced, compact, folded.replace("-", "")):
-        if candidate in _SKILL_ALIASES:
-            return _SKILL_ALIASES[candidate]
-    # Preserve known canonical casing from the dictionary.
-    for label, _ in _TECH_SPECS:
+        if candidate in aliases:
+            return aliases[candidate]
+    # Preserve known canonical casing from the vocabulary.
+    for skill_def in _load_vocab()["skills"]:
+        label = skill_def["canonical"]
         lab = label.casefold()
         if lab == folded or lab == spaced or re.sub(r"[\s\-/]+", "", lab) == compact:
             return label
     return raw
+
+
+def skill_category(skill: str | None) -> str | None:
+    """Return vocabulary category for a skill (e.g. technology / practice), or None."""
+    label = normalize_skill_label(skill)
+    if not label:
+        return None
+    for skill_def in _load_vocab()["skills"]:
+        if skill_def["canonical"] == label:
+            return skill_def.get("category") or "technology"
+    return None
 
 
 def _sentence_bounds(blob: str, pos: int) -> tuple[int, int]:
@@ -335,7 +239,7 @@ def extract_technologies(*texts: str | None) -> list[str]:
 
     found: list[str] = []
     seen: set[str] = set()
-    for label, pattern in _TECH_PATTERNS:
+    for label, pattern in _tech_patterns():
         matched = False
         for m in pattern.finditer(blob):
             if _is_negated(blob, m.start(), m.end()):
@@ -370,9 +274,11 @@ def skills_overlap(
     """
     job_norm = {normalize_skill_label(s) for s in job_skills if normalize_skill_label(s)}
     expanded = set(job_norm)
+    job_expand = _job_expand()
     for js in list(job_norm):
-        expanded |= _JOB_EXPAND.get(js, frozenset())
+        expanded |= job_expand.get(js, frozenset())
 
+    related_map = _related()
     matched: list[str] = []
     unconfirmed: list[str] = []
     seen_m: set[str] = set()
@@ -380,7 +286,7 @@ def skills_overlap(
         skill = normalize_skill_label(raw)
         if not skill:
             continue
-        related = _RELATED.get(skill, frozenset())
+        related = related_map.get(skill, frozenset())
         hit = skill in expanded or bool(related & expanded)
         if hit:
             if skill not in seen_m:
@@ -393,4 +299,9 @@ def skills_overlap(
 
 def known_skill_labels() -> list[str]:
     """Canonical labels recognized by the extractor (for tests/docs)."""
-    return [label for label, _ in _TECH_SPECS]
+    return [skill["canonical"] for skill in _load_vocab()["skills"]]
+
+
+def vocabulary_path() -> Path:
+    """Path to the shared skill vocabulary JSON."""
+    return _VOCAB_PATH

@@ -329,6 +329,7 @@ describe("asset cache busting", () => {
   it("versions CSS and JS URLs so deploys are not sticky-cached", () => {
     assert.match(indexHtml, /styles\.css\?v=/);
     assert.match(indexHtml, /app\.js\?v=/);
+    assert.match(indexHtml, /skill-vocabulary\.js\?v=/);
     assert.match(indexHtml, /match-engine\.js\?v=/);
   });
 });

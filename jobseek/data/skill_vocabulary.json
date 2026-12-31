@@ -1,0 +1,2023 @@
+{
+  "version": 1,
+  "description": "Shared GitHired skill vocabulary \u2014 canonical labels, extraction patterns, and aliases. Used by jobseek.skills.tech_extract and site CV parsing (via generated site/skill-vocabulary.js).",
+  "skills": [
+    {
+      "canonical": "Python",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bpython\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bpyspark\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "py"
+      ]
+    },
+    {
+      "canonical": "TypeScript",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\btypescript\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?<![A-Za-z0-9_])TS(?![A-Za-z0-9_])",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "ts",
+        "typescript"
+      ]
+    },
+    {
+      "canonical": "JavaScript",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bjavascript\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?<![A-Za-z0-9_])JS(?![A-Za-z0-9_])",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "js",
+        "javascript"
+      ]
+    },
+    {
+      "canonical": "Go",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgolang\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bgo\\s*lang\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bgo(?:lang)?\\s+(?:engineer|developer|programmer|backend|programming)\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bGo\\s+programming\\s+language\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bGo\\b(?!-)",
+          "flags": ""
+        },
+        {
+          "regex": "(?:languages?|stack|experience|proficien\\w*|skills?)[:\\s].{0,80}\\bGo\\b(?!-)",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bGo\\b(?!-)\\s*(?:[,/]|or|and)\\s*(?:python|java|rust|ruby|typescript|kotlin|scala|c\\+\\+|c#|javascript)",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:python|java|rust|ruby|typescript|kotlin|scala|c\\+\\+|c#|javascript)\\s*(?:[,/]|or|and)\\s*\\bGo\\b(?!-)",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:python|java|rust|ruby|typescript|kotlin|scala)\\s+or\\s+Go\\b(?!-)",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bGo\\s+or\\s+(?:python|java|rust|ruby|typescript|kotlin|scala)\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "golang",
+        "go lang"
+      ]
+    },
+    {
+      "canonical": "Rust",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\brust\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Java",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bjava\\b(?!script)",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Kotlin",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bkotlin\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "C++",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "(?<![A-Za-z0-9_])c\\+\\+(?:\\d+)?(?![A-Za-z0-9_+#])",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "cpp",
+        "cplusplus",
+        "c plus plus"
+      ]
+    },
+    {
+      "canonical": "C#",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "(?<![A-Za-z0-9_])c#(?![A-Za-z0-9_#])",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "csharp",
+        "c sharp"
+      ]
+    },
+    {
+      "canonical": ".NET",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "(?<![A-Za-z0-9])\\.NET(?:\\s*(?:Core|Framework|5|\\d+(?:\\.\\d+)*))?(?![A-Za-z0-9])",
+          "flags": "i"
+        },
+        {
+          "regex": "\\basp\\.?\\s*NET\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bdotnet\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\b\\.NET\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "dotnet",
+        "dot net",
+        "asp.net",
+        "aspnet",
+        ".net core",
+        "asp.net core"
+      ]
+    },
+    {
+      "canonical": "Ruby",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bruby\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\brails\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "rails",
+        "ruby on rails"
+      ]
+    },
+    {
+      "canonical": "Scala",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bscala\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Swift",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bSwift\\b",
+          "flags": ""
+        },
+        {
+          "regex": "(?:ios|iphone|ipad|apple|xcode|swiftui|uikit|objective[\\s\\-]?c).{0,48}\\bswift\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bswift\\b.{0,48}(?:ios|iphone|ipad|apple|xcode|swiftui|uikit|objective[\\s\\-]?c)",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:languages?|stack|experience|proficien\\w*|skills?)[:\\s].{0,80}\\bSwift\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:python|kotlin|java|go|typescript|javascript|rust|ruby|scala|c\\+\\+|c#)\\s*(?:[,/]|or|and)\\s*\\bSwift\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bSwift\\b\\s*(?:[,/]|or|and)\\s*(?:python|kotlin|java|go|typescript|javascript|rust|ruby|scala)",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "SQL",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bsql\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bpl\\/?sql\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "plsql",
+        "pl/sql",
+        "pl sql"
+      ]
+    },
+    {
+      "canonical": "SQL Server",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmicrosoft\\s+sql\\s*server\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bsql\\s*server\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmssql\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bms[\\s\\-]?sql\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bt-?sql\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "mssql",
+        "ms sql",
+        "tsql",
+        "t-sql",
+        "t sql",
+        "microsoft sql server",
+        "sqlserver"
+      ]
+    },
+    {
+      "canonical": "PostgreSQL",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bpostgres(?:ql)?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "postgres",
+        "postgresql",
+        "psql"
+      ]
+    },
+    {
+      "canonical": "MySQL",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmysql\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Oracle",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\boracle\\s+(?:db|database|sql)\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\boracle\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "MongoDB",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmongo(?:db)?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "mongo",
+        "mongodb"
+      ]
+    },
+    {
+      "canonical": "Redis",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bredis(?:\\s+cache)?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "redis cache"
+      ]
+    },
+    {
+      "canonical": "Elasticsearch",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\belasticsearch\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "OpenSearch",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bopensearch\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "ClickHouse",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bclickhouse\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "BigQuery",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bbigquery\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bbig\\s*query\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "big query",
+        "bigquery"
+      ]
+    },
+    {
+      "canonical": "NoSQL",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bnosql\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bno[\\s\\-]?sql\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "no-sql",
+        "no sql"
+      ]
+    },
+    {
+      "canonical": "DynamoDB",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdynamodb\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bamazon\\s+dynamodb\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\baws\\s+dynamodb\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "PySpark",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bpyspark\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "pyspark"
+      ]
+    },
+    {
+      "canonical": "Spark",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bapache\\s+spark\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bpyspark\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bSpark\\b",
+          "flags": ""
+        },
+        {
+          "regex": "(?:hadoop|databricks|data\\s+pipeline|streaming|etl|scala|big\\s+data|dataframe|spark\\s+sql).{0,48}\\bspark\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bspark\\b.{0,48}(?:hadoop|databricks|dataframe|streaming|etl|cluster|pipeline|sql|job)",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "apache spark"
+      ]
+    },
+    {
+      "canonical": "Kafka",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bkafka\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bapache\\s+kafka\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "apache kafka"
+      ]
+    },
+    {
+      "canonical": "Airflow",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bairflow\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bapache\\s+airflow\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "apache airflow"
+      ]
+    },
+    {
+      "canonical": "dbt",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdbt\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Databricks",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdatabricks\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Snowflake",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bsnowflake\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Delta Lake",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdelta\\s*lake\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "delta lake"
+      ]
+    },
+    {
+      "canonical": "Unity Catalog",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bunity\\s+catalog\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "unity catalog"
+      ]
+    },
+    {
+      "canonical": "Hadoop",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bhadoop\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Control-M",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bcontrol[\\s\\-]?m\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bcontrolm\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bbmc\\s+control[\\s\\-]?m\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "control m",
+        "controlm",
+        "control-m"
+      ]
+    },
+    {
+      "canonical": "SSIS",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bssis\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bsql\\s+server\\s+integration\\s+services\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Informatica",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\binformatica\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Power BI",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bpower\\s*bi\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "powerbi",
+        "power bi"
+      ]
+    },
+    {
+      "canonical": "Tableau",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\btableau\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Data pipelines",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bdata\\s+pipelines?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bpipeline\\s+orchestration\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "data pipeline",
+        "data pipelines"
+      ]
+    },
+    {
+      "canonical": "ETL",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\betl\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\belt\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\betl\\s*/\\s*elt\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\belt\\s*/\\s*etl\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "elt",
+        "etl/elt",
+        "elt/etl"
+      ]
+    },
+    {
+      "canonical": "Data modeling",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bdata\\s+model(?:ling|ing)\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bdimensional\\s+model(?:ling|ing)\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "data modelling",
+        "data modeling"
+      ]
+    },
+    {
+      "canonical": "Data quality",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bdata\\s+quality\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bdata\\s+observability\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "data quality"
+      ]
+    },
+    {
+      "canonical": "Docker",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdocker\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Kubernetes",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bkubernetes\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bk8s\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "k8s",
+        "kubernetes"
+      ]
+    },
+    {
+      "canonical": "Helm",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bhelm\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Ansible",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bansible\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Terraform",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bterraform\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "AWS",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\baws\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bamazon web services\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "amazon web services"
+      ]
+    },
+    {
+      "canonical": "GCP",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgcp\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bgoogle cloud(?:\\s+platform)?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "google cloud",
+        "google cloud platform",
+        "gcp"
+      ]
+    },
+    {
+      "canonical": "Azure",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bazure\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "AWS Lambda",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\baws\\s+lambda\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bamazon\\s+lambda\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\blambda\\s+functions?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:aws|amazon|serverless).{0,40}\\blambda\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\blambda\\b.{0,40}(?:aws|amazon|serverless)",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "lambda",
+        "aws lambda"
+      ]
+    },
+    {
+      "canonical": "S3",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bamazon\\s+s3\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\baws\\s+s3\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bs3\\s+buckets?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bs3\\s+objects?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:aws|amazon|cloud\\s+storage).{0,40}\\bs3\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bs3\\b.{0,40}(?:aws|amazon|bucket|object\\s+storage)",
+          "flags": "i"
+        },
+        {
+          "regex": "(?<![A-Za-z0-9])S3(?![A-Za-z0-9])",
+          "flags": ""
+        }
+      ],
+      "aliases": [
+        "amazon s3",
+        "aws s3",
+        "s3 bucket"
+      ]
+    },
+    {
+      "canonical": "EKS",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bamazon\\s+eks\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\baws\\s+eks\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\beks\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "ECS",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bamazon\\s+ecs\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\baws\\s+ecs\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:aws|amazon|fargate).{0,40}\\becs\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\becs\\b.{0,40}(?:aws|amazon|fargate|container)",
+          "flags": "i"
+        },
+        {
+          "regex": "(?<![A-Za-z0-9])ECS(?![A-Za-z0-9])",
+          "flags": ""
+        }
+      ],
+      "aliases": [
+        "amazon ecs",
+        "aws ecs"
+      ]
+    },
+    {
+      "canonical": "Azure Data Factory",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bazure\\s+data\\s+factory\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Azure DevOps",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bazure\\s+devops\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "GitHub Actions",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgithub\\s+actions\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bgh\\s+actions\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "github actions",
+        "gh actions"
+      ]
+    },
+    {
+      "canonical": "Jenkins",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bjenkins\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "CI/CD",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bci\\s*/\\s*cd\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bci-cd\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bci\\s+cd\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bcontinuous\\s+integration\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bcontinuous\\s+delivery\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bcontinuous\\s+deployment\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bcontinuous\\s+integration(?:\\s*/\\s*|\\s+and\\s+|\\s+)(?:continuous\\s+)?(?:delivery|deployment)\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "ci cd",
+        "ci-cd",
+        "cicd",
+        "continuous integration",
+        "continuous delivery",
+        "continuous deployment"
+      ]
+    },
+    {
+      "canonical": "Linux",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\blinux\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Bash",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bbash\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bshell\\s+scripting\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Prometheus",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bprometheus\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Grafana",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgrafana\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Datadog",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdatadog\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "OpenTelemetry",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bopentelemetry\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bopen\\s+telemetry\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\botel\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "otel",
+        "open telemetry"
+      ]
+    },
+    {
+      "canonical": "Infrastructure as Code",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\binfrastructure\\s+as\\s+code\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\biac\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "iac",
+        "infrastructure as code"
+      ]
+    },
+    {
+      "canonical": "Argo CD",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bargo\\s*cd\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bargocd\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "argocd",
+        "argo-cd",
+        "argo cd"
+      ]
+    },
+    {
+      "canonical": "GitLab",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgitlab\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bgitlab\\s+ci\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "IAM",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\biam\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bidentity\\s+and\\s+access\\s+management\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "identity and access management"
+      ]
+    },
+    {
+      "canonical": "React",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\breact(?:\\.?js)?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Next.js",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bnext\\.?js\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "nextjs",
+        "next.js"
+      ]
+    },
+    {
+      "canonical": "Node",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bnode\\.?js\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bNode\\b",
+          "flags": ""
+        }
+      ],
+      "aliases": [
+        "node.js",
+        "nodejs",
+        "node"
+      ]
+    },
+    {
+      "canonical": "Vue.js",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bvue\\.?js\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bVue\\b",
+          "flags": ""
+        },
+        {
+          "regex": "(?:frameworks?|frontend|front[\\s\\-]?end|stack|skills?)[:\\s].{0,80}\\bvue\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "vue",
+        "vuejs",
+        "vue.js"
+      ]
+    },
+    {
+      "canonical": "Angular",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bangular(?:\\.?js)?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "GraphQL",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgraphql\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "gRPC",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgrpc\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "REST APIs",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\brest(?:ful)?\\s+apis?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\brest(?:ful)?\\s+services?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bRESTful\\b",
+          "flags": ""
+        },
+        {
+          "regex": "\\bREST\\s+API",
+          "flags": ""
+        }
+      ],
+      "aliases": [
+        "rest",
+        "rest api",
+        "restful",
+        "restful api",
+        "rest apis"
+      ]
+    },
+    {
+      "canonical": "PyTorch",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bpytorch\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "TensorFlow",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\btensorflow\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "scikit-learn",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bscikit[\\-\\s]?learn\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bsklearn\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "sklearn",
+        "scikit learn"
+      ]
+    },
+    {
+      "canonical": "MLflow",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmlflow\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Machine Learning",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmachine\\s+learning\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?<![A-Za-z0-9_])ML(?![A-Za-z0-9_])",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "ml",
+        "machine learning"
+      ]
+    },
+    {
+      "canonical": "Deep Learning",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bdeep\\s+learning\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "deep learning"
+      ]
+    },
+    {
+      "canonical": "LLM",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bllms?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\blarge language models?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "llms",
+        "large language model",
+        "large language models"
+      ]
+    },
+    {
+      "canonical": "LangChain",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\blangchain\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "LangGraph",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\blanggraph\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "RAG",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bretrieval[\\-\\s]augmented(?:\\s+generation)?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\brag\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "pgvector",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bpgvector\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Hugging Face",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bhugging\\s*face\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "hugging face",
+        "huggingface"
+      ]
+    },
+    {
+      "canonical": "MCP",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmodel\\s+context\\s+protocol\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmcp\\s+servers?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmcp\\s+clients?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmcp\\s+tools?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:ai\\s+agents?|agentic|llm|llms|claude|cursor|anthropic|openai|tool(?:ing)?\\s+call|copilot|langchain|langgraph).{0,80}\\bmcp\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmcp\\b.{0,80}(?:ai\\s+agents?|agentic|llm|llms|tool(?:ing)?|claude|cursor|anthropic|openai|server|client|model\\s+context)",
+          "flags": "i"
+        },
+        {
+          "regex": "(?:languages?|stack|experience|skills?|tools?)[:\\s].{0,100}\\bMCP\\b(?!\\s+protocol\\b)",
+          "flags": ""
+        }
+      ],
+      "aliases": [
+        "model context protocol",
+        "mcp server",
+        "mcp client"
+      ]
+    },
+    {
+      "canonical": "AI Agents",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bai\\s+agents?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bagentic\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bagentic\\s+(?:ai|workflows?|systems?|architectures?)\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bautonomous\\s+agents?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "ai agent",
+        "ai agents",
+        "agentic",
+        "agentic ai"
+      ]
+    },
+    {
+      "canonical": "Generative AI",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bgenerative\\s+ai\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bgen\\s*ai\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "genai",
+        "gen ai",
+        "generative ai"
+      ]
+    },
+    {
+      "canonical": "Embeddings",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bembeddings?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bvector\\s+embeddings?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "embedding",
+        "embeddings"
+      ]
+    },
+    {
+      "canonical": "Vector databases",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bvector\\s+(?:data)?bases?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bvector\\s+stores?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bpinecone\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bweaviate\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bchroma(?:db)?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bqdrant\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmilvus\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bfaiss\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "vector database",
+        "vector db",
+        "vector store",
+        "pinecone",
+        "weaviate",
+        "chromadb",
+        "qdrant",
+        "milvus",
+        "faiss"
+      ]
+    },
+    {
+      "canonical": "LLM evaluation",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bllm\\s+eval(?:uation)?s?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\beval(?:uation)?s?\\s+(?:of\\s+|for\\s+)?llms?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmodel\\s+eval(?:uation)?s?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\braise[ls]\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bdeepeval\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "llm eval",
+        "llm evaluation",
+        "model evaluation"
+      ]
+    },
+    {
+      "canonical": "MLOps",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bmlops\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bml\\s+ops\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "ml ops"
+      ]
+    },
+    {
+      "canonical": "Security",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bappsec\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bdevsecops\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bsecurity engineer(?:ing)?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bapplication security\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\binformation security\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bcybersecurity\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "appsec",
+        "devsecops",
+        "cybersecurity",
+        "application security"
+      ]
+    },
+    {
+      "canonical": "OAuth",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\boauth\\s*2(?:\\.0)?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\boauth\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "oauth2",
+        "oauth 2",
+        "oauth 2.0"
+      ]
+    },
+    {
+      "canonical": "Android",
+      "category": "technology",
+      "patterns": [
+        {
+          "regex": "\\bandroid\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "canonical": "Observability",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bobservability\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bobservability\\s+stack\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "observability"
+      ]
+    },
+    {
+      "canonical": "Distributed systems",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bdistributed\\s+systems?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "distributed system",
+        "distributed systems"
+      ]
+    },
+    {
+      "canonical": "Microservices",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bmicroservices?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bmicro[\\s\\-]?services?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "microservice",
+        "microservices",
+        "micro-services"
+      ]
+    },
+    {
+      "canonical": "SRE",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bsite\\s+reliability\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bsre\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bslos?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bslis?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\berror\\s+budgets?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "site reliability",
+        "site reliability engineering",
+        "slo",
+        "slos",
+        "sli"
+      ]
+    },
+    {
+      "canonical": "Event-driven architecture",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bevent[\\s\\-]driven\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bevent[\\s\\-]driven\\s+architectures?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "event driven",
+        "event-driven",
+        "event driven architecture"
+      ]
+    },
+    {
+      "canonical": "System design",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bsystem\\s+design\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "system design"
+      ]
+    },
+    {
+      "canonical": "Agile",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bagile\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bscrum\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bkanban\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "scrum",
+        "kanban",
+        "agile"
+      ]
+    },
+    {
+      "canonical": "Git",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bgit\\b(?!hub|lab|ops|ile)",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bversion\\s+control\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "version control"
+      ]
+    },
+    {
+      "canonical": "Automated testing",
+      "category": "practice",
+      "patterns": [
+        {
+          "regex": "\\bautomated\\s+testing\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\btest\\s+automation\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bunit\\s+tests?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bintegration\\s+tests?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\be2e\\s+tests?\\b",
+          "flags": "i"
+        },
+        {
+          "regex": "\\bend[\\s\\-]to[\\s\\-]end\\s+tests?\\b",
+          "flags": "i"
+        }
+      ],
+      "aliases": [
+        "test automation",
+        "unit testing",
+        "integration testing"
+      ]
+    }
+  ],
+  "related": {
+    "PostgreSQL": [
+      "SQL"
+    ],
+    "MySQL": [
+      "SQL"
+    ],
+    "SQL Server": [
+      "SQL"
+    ],
+    "PySpark": [
+      "Python",
+      "Spark"
+    ],
+    "Node": [
+      "JavaScript"
+    ],
+    "JavaScript": [
+      "Node"
+    ]
+  },
+  "job_expand": {
+    "PySpark": [
+      "Python",
+      "Spark"
+    ],
+    "SQL Server": [
+      "SQL"
+    ],
+    "Node": [
+      "Node"
+    ]
+  }
+}

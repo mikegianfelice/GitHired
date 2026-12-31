@@ -1,0 +1,247 @@
+{
+  "fixture": "api/test/fixtures/jobs_snapshot_547_b47b699.json (title+location+description_excerpt)",
+  "note": "Excerpts are truncated (~900 chars) and often open with company boilerplate, so absolute tag counts are lower than full-description export. Relative before/after on the same fixture is the comparison.",
+  "before": {
+    "n_jobs": 547,
+    "n_canonical_skills": 78,
+    "zero_skill_jobs": 363,
+    "lte2_skill_jobs": 520,
+    "mean_skills": 0.5521023765996343
+  },
+  "after": {
+    "n_jobs": 547,
+    "n_canonical_skills": 111,
+    "zero_skill_jobs": 274,
+    "lte2_skill_jobs": 484,
+    "mean_skills": 0.9963
+  },
+  "skills_added_to_vocabulary": [
+    ".NET",
+    "NoSQL",
+    "DynamoDB",
+    "Data pipelines",
+    "ETL",
+    "Data modeling",
+    "Data quality",
+    "Datadog",
+    "OpenTelemetry",
+    "Infrastructure as Code",
+    "Argo CD",
+    "GitLab",
+    "IAM",
+    "Vue.js",
+    "Angular",
+    "REST APIs",
+    "AI Agents",
+    "Generative AI",
+    "Embeddings",
+    "Vector databases",
+    "LLM evaluation",
+    "MLOps",
+    "OAuth",
+    "Android",
+    "Observability",
+    "Distributed systems",
+    "Microservices",
+    "SRE",
+    "Event-driven architecture",
+    "System design",
+    "Agile",
+    "Git",
+    "Automated testing"
+  ],
+  "per_skill_changed": [
+    {
+      "skill": "AI Agents",
+      "before": 0,
+      "after": 59,
+      "delta": 59
+    },
+    {
+      "skill": "Observability",
+      "before": 0,
+      "after": 26,
+      "delta": 26
+    },
+    {
+      "skill": "SRE",
+      "before": 0,
+      "after": 24,
+      "delta": 24
+    },
+    {
+      "skill": "Machine Learning",
+      "before": 36,
+      "after": 56,
+      "delta": 20
+    },
+    {
+      "skill": "Distributed systems",
+      "before": 0,
+      "after": 18,
+      "delta": 18
+    },
+    {
+      "skill": "GitLab",
+      "before": 0,
+      "after": 14,
+      "delta": 14
+    },
+    {
+      "skill": "Generative AI",
+      "before": 0,
+      "after": 9,
+      "delta": 9
+    },
+    {
+      "skill": "Data pipelines",
+      "before": 0,
+      "after": 8,
+      "delta": 8
+    },
+    {
+      "skill": "Agile",
+      "before": 0,
+      "after": 6,
+      "delta": 6
+    },
+    {
+      "skill": "Event-driven architecture",
+      "before": 0,
+      "after": 6,
+      "delta": 6
+    },
+    {
+      "skill": "Go",
+      "before": 11,
+      "after": 17,
+      "delta": 6
+    },
+    {
+      "skill": "Microservices",
+      "before": 0,
+      "after": 6,
+      "delta": 6
+    },
+    {
+      "skill": "Android",
+      "before": 0,
+      "after": 5,
+      "delta": 5
+    },
+    {
+      "skill": "IAM",
+      "before": 0,
+      "after": 5,
+      "delta": 5
+    },
+    {
+      "skill": "JavaScript",
+      "before": 3,
+      "after": 7,
+      "delta": 4
+    },
+    {
+      "skill": "Automated testing",
+      "before": 0,
+      "after": 3,
+      "delta": 3
+    },
+    {
+      "skill": "CI/CD",
+      "before": 11,
+      "after": 14,
+      "delta": 3
+    },
+    {
+      "skill": "Infrastructure as Code",
+      "before": 0,
+      "after": 3,
+      "delta": 3
+    },
+    {
+      "skill": "MLOps",
+      "before": 0,
+      "after": 3,
+      "delta": 3
+    },
+    {
+      "skill": "C++",
+      "before": 0,
+      "after": 2,
+      "delta": 2
+    },
+    {
+      "skill": "ETL",
+      "before": 0,
+      "after": 2,
+      "delta": 2
+    },
+    {
+      "skill": "Embeddings",
+      "before": 0,
+      "after": 2,
+      "delta": 2
+    },
+    {
+      "skill": "LLM",
+      "before": 9,
+      "after": 11,
+      "delta": 2
+    },
+    {
+      "skill": ".NET",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    },
+    {
+      "skill": "Argo CD",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    },
+    {
+      "skill": "C#",
+      "before": 1,
+      "after": 2,
+      "delta": 1
+    },
+    {
+      "skill": "Data modeling",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    },
+    {
+      "skill": "LLM evaluation",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    },
+    {
+      "skill": "NoSQL",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    },
+    {
+      "skill": "REST APIs",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    },
+    {
+      "skill": "Spark",
+      "before": 4,
+      "after": 3,
+      "delta": -1
+    },
+    {
+      "skill": "System design",
+      "before": 0,
+      "after": 1,
+      "delta": 1
+    }
+  ]
+}
