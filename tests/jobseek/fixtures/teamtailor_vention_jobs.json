@@ -1,0 +1,167 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Vention",
+  "home_page_url": "https://vention.na.teamtailor.com/jobs",
+  "feed_url": "https://vention.na.teamtailor.com/jobs.json",
+  "items": [
+    {
+      "id": "e12f499a-1555-4755-a364-479229f2b626",
+      "title": "Deployment Specialist / Sp\u00e9cialiste en d\u00e9ploiement",
+      "url": "https://vention.na.teamtailor.com/jobs/762528-deployment-specialist-specialiste-en-deploiement",
+      "date_published": "2026-12-18T15:17:28-05:00",
+      "content_html": "<p><span><em>*La version fran\u00e7aise suit</em></span></p><h5><span><strong id=\"docs-internal-guid-d7756207-7fff-6c36-d374-0f49ba2410a0\">Company Description</strong></span></h5><p>As a <strong id=\"docs-internal-guid-dd438111-7fff-c731-fef0-9980e837afaa\">Deployment Specialist</strong> at Vention, you\u2019ll lead the deployment and integration of turnkey automation and robotics solutions for our clients. You\u2019ll be part of the palletizer team, which delivers industrial robot palletizers and Vention\u2019s Rapi\u2026",
+      "_jobposting": {
+        "@context": "http://schema.org/",
+        "@type": "JobPosting",
+        "title": "Deployment Specialist / Sp\u00e9cialiste en d\u00e9ploiement",
+        "description": "<p><span><em>*La version fran\u00e7aise suit</em></span></p><h5><span><strong id=\"docs-internal-guid-d7756207-7fff-6c36-d374-0f49ba2410a0\">Company Description</strong></span></h5><p>As a <strong id=\"docs-internal-guid-dd438111-7fff-c731-fef0-9980e837afaa\">Deployment Specialist</strong> at Vention, you\u2019ll lead the deployment and integration of turnkey automation and robotics solutions for our clients. You\u2019ll be part of the palletizer team, which delivers industrial robot palletizers and Vention\u2019s Rapi\u2026",
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "Vention",
+          "value": "762528"
+        },
+        "datePosted": "2026-12-18T15:17:28-05:00",
+        "employmentType": "FULL_TIME",
+        "directApply": true,
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "Vention",
+          "sameAs": "https://vention.na.teamtailor.com",
+          "logo": "https://images.teamtailor-cdn.com/images/s3/teamtailor-na-maroon/logotype-v3/image_uploads/9535a681-6f5c-4cad-b1ec-0fa183b138e5/original.jpeg"
+        },
+        "jobLocation": [
+          {
+            "@type": "Place",
+            "address": {
+              "streetAddress": "2200 52e Avenue",
+              "addressLocality": "Montreal",
+              "postalCode": "H8T 2Y3",
+              "addressCountry": "CA",
+              "addressRegion": "Canada",
+              "@type": "PostalAddress"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "e331e848-1bbe-4c99-b64e-1648326c45b1",
+      "title": "Automation Technician / Technicien(ne) en automatisation",
+      "url": "https://vention.na.teamtailor.com/jobs/762524-automation-technician-technicien-ne-en-automatisation",
+      "date_published": "2026-12-18T15:10:03-05:00",
+      "content_html": "<p><span><em>*La version fran\u00e7aise suit</em></span></p><h4><span><strong id=\"docs-internal-guid-d7756207-7fff-6c36-d374-0f49ba2410a0\">Company Description</strong></span></h4><p><span>Headquartered in Montreal, Detroit and Munich, Vention helps manufacturers automate their operations in record time with the only hardware and software AI-powered platform built for the factory floor. Our technology powers over 25,000 machines across 4,000 factories across 5 continents and we have the privilege to w\u2026",
+      "_jobposting": {
+        "@context": "http://schema.org/",
+        "@type": "JobPosting",
+        "title": "Automation Technician / Technicien(ne) en automatisation",
+        "description": "<p><span><em>*La version fran\u00e7aise suit</em></span></p><h4><span><strong id=\"docs-internal-guid-d7756207-7fff-6c36-d374-0f49ba2410a0\">Company Description</strong></span></h4><p><span>Headquartered in Montreal, Detroit and Munich, Vention helps manufacturers automate their operations in record time with the only hardware and software AI-powered platform built for the factory floor. Our technology powers over 25,000 machines across 4,000 factories across 5 continents and we have the privilege to w\u2026",
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "Vention",
+          "value": "762524"
+        },
+        "datePosted": "2026-12-18T15:10:03-05:00",
+        "employmentType": "FULL_TIME",
+        "directApply": true,
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "Vention",
+          "sameAs": "https://vention.na.teamtailor.com",
+          "logo": "https://images.teamtailor-cdn.com/images/s3/teamtailor-na-maroon/logotype-v3/image_uploads/9535a681-6f5c-4cad-b1ec-0fa183b138e5/original.jpeg"
+        },
+        "jobLocation": [
+          {
+            "@type": "Place",
+            "address": {
+              "streetAddress": "2200 52e Avenue",
+              "addressLocality": "Montreal",
+              "postalCode": "H8T 2Y3",
+              "addressCountry": "CA",
+              "addressRegion": "Canada",
+              "@type": "PostalAddress"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dd5ac763-193c-4370-8bbc-a370fa51bb26",
+      "title": "Test & Validation Engineer / Ing\u00e9nieur d\u2019essais et de validation",
+      "url": "https://vention.na.teamtailor.com/jobs/761442-test-validation-engineer-ingenieur-d-essais-et-de-validation",
+      "date_published": "2026-12-17T13:26:34-05:00",
+      "content_html": "<p><span><em>*La version fran\u00e7aise suit</em></span></p><h4><span><strong id=\"docs-internal-guid-d7756207-7fff-6c36-d374-0f49ba2410a0\">Company Description</strong></span></h4><p><span>Headquartered in Montreal, Detroit and Munich, Vention helps manufacturers automate their operations in record time with the only hardware and software AI-powered platform built for the factory floor. Our technology powers over 25,000 machines across 4,000 factories across 5 continents and we have the privilege to w\u2026",
+      "_jobposting": {
+        "@context": "http://schema.org/",
+        "@type": "JobPosting",
+        "title": "Test & Validation Engineer / Ing\u00e9nieur d\u2019essais et de validation",
+        "description": "<p><span><em>*La version fran\u00e7aise suit</em></span></p><h4><span><strong id=\"docs-internal-guid-d7756207-7fff-6c36-d374-0f49ba2410a0\">Company Description</strong></span></h4><p><span>Headquartered in Montreal, Detroit and Munich, Vention helps manufacturers automate their operations in record time with the only hardware and software AI-powered platform built for the factory floor. Our technology powers over 25,000 machines across 4,000 factories across 5 continents and we have the privilege to w\u2026",
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "Vention",
+          "value": "761442"
+        },
+        "datePosted": "2026-12-17T13:26:34-05:00",
+        "employmentType": "FULL_TIME",
+        "directApply": true,
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "Vention",
+          "sameAs": "https://vention.na.teamtailor.com",
+          "logo": "https://images.teamtailor-cdn.com/images/s3/teamtailor-na-maroon/logotype-v3/image_uploads/9535a681-6f5c-4cad-b1ec-0fa183b138e5/original.jpeg"
+        },
+        "jobLocation": [
+          {
+            "@type": "Place",
+            "address": {
+              "streetAddress": "2200 52e Avenue",
+              "addressLocality": "Montreal",
+              "postalCode": "H8T 2Y3",
+              "addressCountry": "CA",
+              "addressRegion": "Canada",
+              "@type": "PostalAddress"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "6d19c6e7-56b3-42d9-b001-0b01c5798d46",
+      "title": "Warehouse Associate (m/w/d)",
+      "url": "https://vention.na.teamtailor.com/jobs/767742-warehouse-associate-m-w-d",
+      "date_published": "2026-12-29T11:02:12-05:00",
+      "_jobposting": {
+        "@context": "http://schema.org/",
+        "@type": "JobPosting",
+        "title": "Warehouse Associate (m/w/d)",
+        "description": "<p><span><strong id=\"docs-internal-guid-96917a1e-7fff-e429-7472-ef0a27da217c\"><em>*An English message to follow</em></strong></span></p><p><span>Bringen Sie Ihre Karriere auf das n\u00e4chste Level \u2013 bei Vention! Vention unterst\u00fctzt einige der innovativsten Fertigungsunternehmen dabei, ihre Produktion in\u2026",
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "Vention",
+          "value": "767742"
+        },
+        "datePosted": "2026-12-29T11:02:12-05:00",
+        "employmentType": "FULL_TIME",
+        "directApply": true,
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "Vention",
+          "sameAs": "https://vention.na.teamtailor.com",
+          "logo": "https://images.teamtailor-cdn.com/images/s3/teamtailor-na-maroon/logotype-v3/image_uploads/9535a681-6f5c-4cad-b1ec-0fa183b138e5/original.jpeg"
+        },
+        "jobLocation": [
+          {
+            "@type": "Place",
+            "address": {
+              "streetAddress": "Taxetstra\u00dfe 1",
+              "addressLocality": "Kirchheim bei M\u00fcnchen",
+              "postalCode": "85551",
+              "addressCountry": "DE",
+              "addressRegion": "EMEA",
+              "@type": "PostalAddress"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -9,7 +9,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
+from jobseek.adapters.amazon import AmazonAdapter
 from jobseek.adapters.ashby import AshbyAdapter
+from jobseek.adapters.avature import AvatureAdapter
 from jobseek.adapters.base import AdapterResult
 from jobseek.adapters.detector import detect_careers_page
 from jobseek.adapters.gem import GemAdapter
@@ -20,6 +22,7 @@ from jobseek.adapters.rippling import RipplingAdapter
 from jobseek.adapters.rss import RssAdapter
 from jobseek.adapters.paradox import ParadoxAdapter
 from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
+from jobseek.adapters.teamtailor import TeamtailorAdapter
 from jobseek.adapters.workable import WorkableAdapter
 from jobseek.adapters.freehire import FreehireAdapter, default_freehire_queries
 from jobseek.adapters.workday import WorkdayAdapter
@@ -42,6 +45,9 @@ ADAPTERS = {
     "workday": WorkdayAdapter,
     "smartrecruiters": SmartRecruitersAdapter,
     "paradox": ParadoxAdapter,
+    "amazon": AmazonAdapter,
+    "avature": AvatureAdapter,
+    "teamtailor": TeamtailorAdapter,
 }
 
 _FETCHABLE_ATS = tuple(ADAPTERS.keys())
@@ -74,6 +80,9 @@ def _source_status(sources: dict[str, Any], settings: Settings) -> dict[str, Any
         "workday",
         "smartrecruiters",
         "paradox",
+        "amazon",
+        "avature",
+        "teamtailor",
         "gem",
         "career_pages",
     ):
@@ -300,6 +309,29 @@ def run_discover(
                     detail_budget_s=paradox_detail_budget,
                     description_ttl_s=paradox_ttl,
                     min_interval_s=float(sources.get("paradox_min_interval_s") or 0.75),
+                )
+            elif name == "amazon":
+                adapter_instances[name] = cls(
+                    client,
+                    list_budget_s=_f(
+                        "amazon_list_budget_s",
+                        45.0 if mode_norm == "quick" else 55.0,
+                    ),
+                    min_interval_s=float(sources.get("amazon_min_interval_s") or 0.5),
+                )
+            elif name == "avature":
+                adapter_instances[name] = cls(
+                    client,
+                    list_budget_s=_f(
+                        "avature_list_budget_s",
+                        45.0 if mode_norm == "quick" else 55.0,
+                    ),
+                    min_interval_s=float(sources.get("avature_min_interval_s") or 0.75),
+                )
+            elif name == "teamtailor":
+                adapter_instances[name] = cls(
+                    client,
+                    min_interval_s=float(sources.get("teamtailor_min_interval_s") or 0.5),
                 )
             else:
                 adapter_instances[name] = cls(client)

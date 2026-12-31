@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from jobseek.adapters.amazon import AmazonAdapter
 from jobseek.adapters.ashby import AshbyAdapter
+from jobseek.adapters.avature import AvatureAdapter
 from jobseek.adapters.gem import GemAdapter
 from jobseek.adapters.greenhouse import GreenhouseAdapter
 from jobseek.adapters.lever import LeverAdapter
@@ -12,6 +14,7 @@ from jobseek.adapters.rippling import RipplingAdapter
 from jobseek.adapters.paradox import ParadoxAdapter
 from jobseek.adapters.smartrecruiters import SmartRecruitersAdapter
 from jobseek.adapters.rss import RssAdapter
+from jobseek.adapters.teamtailor import TeamtailorAdapter
 from jobseek.adapters.workable import WorkableAdapter
 from jobseek.adapters.workday import WorkdayAdapter
 from jobseek.companies.domain_util import canonical_domain
@@ -41,6 +44,9 @@ COMPANY_ADAPTERS: dict[str, type] = {
     "rippling": RipplingAdapter,
     "smartrecruiters": SmartRecruitersAdapter,
     "paradox": ParadoxAdapter,
+    "amazon": AmazonAdapter,
+    "avature": AvatureAdapter,
+    "teamtailor": TeamtailorAdapter,
     "gem": GemAdapter,
     "workday": WorkdayAdapter,
 }

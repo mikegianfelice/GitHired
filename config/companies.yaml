@@ -106,6 +106,12 @@ companies:
   board_token: airtable
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/airtable → 5 jobs (https://boards-api.greenhouse.io/v1/boards/airtable/jobs)'
+- name: Air Canada
+  careers_url: https://careers.aircanada.com/
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Phenom SPA (careers.aircanada.com); /api/jobs not usable
+    anonymously. Phenom adapter skipped.'
 - name: AlayaCare
   careers_url: https://boards.greenhouse.io/alayacare
   ats: greenhouse
@@ -133,6 +139,16 @@ companies:
   board_token: alveole
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Amazon
+  domain: amazon.com
+  careers_url: https://www.amazon.jobs/en/
+  ats: amazon
+  board_token: amazon
+  amazon_country: CAN
+  enabled: true
+  notes: 'Validated 2026-12-31: amazon.jobs /en/search.json?country=CAN → 321 Canada
+    jobs (~3s). Public JSON allowed by robots.txt (Disallow /internal only). Apply
+    URLs point at www.amazon.jobs job pages.'
 - name: Anthropic
   domain: anthropic.com
   careers_url: https://www.anthropic.com/careers
@@ -213,6 +229,12 @@ companies:
   board_token: assent
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Atlassian
+  careers_url: https://www.atlassian.com/company/careers/all-jobs
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: custom careers site; no public iCIMS/guest JSON found
+    (careers/api/v1/jobs → 404). iCIMS adapter skipped.'
 - name: Astronomer
   careers_url: https://jobs.ashbyhq.com/astronomer
   ats: ashby
@@ -257,8 +279,8 @@ companies:
   careers_url: https://jobs.bell.ca/
   ats: unknown
   enabled: false
-  notes: 'Disabled 2026-11-30: jobs.bell.ca is Phenom/enterprise careers (not public
-    board API). Phenom adapter skipped.'
+  notes: 'Disabled 2026-12-31: jobs.bell.ca Phenom SPA; widgets/api/jobs not usable
+    anonymously (500/404). Phenom adapter skipped.'
 - name: Bench
   careers_url: https://bench.co/careers
   ats: unknown
@@ -373,6 +395,12 @@ companies:
   enabled: true
   notes: 'Validated 2026-11-15: ashby/canals → 20 jobs; ca_eligible=1, tech_ca=1 (Toronto
     Remote Senior SWE)'
+- name: Canada Life
+  careers_url: https://jobs.canadalife.com/search/
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: SuccessFactors HTML search; robots.txt Disallow /services/
+    (JSON guest API). SF adapter skipped.'
 - name: CapIntel
   careers_url: https://boards.greenhouse.io/capintel
   ats: greenhouse
@@ -605,6 +633,17 @@ companies:
   board_token: elastic
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/elastic → 404 jobs (https://boards-api.greenhouse.io/v1/boards/elastic/jobs)'
+- name: Electronic Arts
+  domain: ea.com
+  careers_url: https://jobs.ea.com/en_US/careers
+  ats: avature
+  board_token: jobs.ea.com/en_US/careers
+  avature_search: Canada
+  avature_require_canada_location: true
+  enabled: true
+  notes: 'Validated 2026-12-31: Avature SearchJobs?search=Canada → 153 keyword hits;
+    client-side Canada location filter keeps ~120 (~16s @ 0.75s interval). List HTML
+    has titles/locations only (description_complete=false). robots.txt allows /careers.'
 - name: ElevenLabs
   domain: elevenlabs.io
   careers_url: https://elevenlabs.io/careers
@@ -766,6 +805,12 @@ companies:
   board_token: gitlab
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/gitlab → 231 jobs (https://boards-api.greenhouse.io/v1/boards/gitlab/jobs)'
+- name: Google
+  careers_url: https://www.google.com/about/careers/applications/jobs/results/?location=Canada
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: careers.google.com / about/careers public search JSON
+    endpoints 404; SPA only. Google careers adapter skipped.'
 - name: Grafana Labs
   careers_url: https://boards.greenhouse.io/grafanalabs
   ats: greenhouse
@@ -1067,6 +1112,12 @@ companies:
   board_token: merge
   enabled: true
   notes: 'Re-enabled 2026-11-12: prior uncertain Canada signals'
+- name: Microsoft
+  careers_url: https://apply.careers.microsoft.com/careers
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Eightfold portal surfaces captcha/bot challenge markers
+    for anonymous visitors. Eightfold adapter skipped.'
 - name: Micromart
   careers_url: https://jobs.ashbyhq.com/micromart
   ats: ashby
@@ -1215,8 +1266,14 @@ companies:
   careers_url: https://careers.opentext.com/
   ats: unknown
   enabled: false
-  notes: 'Disabled 2026-11-30: careers.opentext.com enterprise careers (Phenom-like);
-    no public board API. Phenom adapter skipped.'
+  notes: 'Disabled 2026-12-31: Phenom SPA; no anonymous public jobs JSON confirmed.
+    Phenom adapter skipped.'
+- name: Oracle
+  careers_url: https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/jobs
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Oracle Recruiting Cloud CandidateExperience SPA; no
+    stable anonymous jobs JSON validated in dry run. ORC adapter skipped.'
 - name: Opslevel
   careers_url: https://jobs.ashbyhq.com/opslevel
   ats: ashby
@@ -1367,6 +1424,12 @@ companies:
   board_token: quandri
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Qualcomm
+  careers_url: https://careers.qualcomm.com/careers
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Eightfold; robots Disallow: / for most paths; apply
+    API returns 403 Not authorized for PCSX. Eightfold adapter skipped.'
 - name: Questrade
   careers_url: https://boards.greenhouse.io/questrade
   ats: greenhouse
@@ -1495,8 +1558,8 @@ companies:
   careers_url: https://jobs.rogers.com/
   ats: unknown
   enabled: false
-  notes: 'Disabled 2026-11-30: jobs.rogers.com appears SuccessFactors-backed; no public
-    guest API. SF adapter skipped.'
+  notes: 'Disabled 2026-12-31: SuccessFactors HTML; robots.txt Disallow /services/
+    (JSON guest API). SF adapter skipped.'
 - name: Safe Software
   careers_url: https://jobs.ashbyhq.com/safe
   ats: ashby
@@ -1524,6 +1587,12 @@ companies:
   board_token: scaleai
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/scaleai → 171 jobs (https://boards-api.greenhouse.io/v1/boards/scaleai/jobs)'
+- name: Scotiabank
+  careers_url: https://jobs.scotiabank.com/search/
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: SuccessFactors HTML; robots.txt Disallow /services/
+    (JSON guest API). SF adapter skipped.'
 - name: Sentry
   careers_url: https://jobs.ashbyhq.com/sentry
   ats: ashby
@@ -1829,6 +1898,12 @@ companies:
   board_token: twilio
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/twilio → 130 jobs (https://boards-api.greenhouse.io/v1/boards/twilio/jobs)'
+- name: Uber
+  careers_url: https://www.uber.com/careers/list/
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: loadSearchJobsResults 403; careers pages Cloudflare
+    challenged (Just a moment...). Oracle Recruiting Cloud / Uber adapter skipped.'
 - name: Uberflip
   careers_url: https://www.uberflip.com/company/careers
   ats: unknown
@@ -1871,10 +1946,14 @@ companies:
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
 - name: Vention
-  careers_url: https://www.vention.io/careers
-  ats: unknown
+  domain: vention.com
+  careers_url: https://vention.na.teamtailor.com/jobs
+  ats: teamtailor
+  board_token: vention.na
+  teamtailor_require_canada: true
   enabled: true
-  notes: ATS autodetect pending
+  notes: 'Validated 2026-12-31: vention.na.teamtailor.com/jobs.json → 35 jobs, Canada
+    JobPosting locations kept (~1s). robots.txt allows /jobs.json.'
 - name: Vercel
   careers_url: https://boards.greenhouse.io/vercel
   ats: greenhouse

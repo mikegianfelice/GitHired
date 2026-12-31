@@ -164,6 +164,14 @@ sources:
   paradox_detail_budget_s: 180
   paradox_description_ttl_s: 604800
   paradox_min_interval_s: 0.75
+  amazon: true
+  amazon_list_budget_s: 55
+  amazon_min_interval_s: 0.5
+  avature: true
+  avature_list_budget_s: 55
+  avature_min_interval_s: 0.75
+  teamtailor: true
+  teamtailor_min_interval_s: 0.5
   company_concurrency: 4
   workday_company_concurrency: 3
   enrich_concurrency: 4

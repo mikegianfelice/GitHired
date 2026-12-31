@@ -56,6 +56,10 @@ _DIRECT_ATS_SUFFIXES = (
     "myworkdaysite.com",
     "ultipro.com",
     "recruiting.ultipro.com",
+    "amazon.jobs",
+    "teamtailor.com",
+    "avature.net",
+    "ea.com",
 )
 
 _AGGREGATOR_HOSTS = (

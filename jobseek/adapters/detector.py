@@ -19,6 +19,9 @@ KNOWN_ATS_APEXES = {
     "workable.com": "workable",
     "rippling.com": "rippling",
     "gem.com": "gem",
+    "amazon.jobs": "amazon",
+    "teamtailor.com": "teamtailor",
+    "avature.net": "avature",
 }
 
 _GH_BOARD = re.compile(
@@ -33,6 +36,11 @@ _RIPPLING_BOARD = re.compile(
     r"ats\.rippling\.com/(?:api/v2/board/)?([a-zA-Z0-9_-]+)", re.I
 )
 _GEM_BOARD = re.compile(r"jobs\.gem\.com/([a-zA-Z0-9_-]+)/?", re.I)
+_TEAMTAILOR_BOARD = re.compile(
+    r"https?://([a-z0-9.-]+\.teamtailor\.com)",
+    re.I,
+)
+_AMAZON_HOST = re.compile(r"https?://(?:www\.)?amazon\.jobs", re.I)
 # Guest board URL: https://{tenant}.wdN.myworkdayjobs.com/{site}/...
 _WORKDAY_BOARD = re.compile(
     r"https?://([a-z0-9.-]+\.myworkdayjobs\.com)/(?:[a-z]{2}(?:-[A-Z]{2})/)?([A-Za-z0-9_-]+)",
@@ -66,6 +74,33 @@ def _workday_token_from_url(url: str) -> str | None:
 def _token_from_url(provider: str, url: str) -> str | None:
     if provider == "workday":
         return _workday_token_from_url(url)
+    if provider == "amazon":
+        return "amazon" if _AMAZON_HOST.search(url) else "amazon"
+    if provider == "teamtailor":
+        match = _TEAMTAILOR_BOARD.search(url)
+        if not match:
+            parts = urlsplit(url)
+            host = (parts.netloc or "").lower()
+            if host.endswith(".teamtailor.com"):
+                # board_token style: subdomain without .teamtailor.com
+                return host[: -len(".teamtailor.com")] or host
+            return None
+        host = match.group(1).lower()
+        if host.endswith(".teamtailor.com"):
+            return host[: -len(".teamtailor.com")]
+        return host
+    if provider == "avature":
+        parts = urlsplit(url)
+        host = (parts.netloc or "").lower()
+        path = parts.path or ""
+        if not host:
+            return None
+        # Prefer host + /careers path segment when present.
+        lower = path.casefold()
+        idx = lower.find("/careers")
+        if idx >= 0:
+            return f"{host}{path[: idx + len('/careers')]}".rstrip("/")
+        return host
     patterns = {
         "greenhouse": _GH_BOARD,
         "lever": _LEVER_BOARD,
@@ -86,6 +121,10 @@ def classify_host(url: str) -> Detection | None:
     host = (parts.netloc or "").lower()
     if not host:
         return None
+    # Employer-hosted Avature portals (jobs.ea.com) are not on avature.net.
+    if host.endswith(".ea.com") or host == "jobs.ea.com":
+        token = _token_from_url("avature", url)
+        return Detection("avature", token, url, "high" if token else "medium")
     for apex, provider in KNOWN_ATS_APEXES.items():
         # Exact apex or real subdomain. Reject lookalikes.
         if not (host == apex or host.endswith("." + apex)):
@@ -135,6 +174,11 @@ def detect_from_html(html: str, base_url: str) -> Detection | None:
     if feed:
         return Detection("rss", feed, feed, "medium")
     # iframe / script hints (host only — low confidence, never auto-enable)
+    # Avature markers on employer-hosted portals (before generic host classify).
+    if "avature" in html.casefold() or "avacdn.net" in html.casefold():
+        token = _token_from_url("avature", base_url)
+        return Detection("avature", token, base_url, "medium" if token else "low")
+
     hints = (
         ("greenhouse.io", "greenhouse"),
         ("lever.co", "lever"),
@@ -145,6 +189,10 @@ def detect_from_html(html: str, base_url: str) -> Detection | None:
         ("myworkdayjobs.com", "workday"),
         ("cdn.sites.paradox.ai", "paradox"),
         ("olivia.paradox.ai", "paradox"),
+        ("amazon.jobs", "amazon"),
+        ("teamtailor.com", "teamtailor"),
+        ("avature.net", "avature"),
+        ("avacdn.net", "avature"),
     )
     for needle, provider in hints:
         if needle in html:
