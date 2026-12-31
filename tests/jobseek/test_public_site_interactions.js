@@ -176,6 +176,113 @@ describe("averageAdvertisedSalaryCad behaviour", () => {
   });
 });
 
+describe("formatSalaryChip USD→CAD display", () => {
+  function loadSalaryChipHelpers() {
+    const start = appJs.indexOf("function roundToNearest100");
+    const end = appJs.indexOf("function formatSalaryCadLabel", start);
+    assert.ok(start > 0 && end > start);
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const M = { DEFAULT_FX: 1.35 };
+    // eslint-disable-next-line no-new-func
+    return new Function(
+      "M",
+      "MONTHS",
+      `${appJs.slice(start, end)}; return { formatSalaryChip, formatSalary, roundToNearest100 };`
+    )(M, MONTHS);
+  }
+
+  it("converts USD bands to CAD (nearest 100) with from-USD note and title", () => {
+    const { formatSalaryChip } = loadSalaryChipHelpers();
+    const chip = formatSalaryChip(
+      {
+        salary_available: true,
+        salary_min: 340000,
+        salary_max: 415000,
+        salary_currency: "USD",
+      },
+      1.4394,
+      { date: "2026-12-29", source: "bank_of_canada" }
+    );
+    assert.equal(chip.text, "CAD 489,400–597,400");
+    assert.equal(chip.note, "from USD");
+    assert.equal(
+      chip.title,
+      "Converted from USD 340,000–415,000 at 1.4394 (Bank of Canada, Dec 29, 2026)"
+    );
+  });
+
+  it("leaves CAD (and other currencies) unchanged and falls back fx like the headline", () => {
+    const { formatSalaryChip } = loadSalaryChipHelpers();
+    assert.deepEqual(
+      formatSalaryChip(
+        {
+          salary_available: true,
+          salary_min: 300000,
+          salary_max: 375000,
+          salary_currency: "CAD",
+        },
+        1.4394,
+        null
+      ),
+      { text: "CAD 300,000–375,000", note: null, title: null }
+    );
+    assert.deepEqual(
+      formatSalaryChip(
+        {
+          salary_available: true,
+          salary_min: 100000,
+          salary_max: 100000,
+          salary_currency: "EUR",
+        },
+        1.4394,
+        null
+      ),
+      { text: "EUR 100,000", note: null, title: null }
+    );
+    // Invalid fx → DEFAULT_FX 1.35; 100000*1.35=135000
+    const fallback = formatSalaryChip(
+      {
+        salary_available: true,
+        salary_min: 100000,
+        salary_max: 100000,
+        salary_currency: "USD",
+      },
+      0,
+      null
+    );
+    assert.equal(fallback.text, "CAD 135,000");
+    assert.equal(fallback.note, "from USD");
+    assert.match(fallback.title, /at 1\.3500/);
+  });
+
+  it("uses precomputed CAD band when both ends are present and consistent", () => {
+    const { formatSalaryChip } = loadSalaryChipHelpers();
+    const chip = formatSalaryChip(
+      {
+        salary_available: true,
+        salary_min: 100000,
+        salary_max: 200000,
+        salary_currency: "USD",
+        salary_min_cad: 143940,
+        salary_max_cad: 287880,
+      },
+      1.4394,
+      { date: "2026-12-29", source: "bank_of_canada" }
+    );
+    assert.equal(chip.text, "CAD 143,900–287,900");
+    assert.equal(chip.note, "from USD");
+  });
+
+  it("wires salary-fx-note styles and keeps browse sort/filter on CAD helpers", () => {
+    assert.match(stylesCss, /\.salary-fx-note/);
+    assert.match(appJs, /formatSalaryChip\(job, fx, fxMeta\)/);
+    const matchEngine = fs.readFileSync(path.join(root, "site", "match-engine.js"), "utf8");
+    assert.match(matchEngine, /function salaryMaxCad/);
+    assert.match(matchEngine, /salary_max_cad/);
+    assert.match(matchEngine, /cur === "USD"\) return hi \* rate/);
+  });
+});
+
 describe("homepage SEO metadata", () => {
   it("uses the high-paying headline without live salary or job counts", () => {
     assert.match(indexHtml, /<title>Find High Paying Canadian Tech Jobs \| GitHired<\/title>/);

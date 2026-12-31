@@ -991,6 +991,15 @@ body.menu-open {
 .pill.salary {
   background: var(--green-soft);
   color: var(--accent);
+  max-width: 100%;
+}
+
+.pill.salary .salary-fx-note {
+  margin-left: 0.35em;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .pill.match {

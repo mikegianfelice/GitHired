@@ -60,6 +60,8 @@
   /** @type {string} */
   let uploadedText = "";
   let fx = M.DEFAULT_FX;
+  /** @type {{ date: string|null, source: string|null }} */
+  let fxMeta = { date: null, source: null };
   /** @type {any[]} */
   let filteredRows = [];
   let visibleCount = BATCH_SIZE;
@@ -84,14 +86,95 @@
     if (els.live) els.live.textContent = msg;
   }
 
-  function formatSalary(job) {
-    if (!job.salary_available || job.salary_min == null || job.salary_max == null) {
+  function roundToNearest100(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return n;
+    return Math.round(n / 100) * 100;
+  }
+
+  function formatMoneyEnCa(value) {
+    return Math.round(Number(value)).toLocaleString("en-CA");
+  }
+
+  function formatFxRate(rate) {
+    const n = Number(rate);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    return n.toFixed(4);
+  }
+
+  function formatFxAttribution(meta) {
+    if (!meta) return "";
+    const rawSource = meta.source ? String(meta.source) : "";
+    const source =
+      rawSource === "bank_of_canada"
+        ? "Bank of Canada"
+        : rawSource
+          ? rawSource.replace(/_/g, " ")
+          : "";
+    let dateLabel = "";
+    if (meta.date) {
+      const m = String(meta.date).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) {
+        const month = MONTHS[Number(m[2]) - 1] || m[2];
+        dateLabel = `${month} ${Number(m[3])}, ${m[1]}`;
+      } else {
+        dateLabel = String(meta.date);
+      }
+    }
+    if (source && dateLabel) return ` (${source}, ${dateLabel})`;
+    if (source) return ` (${source})`;
+    if (dateLabel) return ` (${dateLabel})`;
+    return "";
+  }
+
+  /**
+   * Salary chip for cards. USD bands are shown as CAD (nearest $100) with a
+   * compact "from USD" note; CAD and other currencies keep employer currency.
+   * @returns {{ text: string, note: string|null, title: string|null }|null}
+   */
+  function formatSalaryChip(job, fxRate, meta) {
+    if (!job || !job.salary_available || job.salary_min == null || job.salary_max == null) {
       return null;
     }
-    const cur = job.salary_currency || "";
-    const lo = Math.round(Number(job.salary_min)).toLocaleString("en-CA");
-    const hi = Math.round(Number(job.salary_max)).toLocaleString("en-CA");
-    return lo === hi ? `${cur} ${lo}` : `${cur} ${lo}–${hi}`;
+    const cur = String(job.salary_currency || "").trim().toUpperCase();
+    const usdLo = Number(job.salary_min);
+    const usdHi = Number(job.salary_max);
+    if (!(Number.isFinite(usdLo) && Number.isFinite(usdHi))) return null;
+
+    if (cur !== "USD") {
+      const lo = formatMoneyEnCa(usdLo);
+      const hi = formatMoneyEnCa(usdHi);
+      const text = lo === hi ? `${cur} ${lo}` : `${cur} ${lo}–${hi}`;
+      return { text, note: null, title: null };
+    }
+
+    const rate = Number(fxRate) > 0 ? Number(fxRate) : M.DEFAULT_FX;
+    const preLo = job.salary_min_cad != null ? Number(job.salary_min_cad) : NaN;
+    const preHi = job.salary_max_cad != null ? Number(job.salary_max_cad) : NaN;
+    const consistent =
+      Number.isFinite(preLo) &&
+      Number.isFinite(preHi) &&
+      Math.abs(preLo - usdLo * rate) <= 1 &&
+      Math.abs(preHi - usdHi * rate) <= 1;
+    const cadLo = roundToNearest100(consistent ? preLo : usdLo * rate);
+    const cadHi = roundToNearest100(consistent ? preHi : usdHi * rate);
+    if (!(Number.isFinite(cadLo) && Number.isFinite(cadHi) && cadLo > 0 && cadHi > 0)) {
+      return null;
+    }
+    const lo = formatMoneyEnCa(cadLo);
+    const hi = formatMoneyEnCa(cadHi);
+    const text = lo === hi ? `CAD ${lo}` : `CAD ${lo}–${hi}`;
+    const origLo = formatMoneyEnCa(usdLo);
+    const origHi = formatMoneyEnCa(usdHi);
+    const original = origLo === origHi ? `USD ${origLo}` : `USD ${origLo}–${origHi}`;
+    const title = `Converted from ${original} at ${formatFxRate(rate)}${formatFxAttribution(meta)}`;
+    return { text, note: "from USD", title };
+  }
+
+  /** @deprecated string-only helper kept for tests; prefer formatSalaryChip */
+  function formatSalary(job, fxRate, meta) {
+    const chip = formatSalaryChip(job, fxRate, meta);
+    return chip ? chip.text : null;
   }
 
   function formatSalaryCadLabel(value) {
@@ -432,7 +515,7 @@
   }
 
   function buildJobCard(job, salary_meta, { match } = {}) {
-    const salary = formatSalary(job);
+    const salaryChip = formatSalaryChip(job, fx, fxMeta);
     const arr = arrangementLabel(job);
     const loc = truncateLocation(job.location);
     const verifiedLabel = formatVerifiedDate(job.last_verified);
@@ -448,6 +531,17 @@
     const verifiedMark = !match && job.last_verified
       ? `<span class="verified-badge" title="${escapeHtml(verifiedLabel || "Verified listing")} — not the original posting date" aria-label="${escapeHtml(verifiedLabel || "Verified listing")}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.5l2.09 1.52 2.5-.3 1.08 2.28 2.28 1.08-.3 2.5L21.5 12l-1.52 2.09.3 2.5-2.28 1.08-1.08 2.28-2.5-.3L12 21.5l-2.09-1.52-2.5.3-1.08-2.28-2.28-1.08.3-2.5L2.5 12l1.52-2.09-.3-2.5 2.28-1.08L7.08 3.72l2.5.3L12 2.5zm-1.2 12.3 5.3-5.3-1.4-1.4-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>`
       : "";
+    const salaryPill = salaryChip
+      ? `<span class="pill salary"${
+          salaryChip.title
+            ? ` title="${escapeHtml(salaryChip.title)}" aria-label="${escapeHtml(salaryChip.title)}"`
+            : ""
+        }>${escapeHtml(salaryChip.text)}${
+          salaryChip.note
+            ? `<span class="salary-fx-note">${escapeHtml(salaryChip.note)}</span>`
+            : ""
+        }</span>`
+      : `<span class="pill">Salary not listed</span>`;
 
     let extras = "";
     if (match) {
@@ -485,7 +579,7 @@
         <span class="pill location"${loc.truncated ? ` title="${escapeHtml(loc.full)}"` : ""}>${escapeHtml(loc.text)}</span>
         ${shouldShowArrangement(job, arr) ? `<span class="pill">${escapeHtml(arr)}</span>` : ""}
         ${job.seniority ? `<span class="pill">${escapeHtml(job.seniority)}</span>` : ""}
-        ${salary ? `<span class="pill salary">${escapeHtml(salary)}</span>` : `<span class="pill">Salary not listed</span>`}
+        ${salaryPill}
         ${maxOnly}
         ${match && match.status ? `<span class="pill">${escapeHtml(match.status)}</span>` : ""}
       </div>
@@ -913,6 +1007,10 @@
       const data = await res.json();
       jobs = Array.isArray(data.jobs) ? data.jobs : [];
       if (data.usd_to_cad) fx = Number(data.usd_to_cad) || fx;
+      fxMeta = {
+        date: data.usd_to_cad_date ? String(data.usd_to_cad_date) : null,
+        source: data.usd_to_cad_source ? String(data.usd_to_cad_source) : null,
+      };
       totalJobCount = typeof data.count === "number" ? data.count : jobs.length;
       if (els.meta) {
         els.meta.textContent = formatSnapshotMeta(totalJobCount, data.generated_at);
@@ -1068,6 +1166,8 @@
     formatSnapshotMeta,
     averageAdvertisedSalaryCad,
     formatAverageSalaryLine,
+    formatSalaryChip,
+    formatSalary,
     BATCH_SIZE,
     LOAD_MORE_BATCH_SIZE,
     PROFILE_KEY,
