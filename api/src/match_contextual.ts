@@ -9,6 +9,7 @@ import type { ApiJob, ApiSnapshot, MatchProfileInput, MatchResult } from "./type
 import { deriveJobIntelligence, type JobIntelligence, type ResponsibilityTheme } from "./job_intelligence";
 import { transferSupport } from "./capability_ontology";
 import {
+  canonicalSkill,
   diversifyByRoleFamily,
   hardExclusionsHit,
   locationAllowed,
@@ -458,7 +459,7 @@ export function matchProfileContextual(
   };
 } {
   const mode = input.ranking_mode === "deep" ? "deep" : "contextual";
-  const skills = (input.skills || []).map(norm).filter(Boolean);
+  const skills = [...new Set((input.skills || []).map(canonicalSkill).filter(Boolean))];
   const roles = (input.preferred_roles || []).map(norm).filter(Boolean);
   const locations = (input.preferred_locations || []).map(norm).filter(Boolean);
   const limit = Math.min(25, Math.max(1, input.limit || 10));
@@ -584,8 +585,10 @@ export function matchProfileContextual(
       unknown.push("required_tech_unspecified");
     }
 
+    // Exact canonical skill overlap only — no substring ("go" in "golang" is OK via
+    // alias; "r" in "spark" / "java" in "javascript" must not count).
     const matchingSkills = skills.filter((s) =>
-      intel.mentioned_technologies.some((t) => norm(t) === s || norm(t).includes(s) || s.includes(norm(t))),
+      intel.mentioned_technologies.some((t) => canonicalSkill(t) === s),
     );
 
     const gaps: string[] = [];

@@ -1,11 +1,13 @@
 import type { ApiJob, ApiSnapshot, MatchProfileInput, MatchResult, SearchFilters } from "./types";
 import { jobMatchesFilters } from "./search";
+import skillAliasDoc from "../data/skill_aliases.json";
 
 export type { MatchResult };
 
 /**
  * Deterministic profile matching — port of site/match-engine.js intent.
- * Keep aliases aligned with jobseek/skills/tech_extract.py.
+ * Aliases come from jobseek/data/skill_vocabulary.json via api/data/skill_aliases.json
+ * (regenerate with tools/generate_skill_vocab_site.py).
  * No LLM. Does not store profiles. Never claims qualification without evidence.
  */
 
@@ -35,6 +37,11 @@ export function hardExclusionsHit(
  * Profile specialization → broader job tag (confirmed only when job lists the broader label).
  * Do NOT map PySpark→Python or Node→JavaScript — that invents confirmed skill overlap.
  */
+/**
+ * Profile specialization → broader job tag only.
+ * Do NOT import vocabulary ``related`` wholesale — PySpark→Python belongs in
+ * job_expand (job tags), not as profile PySpark confirming a Python-only listing.
+ */
 const RELATED: Record<string, string[]> = {
   postgresql: ["sql"],
   mysql: ["sql"],
@@ -43,37 +50,18 @@ const RELATED: Record<string, string[]> = {
 
 /** Expand job-side tags so profile Python matches a job tagged PySpark. */
 const JOB_EXPAND: Record<string, string[]> = {
-  pyspark: ["python", "spark"],
-  "sql server": ["sql"],
-  node: ["node.js"],
+  ...(skillAliasDoc.job_expand || {}),
+  // Legacy Node.js tags normalize to "node".
+  node: ["node"],
   "node.js": ["node"],
 };
 
 const SKILL_ALIASES: Record<string, string> = {
-  plsql: "sql",
-  "pl/sql": "sql",
-  tsql: "sql server",
-  "t-sql": "sql server",
-  sqlserver: "sql server",
-  "ms sql": "sql server",
-  mssql: "sql server",
-  "microsoft sql server": "sql server",
-  postgres: "postgresql",
-  nodejs: "node.js",
-  golang: "go",
-  k8s: "kubernetes",
-  "control m": "control-m",
-  controlm: "control-m",
-  "google cloud": "gcp",
-  "google cloud platform": "gcp",
-  "github actions": "github actions",
-  "gh actions": "github actions",
-  "ci cd": "ci/cd",
-  "ci-cd": "ci/cd",
-  nextjs: "next.js",
-  powerbi: "power bi",
-  "machine learning": "machine learning",
-  "model context protocol": "mcp",
+  ...(skillAliasDoc.aliases || {}),
+  // Keep Node.js folded to export canonical "node".
+  "node.js": "node",
+  nodejs: "node",
+  node: "node",
 };
 
 const SENIORITY_ORDER = ["intern", "junior", "mid", "senior", "staff", "principal", "lead"];
@@ -162,13 +150,14 @@ const SPECIFIC_TOKEN_ALIASES: Record<string, string[]> = {
  */
 const WEAK_SPECIFIC_TOKENS = new Set(["platform", "cloud", "solutions", "solution"]);
 
-function canonicalSkill(skill: string): string {
-  const s = norm(skill)
-    .replace(/_/g, " ")
-    .replace(/[/-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return SKILL_ALIASES[s] || s;
+export function canonicalSkill(skill: string): string {
+  const folded = norm(skill).replace(/_/g, " ");
+  const spaced = folded.replace(/[/-]+/g, " ").replace(/\s+/g, " ").trim();
+  const compact = folded.replace(/[\s/-]+/g, "");
+  for (const candidate of [spaced, folded, compact]) {
+    if (candidate && SKILL_ALIASES[candidate]) return SKILL_ALIASES[candidate];
+  }
+  return spaced;
 }
 
 function skillMentionedInText(text: string, skill: string): boolean {
@@ -714,7 +703,7 @@ export function matchProfile(
     role_matching: "family_tokens";
   };
 } {
-  const skills = (input.skills || []).map(norm).filter(Boolean);
+  const skills = [...new Set((input.skills || []).map(canonicalSkill).filter(Boolean))];
   const roles = (input.preferred_roles || []).map(norm).filter(Boolean);
   const locations = (input.preferred_locations || []).map(norm).filter(Boolean);
   const limit = Math.min(25, Math.max(1, input.limit || 10));

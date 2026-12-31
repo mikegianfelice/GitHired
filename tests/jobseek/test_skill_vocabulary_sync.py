@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VOCAB = ROOT / "jobseek" / "data" / "skill_vocabulary.json"
 SITE_JS = ROOT / "site" / "skill-vocabulary.js"
+API_ALIASES = ROOT / "api" / "data" / "skill_aliases.json"
 INDEX = ROOT / "site" / "index.html"
 GENERATOR = ROOT / "tools" / "generate_skill_vocab_site.py"
 
@@ -46,7 +47,8 @@ class SkillVocabularySyncTests(unittest.TestCase):
         )
 
     def test_generated_site_js_is_current(self):
-        before = SITE_JS.read_text(encoding="utf-8")
+        before_site = SITE_JS.read_text(encoding="utf-8")
+        before_api = API_ALIASES.read_text(encoding="utf-8") if API_ALIASES.exists() else ""
         subprocess.run(
             ["python3", str(GENERATOR)],
             cwd=str(ROOT),
@@ -54,12 +56,21 @@ class SkillVocabularySyncTests(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        after = SITE_JS.read_text(encoding="utf-8")
+        after_site = SITE_JS.read_text(encoding="utf-8")
+        after_api = API_ALIASES.read_text(encoding="utf-8")
         self.assertEqual(
-            before,
-            after,
+            before_site,
+            after_site,
             "site/skill-vocabulary.js is stale — run tools/generate_skill_vocab_site.py",
         )
+        self.assertEqual(
+            before_api,
+            after_api,
+            "api/data/skill_aliases.json is stale — run tools/generate_skill_vocab_site.py",
+        )
+        self.assertIn('"ml": "machine learning"', after_api)
+        self.assertIn('"llms": "llm"', after_api)
+        self.assertIn('"js": "javascript"', after_api)
 
     def test_index_loads_skill_vocabulary_before_match_engine(self):
         html = INDEX.read_text(encoding="utf-8")

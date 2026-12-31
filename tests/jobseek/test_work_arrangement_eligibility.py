@@ -298,7 +298,7 @@ class ReproductionAndMatrixTests(unittest.TestCase):
         self.assertEqual(verdict, "FAIL")
 
     def test_scorer_version_bumped_for_stale_pass_invalidation(self):
-        self.assertEqual(SCORER_VERSION, "v9")
+        self.assertEqual(SCORER_VERSION, "v10")
 
 
 if __name__ == "__main__":

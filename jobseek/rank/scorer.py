@@ -19,13 +19,19 @@ from jobseek.filters.tracks import (
 from jobseek.models import HardFilterResult, ScoreResult
 from jobseek.profile_util import is_profile_complete_for_skills, profile_warnings
 from jobseek.rank.weights import WEIGHTS
+from jobseek.skills.tech_extract import (
+    extract_technologies,
+    normalize_skill_label,
+    skills_overlap,
+)
 
 _JSON_BLOCK = re.compile(r"\{[\s\S]*\}")
 
 # Bump when deterministic scoring / eligibility logic changes so stale rows re-rank.
 # v8: province-restricted hybrid (e.g. Canada Hybrid (Ontario)) is not nationwide CA.
 # v9: geography and work arrangement are separate gates (city match ≠ on-site OK).
-SCORER_VERSION = "v9"
+# v10: alias-aware + word-boundary skill matching (shared vocabulary).
+SCORER_VERSION = "v10"
 DETERMINISTIC_MODEL = f"deterministic/{SCORER_VERSION}"
 HARD_FILTER_MODEL = f"hard_filter/{SCORER_VERSION}"
 # A job is "current" for Stage-1 ranking if it has either model from this run.
@@ -126,6 +132,51 @@ def _skill_tokens(profile: dict[str, Any]) -> list[str]:
     return [t.strip() for t in tokens if t and str(t).strip()]
 
 
+def _boundary_skill_mention(blob: str, skill: str) -> bool:
+    """Case-insensitive whole-token match — avoids 'go' in 'golang' false paths via aliases,
+    and blocks short-skill substrings ('r' in 'spark', 'java' in 'javascript')."""
+    raw = (skill or "").strip()
+    if not raw:
+        return False
+    escaped = re.escape(raw).replace(r"\ ", r"\s+")
+    pattern = rf"(?:^|[^a-z0-9+#./]){escaped}(?=[^a-z0-9+#./]|$)"
+    return re.search(pattern, blob, re.I) is not None
+
+
+def _profile_skill_hits(profile: dict[str, Any], job: dict[str, Any]) -> list[str]:
+    """Alias-aware skill hits against job tags and posting text."""
+    raw_tokens = _skill_tokens(profile)
+    if not raw_tokens:
+        return []
+    canonical_tokens: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_tokens:
+        label = normalize_skill_label(raw) or raw.strip()
+        if not label or label in seen:
+            continue
+        seen.add(label)
+        canonical_tokens.append(label)
+
+    stored = [str(t) for t in (job.get("technologies") or []) if t]
+    extracted = extract_technologies(
+        job.get("title") or "",
+        job.get("location_raw") or job.get("location") or "",
+        job.get("description") or "",
+    )
+    matched, _unconfirmed = skills_overlap(canonical_tokens, stored + extracted)
+    hit_set = set(matched)
+
+    # Boundary search on title+description for tokens not already confirmed via tags.
+    blob = f"{job.get('title') or ''}\n{job.get('description') or ''}"
+    for label in canonical_tokens:
+        if label in hit_set:
+            continue
+        if _boundary_skill_mention(blob, label):
+            hit_set.add(label)
+            matched.append(label)
+    return matched
+
+
 def _freshness_score(job: dict[str, Any], search_cfg: dict[str, Any]) -> tuple[float, str]:
     recency_days = int(search_cfg.get("recency_days") or 30)
     stamp = job.get("posted_date") or job.get("first_seen") or job.get("last_seen")
@@ -224,9 +275,8 @@ def score_deterministic(
         seniority_score = 50.0
         sen_note = f"seniority {seniority} outside preferred {preferred}"
 
-    desc = f"{job.get('title') or ''}\n{job.get('description') or ''}".casefold()
     tokens = _skill_tokens(profile)
-    hits = [t for t in tokens if t.casefold() in desc]
+    hits = _profile_skill_hits(profile, job)
     title_on_track = title_matches_selected_tracks(
         job.get("title") or "", search_cfg, job=job
     )
@@ -239,9 +289,11 @@ def score_deterministic(
         skills_note = "skills ignored for ranking — title outside selected tracks"
         hits = []
     else:
-        ratio = len(hits) / max(len(tokens), 1)
+        # Denominator uses de-duplicated canonical tokens when available.
+        canon_n = len({normalize_skill_label(t) or t for t in tokens}) or len(tokens) or 1
+        ratio = len(hits) / max(canon_n, 1)
         skills_score = round(min(100.0, 35.0 + ratio * 65.0), 1)
-        skills_note = f"matched {len(hits)}/{len(tokens)} profile skill tokens"
+        skills_note = f"matched {len(hits)}/{canon_n} profile skill tokens"
 
     location_score = canada
     # Missing salary must not look like a strong positive signal.
