@@ -84,6 +84,12 @@ companies:
   board_token: affirm
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/affirm → 240 jobs (https://boards-api.greenhouse.io/v1/boards/affirm/jobs)'
+- name: Air Canada
+  careers_url: https://careers.aircanada.com/
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Phenom SPA (careers.aircanada.com); /api/jobs not usable
+    anonymously. Phenom adapter skipped.'
 - name: Air-tek
   careers_url: https://jobs.lever.co/air-tek
   ats: lever
@@ -112,12 +118,6 @@ companies:
   board_token: airtable
   enabled: true
   notes: 'Validated 2026-10-29: greenhouse/airtable → 5 jobs (https://boards-api.greenhouse.io/v1/boards/airtable/jobs)'
-- name: Air Canada
-  careers_url: https://careers.aircanada.com/
-  ats: unknown
-  enabled: false
-  notes: 'Disabled 2026-12-31: Phenom SPA (careers.aircanada.com); /api/jobs not usable
-    anonymously. Phenom adapter skipped.'
 - name: AlayaCare
   careers_url: https://boards.greenhouse.io/alayacare
   ats: greenhouse
@@ -238,12 +238,6 @@ companies:
   board_token: assent
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
-- name: Atlassian
-  careers_url: https://www.atlassian.com/company/careers/all-jobs
-  ats: unknown
-  enabled: false
-  notes: 'Disabled 2026-12-31: custom careers site; no public iCIMS/guest JSON found
-    (careers/api/v1/jobs → 404). iCIMS adapter skipped.'
 - name: Astronomer
   careers_url: https://jobs.ashbyhq.com/astronomer
   ats: ashby
@@ -252,6 +246,12 @@ companies:
   notes: 'Validated 2026-11-03: ashby/astronomer → 19 jobs; DISABLED — No Canadian
     location evidence in structured location fields (eligible=0 loc_signals=0 uncertain=0
     jobs=19)'
+- name: Atlassian
+  careers_url: https://www.atlassian.com/company/careers/all-jobs
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: custom careers site; no public iCIMS/guest JSON found
+    (careers/api/v1/jobs → 404). iCIMS adapter skipped.'
 - name: AutoLeap
   careers_url: https://apply.workable.com/autoleap
   ats: workable
@@ -387,6 +387,12 @@ companies:
   enabled: true
   notes: 'Validated 2026-11-03: ashby/camunda → 49 jobs; ca_eligible=1, ca_location_signals=1,
     eng=19'
+- name: Canada Life
+  careers_url: https://jobs.canadalife.com/search/
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: SuccessFactors HTML search; robots.txt Disallow /services/
+    (JSON guest API). SF adapter skipped.'
 - name: Canadian Tire
   domain: canadiantire.ca
   careers_url: https://canadiantirecorporation.wd3.myworkdayjobs.com/Enterprise_External_Careers_Site
@@ -404,12 +410,6 @@ companies:
   enabled: true
   notes: 'Validated 2026-11-15: ashby/canals → 20 jobs; ca_eligible=1, tech_ca=1 (Toronto
     Remote Senior SWE)'
-- name: Canada Life
-  careers_url: https://jobs.canadalife.com/search/
-  ats: unknown
-  enabled: false
-  notes: 'Disabled 2026-12-31: SuccessFactors HTML search; robots.txt Disallow /services/
-    (JSON guest API). SF adapter skipped.'
 - name: CapIntel
   careers_url: https://boards.greenhouse.io/capintel
   ats: greenhouse
@@ -1146,18 +1146,18 @@ companies:
   board_token: merge
   enabled: true
   notes: 'Re-enabled 2026-11-12: prior uncertain Canada signals'
-- name: Microsoft
-  careers_url: https://apply.careers.microsoft.com/careers
-  ats: unknown
-  enabled: false
-  notes: 'Disabled 2026-12-31: Eightfold portal surfaces captcha/bot challenge markers
-    for anonymous visitors. Eightfold adapter skipped.'
 - name: Micromart
   careers_url: https://jobs.ashbyhq.com/micromart
   ats: ashby
   board_token: micromart
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Microsoft
+  careers_url: https://apply.careers.microsoft.com/careers
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Eightfold portal surfaces captcha/bot challenge markers
+    for anonymous visitors. Eightfold adapter skipped.'
 - name: MineSense
   careers_url: https://jobs.lever.co/minesense
   ats: lever
@@ -1302,18 +1302,18 @@ companies:
   enabled: false
   notes: 'Disabled 2026-12-31: Phenom SPA; no anonymous public jobs JSON confirmed.
     Phenom adapter skipped.'
-- name: Oracle
-  careers_url: https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/jobs
-  ats: unknown
-  enabled: false
-  notes: 'Disabled 2026-12-31: Oracle Recruiting Cloud CandidateExperience SPA; no
-    stable anonymous jobs JSON validated in dry run. ORC adapter skipped.'
 - name: Opslevel
   careers_url: https://jobs.ashbyhq.com/opslevel
   ats: ashby
   board_token: opslevel
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
+- name: Oracle
+  careers_url: https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/jobs
+  ats: unknown
+  enabled: false
+  notes: 'Disabled 2026-12-31: Oracle Recruiting Cloud CandidateExperience SPA; no
+    stable anonymous jobs JSON validated in dry run. ORC adapter skipped.'
 - name: Osedea
   careers_url: https://jobs.lever.co/osedea
   ats: lever
@@ -1464,18 +1464,18 @@ companies:
   board_token: purposemed
   enabled: true
   notes: Verified via probe 2026-11-22 snapshot
-- name: Quandri
-  careers_url: https://jobs.lever.co/quandri
-  ats: lever
-  board_token: quandri
-  enabled: true
-  notes: Verified via probe 2026-11-22 snapshot
 - name: Qualcomm
   careers_url: https://careers.qualcomm.com/careers
   ats: unknown
   enabled: false
   notes: 'Disabled 2026-12-31: Eightfold; robots Disallow: / for most paths; apply
     API returns 403 Not authorized for PCSX. Eightfold adapter skipped.'
+- name: Quandri
+  careers_url: https://jobs.lever.co/quandri
+  ats: lever
+  board_token: quandri
+  enabled: true
+  notes: Verified via probe 2026-11-22 snapshot
 - name: Questrade
   careers_url: https://boards.greenhouse.io/questrade
   ats: greenhouse
