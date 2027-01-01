@@ -169,6 +169,7 @@ sources:
   amazon_min_interval_s: 0.5
   avature: true
   avature_list_budget_s: 55
+  avature_detail_budget_s: 120
   avature_min_interval_s: 0.75
   teamtailor: true
   teamtailor_min_interval_s: 0.5

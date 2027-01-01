@@ -9,13 +9,17 @@ from jobseek.adapters.avature import (
     AvatureAdapter,
     build_search_url,
     parse_avature_base,
+    parse_avature_detail_description,
     parse_listing_articles,
     parse_total,
 )
 from jobseek.adapters.detector import classify_host, detect_from_html
+from jobseek.config_loader import load_search
 from jobseek.http_client import HttpResponse
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+_ROBOTS_ALLOW = "User-agent: *\nAllow: /\nAllow: /careers\nAllow: /*/careers\n"
 
 
 def _html(name: str) -> str:
@@ -77,7 +81,7 @@ class AvatureAdapterTests(unittest.TestCase):
         client = _ScriptedClient(
             [HttpResponse(200, html, "https://jobs.ea.com/en_US/careers/SearchJobs/")]
         )
-        adapter = AvatureAdapter(client=client)  # type: ignore[arg-type]
+        adapter = AvatureAdapter(client=client, fetch_details=False)  # type: ignore[arg-type]
         result = adapter.fetch_company(
             {
                 "name": "Electronic Arts",
@@ -100,7 +104,7 @@ class AvatureAdapterTests(unittest.TestCase):
         client = _ScriptedClient(
             [HttpResponse(403, body, "https://jobs.ea.com/en_US/careers/SearchJobs/")]
         )
-        adapter = AvatureAdapter(client=client)  # type: ignore[arg-type]
+        adapter = AvatureAdapter(client=client, fetch_details=False)  # type: ignore[arg-type]
         result = adapter.fetch_company(
             {
                 "name": "Electronic Arts",
@@ -111,6 +115,85 @@ class AvatureAdapterTests(unittest.TestCase):
         self.assertFalse(result.listing_complete)
         self.assertEqual(result.jobs, [])
         self.assertEqual(len(client.get_calls), 1)
+
+    def test_parse_detail_description(self):
+        desc = parse_avature_detail_description(_html("avature_ea_job_detail.html"))
+        self.assertIsNotNone(desc)
+        assert desc is not None
+        self.assertGreater(len(desc), 100)
+        self.assertIn("Vancouver", desc)
+
+    def test_hydrates_track_matched_details_and_uses_cache(self):
+        list_html = """
+        <html><body><div>
+          <p>Jobs 1 to 1 of 1</p>
+          <article class="article article--result">
+            <h3><a class="link link_result"
+              href="https://jobs.ea.com/en_US/careers/JobDetail/Senior-Software-Engineer/216994">
+              Senior Software Engineer</a></h3>
+            <span class="list-item-location">Vancouver, British Columbia, Canada</span>
+            <span class="list-item-id">Role ID 216994</span>
+          </article>
+        </div></body></html>
+        """
+        detail = _html("avature_ea_job_detail.html")
+        client = _ScriptedClient(
+            [
+                HttpResponse(200, list_html, "https://jobs.ea.com/en_US/careers/SearchJobs/"),
+                HttpResponse(200, _ROBOTS_ALLOW, "https://jobs.ea.com/robots.txt"),
+                HttpResponse(
+                    200,
+                    detail,
+                    "https://jobs.ea.com/en_US/careers/JobDetail/Senior-Software-Engineer/216994",
+                ),
+            ]
+        )
+        adapter = AvatureAdapter(
+            client=client, search_cfg=load_search()
+        )  # type: ignore[arg-type]
+        result = adapter.fetch_company(
+            {
+                "name": "Electronic Arts",
+                "careers_url": "https://jobs.ea.com/en_US/careers",
+                "avature_search": "Canada",
+            }
+        )
+        self.assertTrue(result.listing_complete)
+        self.assertEqual(len(result.jobs), 1)
+        self.assertTrue(result.jobs[0].description_complete)
+        self.assertTrue(result.jobs[0].description)
+        self.assertEqual(result.details_fetched, 1)
+        self.assertEqual(len(client.get_calls), 3)
+
+        # Second run: description_cache avoids JobDetail HTTP.
+        client2 = _ScriptedClient(
+            [
+                HttpResponse(200, list_html, "https://jobs.ea.com/en_US/careers/SearchJobs/"),
+                HttpResponse(200, _ROBOTS_ALLOW, "https://jobs.ea.com/robots.txt"),
+            ]
+        )
+        cache = {
+            result.jobs[0].url: {
+                "description": result.jobs[0].description,
+                "description_complete": True,
+                "description_fetched_at": "2026-12-31T00:00:00Z",
+                "ats_job_id": "216994",
+            }
+        }
+        adapter2 = AvatureAdapter(
+            client=client2, search_cfg=load_search()
+        )  # type: ignore[arg-type]
+        result2 = adapter2.fetch_company(
+            {
+                "name": "Electronic Arts",
+                "careers_url": "https://jobs.ea.com/en_US/careers",
+            },
+            description_cache=cache,
+        )
+        self.assertEqual(result2.details_cached, 1)
+        self.assertEqual(result2.details_fetched, 0)
+        self.assertTrue(result2.jobs[0].description_complete)
+        self.assertEqual(len(client2.get_calls), 2)  # list + robots only
 
     def test_detector_jobs_ea(self):
         det = classify_host("https://jobs.ea.com/en_US/careers")

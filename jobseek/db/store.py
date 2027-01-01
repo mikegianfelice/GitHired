@@ -1878,7 +1878,10 @@ class Database:
                 continue
             name_norm = normalize_text(str(name))
             existing = self._conn.execute(
-                "SELECT validation_status, failure_count FROM companies WHERE name_norm = ?",
+                """
+                SELECT validation_status, failure_count, enabled, ats, excluded
+                FROM companies WHERE name_norm = ?
+                """,
                 (name_norm,),
             ).fetchone()
             # Preserve prior validation from successful discovers
@@ -1897,23 +1900,66 @@ class Database:
             domain = company.get("domain") or canonical_domain(
                 str(company.get("careers_url") or "")
             )
+            yaml_enabled = bool(company.get("enabled", True))
+            yaml_ats = str(company.get("ats") or "unknown").strip().lower() or "unknown"
+            preserve_enabled = self._preserve_enabled_on_yaml_seed(
+                existing=existing,
+                yaml_enabled=yaml_enabled,
+                yaml_ats=yaml_ats,
+                validation_status=status,
+            )
             self.upsert_company(
                 name=str(name),
                 careers_url=company.get("careers_url"),
-                ats=(company.get("ats") or "unknown"),
+                ats=yaml_ats,
                 board_token=company.get("board_token") or company.get("site_slug"),
                 validation_status=status,
                 industry=company.get("industry"),
-                enabled=bool(company.get("enabled", True)),
+                enabled=yaml_enabled,
                 notes=company.get("notes"),
                 source=str(company.get("source") or "yaml"),
                 domain=domain or None,
                 discovery_source=company.get("discovery_source") or "builtin",
-                # Keep user/DB enablement across rediscovery seeds
-                preserve_enabled=existing is not None,
+                preserve_enabled=preserve_enabled,
             )
             count += 1
         return count
+
+    @staticmethod
+    def _preserve_enabled_on_yaml_seed(
+        *,
+        existing: Any,
+        yaml_enabled: bool,
+        yaml_ats: str,
+        validation_status: str,
+    ) -> bool:
+        """Decide whether a YAML seed should keep the DB ``enabled`` flag.
+
+        Promote YAML ``enabled: true`` when the stored row is still disabled from
+        the old unknown-ATS default, but keep explicit exclusions and deliberate
+        disables (known ATS already stored as disabled) intact.
+        """
+        if existing is None:
+            return False
+        # Always preserve when YAML is not asking to enable (or row already on).
+        if not yaml_enabled:
+            return True
+        if int(existing["enabled"] or 0) == 1:
+            return True
+        # Explicit exclusion must not be flipped on by a YAML enable.
+        try:
+            if int(existing["excluded"] or 0) == 1:
+                return True
+        except (KeyError, IndexError, TypeError):
+            pass
+        if (validation_status or "").strip().lower() == "excluded":
+            return True
+        db_ats = str(existing["ats"] or "unknown").strip().lower() or "unknown"
+        yaml_ats_n = (yaml_ats or "unknown").strip().lower() or "unknown"
+        # Stale unknown/empty ATS row + YAML now points at a real adapter → enable.
+        if db_ats in ("", "unknown") and yaml_ats_n not in ("", "unknown"):
+            return False
+        return True
 
     def mark_company_fetch(
         self,

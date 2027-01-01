@@ -338,7 +338,12 @@ def run_discover(
                         "avature_list_budget_s",
                         45.0 if mode_norm == "quick" else 55.0,
                     ),
+                    detail_budget_s=_f(
+                        "avature_detail_budget_s",
+                        90.0 if mode_norm == "quick" else 120.0,
+                    ),
                     min_interval_s=float(sources.get("avature_min_interval_s") or 0.75),
+                    search_cfg=search,
                 )
             elif name == "teamtailor":
                 adapter_instances[name] = cls(
@@ -480,6 +485,11 @@ def run_discover(
                     # Prefer prior complete bodies (including legacy Workday Intact
                     # rows) so migration does not re-download every detail.
                     cache = db.employer_description_cache(company=company_name)
+                    result = adapter.fetch_company(company, description_cache=cache)
+                elif ats == "avature":
+                    cache = db.employer_description_cache(
+                        company=company_name, ats_providers=("avature",)
+                    )
                     result = adapter.fetch_company(company, description_cache=cache)
                 elif ats in ("eightfold", "phenom", "successfactors_html"):
                     cache = db.employer_description_cache(
